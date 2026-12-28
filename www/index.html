@@ -668,11 +668,23 @@
     }
 
     async function downloadAndInstallApk() {
-      if (!latestApkUrl) return;
-      const capBrowser = window.Capacitor?.Plugins?.Browser;
-      if (capBrowser?.open) await capBrowser.open({ url: latestApkUrl });
-      else window.open(latestApkUrl, '_blank', 'noopener');
+  if (!latestApkUrl) return;
+  const updater = window.Capacitor?.Plugins?.ApkUpdater;
+  if (updater?.downloadAndInstall) {
+    try {
+      if (typeof showToast === 'function') {
+        showToast('Mengunduh APK di dalam aplikasi...');
+      }
+      await updater.downloadAndInstall({ url: latestApkUrl });
+      return;
+    } catch (err) {
+      console.warn('ApkUpdater fallback:', err);
     }
+  }
+  const capBrowser = window.Capacitor?.Plugins?.Browser;
+  if (capBrowser?.open) await capBrowser.open({ url: latestApkUrl });
+  else window.open(latestApkUrl, '_blank', 'noopener');
+}
 
     function logSession() { history.unshift({ name: activeTitle.textContent, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
     function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${h.name}</strong><span>${h.date}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
