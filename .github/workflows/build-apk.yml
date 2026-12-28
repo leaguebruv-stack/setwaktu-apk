@@ -65,10 +65,12 @@ jobs:
 
       - name: Publish GitHub Release
         if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-releases@v2
-        with:
-          tag_name: v1.0.1
-          name: SetWaktu v1.0.1
-          files: android/app/build/outputs/apk/debug/app-debug.apk
-          draft: false
-          prerelease: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+          if gh release view v1.0.1 >/dev/null 2>&1; then
+            gh release upload v1.0.1 "$APK_PATH" --clobber
+          else
+            gh release create v1.0.1 "$APK_PATH" --title "SetWaktu v1.0.1" --notes "Release otomatis SetWaktu v1.0.1"
+          fi
