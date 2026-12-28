@@ -1,0 +1,8 @@
+{
+  "appId": "id.setwaktu.app",
+  "appName": "SetWaktu",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
