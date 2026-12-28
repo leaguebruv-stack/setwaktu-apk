@@ -1,711 +1,736 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SetWaktu — Ritme latihanmu, tanpa distraksi.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #090b0e;
-      --surface: #11151c;
-      --surface-2: #181e28;
-      --text: #f6f8fb;
-      --muted: #9aa5b4;
-      --border: rgba(255,255,255,0.11);
-      --accent: #ff5722;
-      --accent-soft: rgba(255,87,34,0.18);
-      --prep: #f59e0b;
-      --work: var(--accent);
-      --rest: #10b981;
-      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.35) 0%, rgba(9,11,14,0.15) 36%, rgba(9,11,14,0.78) 76%, var(--bg) 100%);
+      --bg: #0f131a;
+      --surface: #171d27;
+      --surface-2: #1f2735;
+      --text: #f3f6fb;
+      --muted: #a6b0c3;
+      --accent: #f05a1a;
+      --accent-2: #ff7e42;
+      --border: rgba(255, 255, 255, 0.12);
+      --scrim-top: rgba(10, 13, 18, 0.62);
+      --scrim-bottom: rgba(10, 13, 18, 0.88);
+      --hero-bg: url("https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=70");
     }
 
-    body[data-mode="light"] {
+    html[data-theme="light"] {
       --bg: #eef2f6;
       --surface: #ffffff;
-      --surface-2: #e3e9f0;
-      --text: #0f172a;
-      --muted: #4b5b70;
-      --border: rgba(15,23,42,0.12);
-      --accent: #ea4c1d;
-      --accent-soft: rgba(234,76,29,0.15);
-      --hero-fade: linear-gradient(180deg, rgba(238,242,246,0.42) 0%, rgba(238,242,246,0.18) 38%, rgba(238,242,246,0.84) 78%, var(--bg) 100%);
+      --surface-2: #e7ecf3;
+      --text: #111622;
+      --muted: #4b5568;
+      --accent: #ea580c;
+      --accent-2: #f97316;
+      --border: rgba(17, 22, 34, 0.12);
+      --scrim-top: rgba(12, 16, 24, 0.56);
+      --scrim-bottom: rgba(12, 16, 18, 0.84);
     }
 
-    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
-    .sport-font { font-family: 'Chakra Petch', system-ui, sans-serif; }
-
-    html, body {
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--text);
-      min-height: 100dvh; overflow-x: hidden;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: 84px;
     }
 
-    /* Splash 2 detik */
-    #splash {
-      position: fixed; inset: 0; z-index: 120;
-      background: var(--bg); color: var(--text);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-      transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    #splash.hide { opacity: 0; transform: scale(1.05); pointer-events: none; }
-    .splash-row { display: flex; align-items: center; gap: 16px; padding: 0 20px; }
-    .splash-title { font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700; font-size: clamp(2.1rem, 7vw, 3rem); line-height: 1; }
-    .splash-sub { font-family: 'Chakra Petch', sans-serif; color: var(--muted); font-size: 0.98rem; margin-top: 4px; }
-    .splash-bar { width: 190px; height: 4px; border-radius: 999px; background: var(--border); overflow: hidden; }
-    .splash-bar i { display: block; height: 100%; width: 0; background: var(--accent); animation: splashFill 1.9s ease forwards; }
-    @keyframes splashFill { to { width: 100%; } }
-
-    .shell {
-      width: 100%; max-width: 560px; margin: 0 auto; min-height: 100dvh;
-      display: flex; flex-direction: column;
-      padding-bottom: calc(86px + env(safe-area-inset-bottom));
-    }
-
-    /* Header transparan simetris (tanpa bar hitam tebal) */
     .topbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 35;
-      max-width: 560px; margin: 0 auto;
-      display: grid; grid-template-columns: 44px 1fr 92px; align-items: center;
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 0.85rem;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+      display: grid;
+      gap: 12px;
+    }
+
+    /* Prioritas utama: Hero Timer besar & kontras tinggi di atas background */
+    .timer-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 22px 18px 20px;
+      background-image: var(--hero-bg);
+      background-size: cover;
+      background-position: center;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .timer-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, var(--scrim-top) 0%, var(--scrim-bottom) 100%);
       pointer-events: none;
     }
-    .topbar > * { pointer-events: auto; }
-    .brand-center {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700; font-size: 1.15rem;
-      text-shadow: 0 2px 12px rgba(0,0,0,0.65);
-    }
-    .icon-btn {
-      width: 42px; height: 42px; border-radius: 13px;
-      border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 78%, transparent);
-      backdrop-filter: blur(8px); color: var(--text); cursor: pointer;
-      display: grid; place-items: center; transition: transform 0.15s ease;
-    }
-    .icon-btn:active { transform: scale(0.93); }
 
-    .body-area { flex: 1; padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }
-    .tab-panel { animation: panelIn 0.22s ease; }
-    @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-
-    .hero-box {
+    .timer-hero > * {
       position: relative;
-      margin: 0 -12px;
-      padding: calc(68px + env(safe-area-inset-top)) 18px 20px;
-      min-height: 365px;
-      background-size: cover; background-position: center 22%;
-      overflow: hidden;
-      display: flex; flex-direction: column; justify-content: flex-end;
+      z-index: 1;
     }
-    .hero-box::after { content: ""; position: absolute; inset: 0; background: var(--hero-fade); z-index: 0; }
-    .hero-box > * { position: relative; z-index: 1; text-align: center; }
 
     .phase-pill {
-      display: inline-block; padding: 5px 18px; border-radius: 999px;
-      border: 2px solid var(--work); background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
-      font-family: 'Chakra Petch', sans-serif; font-weight: 700; letter-spacing: 2px; color: #fff;
-    }
-    .hero-clock {
-      font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700;
-      font-size: clamp(3.6rem, 15vw, 5.1rem); line-height: 1; font-variant-numeric: tabular-nums;
-      margin: 6px 0 4px; text-shadow: 0 8px 26px rgba(0,0,0,0.5);
-    }
-    .hero-next { font-size: 0.94rem; font-weight: 700; color: var(--muted); }
-    .bar-wrap { height: 8px; border-radius: 999px; background: rgba(128,128,128,0.28); overflow: hidden; margin: 12px 0 14px; }
-    .bar-fill { height: 100%; width: 100%; background: var(--work); transition: width 0.25s linear, background 0.25s ease; }
-
-    .meta-split { display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; margin-bottom: 14px; }
-    .vline { height: 34px; background: var(--border); }
-    .meta-v { font-family: 'Chakra Petch', sans-serif; font-size: 1.25rem; font-weight: 700; }
-    .meta-l { font-size: 0.78rem; color: var(--muted); }
-
-    .transport { display: flex; align-items: center; justify-content: center; gap: 26px; }
-    .t-icon { width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--border); background: rgba(0,0,0,0.38); color: var(--text); font-size: 1.15rem; cursor: pointer; }
-    .ring-btn { width: 78px; height: 78px; border-radius: 50%; border: 3px solid var(--work); background: rgba(0,0,0,0.56); color: #fff; font-family: 'Chakra Petch', sans-serif; font-size: 1.45rem; font-weight: 700; cursor: pointer; }
-
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 13px; }
-    .title-banner {
-      background: linear-gradient(135deg, var(--accent-soft), var(--surface));
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
-      border-radius: 16px; padding: 14px;
-    }
-    .title-banner h2 { margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 1.24rem; letter-spacing: 0.3px; }
-    .title-banner p { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); }
-
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .seg-btn {
-      padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--muted); font-family: 'Chakra Petch', sans-serif; font-weight: 700; cursor: pointer;
-    }
-    .seg-btn.active { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
-
-    .mini-btn {
-      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
-    }
-    .cta {
-      width: 100%; padding: 12px; border-radius: 12px; border: none;
-      background: var(--accent); color: #fff; font-family: 'Chakra Petch', sans-serif; font-weight: 700; cursor: pointer;
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(240, 90, 26, 0.92);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
-    .search-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
-    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .cat-card {
-      position: relative; height: 112px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
-      background-size: cover; background-position: center; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
+    .timer-digits {
+      margin: 12px 0 4px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(4.2rem, 19vw, 6.4rem);
+      line-height: 0.98;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.75);
     }
-    .cat-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.86) 100%); }
-    .cat-card > * { position: relative; z-index: 1; }
-    .cat-title { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 1rem; }
-    .cat-sub { font-size: 0.74rem; opacity: 0.9; }
 
-    .tpl-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; margin-bottom: 8px; }
-    .tpl-img { width: 50px; height: 50px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
-
-    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
-    input[type="color"] { height: 42px; padding: 3px; cursor: pointer; }
-    .set-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
-    .set-item:last-child { border-bottom: none; }
-
-    .modal-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; }
-    .modal-sheet { width: 100%; max-width: 560px; background: var(--surface); border-top: 1px solid var(--border); border-radius: 22px 22px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); }
-
-    .toast {
-      position: fixed; bottom: calc(92px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(14px);
-      opacity: 0; pointer-events: none; background: var(--surface-2); color: var(--text); border: 1px solid var(--accent);
-      padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; z-index: 105; transition: all 0.2s ease;
+    .next-line {
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(0, 0, 0, 0.48);
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: table;
+      margin: 6px auto 12px;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s linear;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: center;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .meta-box {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .meta-val { font-size: 1.15rem; font-weight: 800; }
+    .meta-lbl { font-size: 0.76rem; color: #cbd5e1; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .ctrl-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.primary {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: rgba(255, 255, 255, 0.4);
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .workout-title-card {
+      padding: 11px 14px;
+      border-left: 4px solid var(--accent);
+    }
+
+    .workout-title { margin: 0; font-size: 1.05rem; font-weight: 800; }
+    .workout-sub { margin: 4px 0 0; font-size: 0.84rem; color: var(--muted); }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+      grid-column: 1 / -1;
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-item:last-child { border-bottom: 0; }
+
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .hidden { display: none !important; }
 
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-      background: var(--surface); border-top: 1px solid var(--border);
-      padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
-    }
-    .bottom-nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-    .nav-item {
-      background: none; border: none; color: var(--muted); font-size: 0.76rem; font-weight: 700; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; border-radius: 12px;
-    }
-    .nav-item svg { width: 25px; height: 25px; }
-    .nav-item.active { color: var(--accent); background: var(--accent-soft); }
-
-    @media (orientation: landscape) and (max-height: 540px) {
-      .shell { max-width: 100%; padding-right: 98px; padding-bottom: 12px; }
-      .topbar { max-width: calc(100% - 98px); }
-      #tab-interval.active-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 12px; align-items: start; }
-      .hero-box { margin: 0; border-radius: 18px; padding-top: 58px; min-height: 290px; }
-      .bottom-nav { top: 0; bottom: 0; left: auto; right: 0; width: 92px; border-top: none; border-left: 1px solid var(--border); }
-      .bottom-nav-inner { grid-template-columns: 1fr; grid-template-rows: repeat(5, 1fr); height: 100%; }
-      .toast { bottom: 18px; left: calc(50% - 46px); }
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
     }
 
-    .hidden { display: none !important; }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: #111827;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
   </style>
 </head>
-<body data-mode="dark">
-  <div id="splash">
-    <div class="splash-row">
-      <svg width="78" height="78" viewBox="0 0 512 512">
-        <rect x="24" y="24" width="464" height="464" rx="116" fill="#11151c" stroke="#ff5722" stroke-width="24"/>
-        <path d="M256 106 A150 150 0 1 1 124 328" fill="none" stroke="#ff5722" stroke-width="34" stroke-linecap="round"/>
-      </svg>
-      <div>
-        <div class="splash-title">SetWaktu</div>
-        <div class="splash-sub">Ritme latihanmu, tanpa distraksi.</div>
-      </div>
-    </div>
-    <div class="splash-bar"><i></i></div>
-  </div>
-
+<body>
   <header class="topbar">
-    <button class="icon-btn" onclick="openTab('templates')" title="Template">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-    </button>
-    <div class="brand-center">
-      <svg width="24" height="24" viewBox="0 0 512 512">
-        <rect x="24" y="24" width="464" height="464" rx="116" fill="#11151c" stroke="#ff5722" stroke-width="28"/>
-        <path d="M256 106 A150 150 0 1 1 124 328" fill="none" stroke="#ff5722" stroke-width="38" stroke-linecap="round"/>
-      </svg>
+    <div class="brand">
+      <div class="brand-badge">SW</div>
       <span>SetWaktu</span>
     </div>
-    <div style="display:flex;gap:6px;justify-content:flex-end;">
-      <button class="icon-btn" onclick="openEditModal()" title="Edit">✎</button>
-      <button class="icon-btn" onclick="openTab('settings')" title="Pengaturan">⚙</button>
-    </div>
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">Tema: Gelap</button>
   </header>
 
-  <div class="shell">
-    <main class="body-area">
-      <!-- INTERVAL -->
-      <section id="tab-interval" class="tab-panel active-grid">
-        <div class="hero-box" id="heroBg" style="background-image:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=60');">
-          <div class="phase-pill" id="phasePill">PERSIAPAN</div>
-          <div class="hero-clock" id="heroClock">00:05</div>
-          <div class="hero-next" id="heroNext">Berikutnya: Kerja • 00:45</div>
-          <div class="bar-wrap"><div class="bar-fill" id="barFill"></div></div>
-          <div class="meta-split">
-            <div><div class="meta-v" id="metaRound">1 / 4</div><div class="meta-l" data-i18n="rounds"></div></div>
-            <div class="vline"></div>
-            <div><div class="meta-v" id="metaTotal">09:20</div><div class="meta-l" data-i18n="totalTime"></div></div>
+  <main class="container">
+    <!-- TAB INTERVAL -->
+    <section id="tab-interval" class="grid-gap" style="display:grid;gap:12px;">
+      <div class="timer-hero">
+        <div class="row-between">
+          <span class="phase-pill" id="phaseLabel">PERSIAPAN</span>
+          <span class="muted" id="soundBadge" style="color:#e2e8f0;">Beep: ON</span>
+        </div>
+
+        <div class="timer-digits" id="timerDisplay">00:05</div>
+        <div class="next-line" id="nextLabel">Berikutnya: KERJA • 00:45</div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="meta-row">
+          <div class="meta-box">
+            <div class="meta-val" id="roundLabel">1 / 4</div>
+            <div class="meta-lbl">Putaran</div>
           </div>
-          <div class="transport">
-            <button class="t-icon" onclick="stepPhase(-1)">⏮</button>
-            <button class="ring-btn" id="playRing" onclick="toggleInterval()">▶</button>
-            <button class="t-icon" onclick="stepPhase(1)">⏭</button>
+          <div class="meta-box">
+            <div class="meta-val" id="totalLabel">07:15</div>
+            <div class="meta-lbl">Total Waktu</div>
           </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:10px;">
-          <div class="title-banner">
-            <div class="row-between">
-              <div>
-                <h2 id="activeTitle">Upper Body Strength</h2>
-                <p id="activeSpec">4 Putaran • Persiapan 5 detik • Kerja 45 detik • Istirahat 90 detik</p>
-              </div>
-              <button class="mini-btn" onclick="openEditModal()" data-i18n="editBtn"></button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="row-between">
-              <div style="min-width:0;flex:1;">
-                <div style="font-weight:800;font-size:0.9rem;" id="trackLabel">🎵 Audio Perangkat (Media Session)</div>
-                <div style="font-size:0.74rem;color:var(--muted);" id="trackSub"></div>
-              </div>
-              <div style="display:flex;gap:6px;">
-                <button class="mini-btn" onclick="mediaCmd('previous')">⏮</button>
-                <button class="mini-btn" id="mBtn" onclick="mediaCmd('toggle')">▶</button>
-                <button class="mini-btn" onclick="mediaCmd('next')">⏭</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="grid-2" style="margin-bottom:8px;">
-              <button class="mini-btn" onclick="quickAdjust('r', 1)">+1 Putaran</button>
-              <button class="mini-btn" onclick="quickAdjust('w', 5)">+5 detik Kerja</button>
-              <button class="mini-btn" onclick="quickAdjust('re', 5)">+5 detik Istirahat</button>
-              <button class="mini-btn" onclick="openTab('templates')" data-i18n="changeTemplate"></button>
-            </div>
-            <button class="cta" onclick="logSession()" data-i18n="saveSession"></button>
-          </div>
+        <div class="controls">
+          <button class="ctrl-btn" onclick="prevPhase()" title="Sebelumnya">⏮</button>
+          <button class="ctrl-btn primary" id="playBtn" onclick="toggleTimer()">▶</button>
+          <button class="ctrl-btn" onclick="nextPhase()" title="Berikutnya">⏭</button>
         </div>
-      </section>
-
-      <!-- TEMPLATES -->
-      <section id="tab-templates" class="tab-panel hidden" style="padding-top:68px;">
-        <input class="search-input" id="searchBox" oninput="renderSearch()" />
-        <div id="searchOut" class="hidden" style="margin-top:8px;"></div>
-        <div class="row-between" style="margin:12px 0 8px;">
-          <strong class="sport-font" data-i18n="templates"></strong>
-          <button class="mini-btn" onclick="customBox.classList.toggle('hidden')" data-i18n="customBtn"></button>
-        </div>
-        <div class="cat-grid" id="catGrid"></div>
-        <div id="subPanel" class="hidden" style="margin-top:12px;">
-          <div class="row-between" style="margin-bottom:6px;"><strong class="sport-font" id="subHeading"></strong><button class="mini-btn" onclick="subPanel.classList.add('hidden')">✕</button></div>
-          <div id="subItems"></div>
-        </div>
-        <div class="card hidden" id="customBox" style="margin-top:12px;">
-          <strong class="sport-font" data-i18n="customTitle"></strong>
-          <div style="margin-top:8px;"><label data-i18n="nameLbl"></label><input id="cName" value="Latihan Kustom" /></div>
-          <div class="grid-2" style="margin-top:8px;">
-            <div><label data-i18n="rounds"></label><input id="cR" type="number" value="4" min="1" /></div>
-            <div><label data-i18n="prepSec"></label><input id="cP" type="number" value="5" min="0" /></div>
-            <div><label data-i18n="workSec"></label><input id="cW" type="number" value="45" min="5" /></div>
-            <div><label data-i18n="restSec"></label><input id="cRe" type="number" value="60" min="0" /></div>
-          </div>
-          <button class="cta" style="margin-top:10px;" onclick="runCustom()" data-i18n="startNow"></button>
-        </div>
-      </section>
-
-      <!-- STOPWATCH -->
-      <section id="tab-stopwatch" class="tab-panel hidden" style="padding-top:74px;">
-        <div class="card" style="text-align:center;padding:24px 14px;">
-          <div class="sport-font" style="color:var(--muted);" data-i18n="stopwatch"></div>
-          <div class="hero-clock" id="swDisplay">00:00.0</div>
-          <div class="grid-2" style="margin-top:12px;">
-            <button class="cta" id="swStartBtn" onclick="toggleSw()" data-i18n="start"></button>
-            <button class="seg-btn" onclick="lapSw()" data-i18n="lap"></button>
-          </div>
-          <button class="mini-btn" style="margin-top:8px;width:100%;" onclick="resetSw()" data-i18n="reset"></button>
-        </div>
-        <div id="lapList" style="margin-top:10px;"></div>
-      </section>
-
-      <!-- TIMER -->
-      <section id="tab-timer" class="tab-panel hidden" style="padding-top:74px;">
-        <div class="card" style="text-align:center;padding:22px 14px;">
-          <div class="sport-font" style="color:var(--muted);" data-i18n="simpleTimer"></div>
-          <div class="hero-clock" id="stDisplay">05:00</div>
-          <div class="grid-2" style="margin:10px 0;">
-            <div><label data-i18n="minutes"></label><input id="stMin" type="number" value="5" min="0" /></div>
-            <div><label data-i18n="seconds"></label><input id="stSec" type="number" value="0" min="0" max="59" /></div>
-          </div>
-          <div class="grid-2">
-            <button class="cta" onclick="toggleSimpleTimer()" id="stBtn" data-i18n="start"></button>
-            <button class="seg-btn" onclick="resetSimpleTimer()" data-i18n="reset"></button>
-          </div>
-        </div>
-        <div class="card" style="margin-top:12px;">
-          <strong class="sport-font" data-i18n="history"></strong>
-          <div id="historyBox" style="margin-top:8px;"></div>
-        </div>
-      </section>
-
-      <!-- SETTINGS -->
-      <section id="tab-settings" class="tab-panel hidden" style="padding-top:68px;">
-        <div class="card">
-          <strong class="sport-font" data-i18n="themeMode"></strong>
-          <div class="seg-3" style="margin-top:8px;">
-            <button class="seg-btn active" id="btnDark" onclick="setMode('dark')" data-i18n="darkMode"></button>
-            <button class="seg-btn" id="btnLight" onclick="setMode('light')" data-i18n="lightMode"></button>
-            <button class="seg-btn" id="btnCustomColor" onclick="colorBox.classList.toggle('hidden')" data-i18n="customColor"></button>
-          </div>
-          <div id="colorBox" class="hidden" style="margin-top:12px;">
-            <div class="seg-3">
-              <div><label data-i18n="bgColor"></label><input type="color" id="colBg" value="#090b0e" onchange="applyCustomColors()" /></div>
-              <div><label data-i18n="accentColor"></label><input type="color" id="colAccent" value="#ff5722" onchange="applyCustomColors()" /></div>
-              <div><label data-i18n="textColor"></label><input type="color" id="colText" value="#f6f8fb" onchange="applyCustomColors()" /></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:10px;">
-          <div class="set-item"><div><strong data-i18n="voiceCue"></strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="voiceDesc"></div></div><input type="checkbox" id="voiceChk" checked style="width:auto;" /></div>
-          <div class="set-item"><div><strong data-i18n="notifSetting"></strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="notifDesc"></div></div><button class="mini-btn" onclick="requestNotifPermission()" data-i18n="enableBtn"></button></div>
-          <div class="set-item"><div><strong data-i18n="language"></strong></div><select id="langSel" onchange="setLang(this.value)" style="width:154px;"><option value="id">Bahasa Indonesia</option><option value="en">English</option></select></div>
-          <div class="set-item"><div><strong data-i18n="timeFormat"></strong></div><select id="fmtSel" onchange="renderInterval()" style="width:154px;"><option value="mmss">MM:SS</option><option value="sec" data-i18n="fmtSec"></option></select></div>
-        </div>
-
-        <div class="card" style="margin-top:10px;">
-          <div class="row-between">
-            <div><strong data-i18n="updateTitle"></strong><div style="font-size:0.75rem;color:var(--muted);" id="updateStatus">v1.0.0</div></div>
-            <button class="mini-btn" onclick="checkAppUpdate()" data-i18n="checkUpdate"></button>
-          </div>
-          <button class="cta hidden" id="installUpdateBtn" style="margin-top:10px;" onclick="downloadAndInstallApk()" data-i18n="installUpdate"></button>
-        </div>
-
-        <div class="card" style="margin-top:10px;">
-          <div style="font-size:0.84rem;color:var(--muted);" data-i18n="coffeeCopy"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button class="mini-btn" onclick="openCoffee()">☕ <span data-i18n="coffeeBtn"></span></button>
-            <button class="mini-btn" onclick="shareSetWaktu()">📤 <span data-i18n="shareBtn"></span></button>
-            <button class="mini-btn" onclick="fbArea.classList.toggle('hidden')">💬 <span data-i18n="feedbackBtn"></span></button>
-          </div>
-          <div id="fbArea" class="hidden" style="margin-top:10px;">
-            <textarea rows="2" id="fbInput"></textarea>
-            <button class="cta" style="margin-top:6px;" onclick="submitFeedback()" data-i18n="sendBtn"></button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav">
-      <div class="bottom-nav-inner">
-        <button class="nav-item active" id="nav-interval" onclick="openTab('interval')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9.5 2h5"/></svg><span data-i18n="navInterval"></span></button>
-        <button class="nav-item" id="nav-templates" onclick="openTab('templates')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="navTemplates"></span></button>
-        <button class="nav-item" id="nav-stopwatch" onclick="openTab('stopwatch')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="navSw"></span></button>
-        <button class="nav-item" id="nav-timer" onclick="openTab('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg><span data-i18n="navTimer"></span></button>
-        <button class="nav-item" id="nav-settings" onclick="openTab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="navSet"></span></button>
       </div>
-    </nav>
-  </div>
 
-  <!-- MODAL EDIT -->
-  <div class="modal-backdrop hidden" id="editModal" onclick="if(event.target===this)closeEditModal()">
-    <div class="modal-sheet">
-      <div class="row-between" style="margin-bottom:10px;"><strong class="sport-font" data-i18n="editTitle"></strong><button class="mini-btn" onclick="closeEditModal()">✕</button></div>
-      <div class="grid-2">
-        <div><label data-i18n="rounds"></label><input id="eR" type="number" min="1" /></div>
-        <div><label data-i18n="prepSec"></label><input id="eP" type="number" min="0" /></div>
-        <div><label data-i18n="workSec"></label><input id="eW" type="number" min="5" /></div>
-        <div><label data-i18n="restSec"></label><input id="eRe" type="number" min="0" /></div>
+      <div class="card workout-title-card">
+        <h2 class="workout-title" id="workoutTitle">Upper Body Strength</h2>
+        <p class="workout-sub" id="workoutDesc">4 Putaran • Persiapan 5d • Kerja 45d • Istirahat 90d</p>
       </div>
-      <button class="cta" style="margin-top:12px;" onclick="applyEditModal()" data-i18n="applyBtn"></button>
-    </div>
-  </div>
 
-  <div class="toast" id="toast"></div>
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <strong>Audio Latihan (Web Audio)</strong>
+            <div class="muted">Beep hitung mundur &amp; pergantian fase (tidak mengontrol aplikasi musik pihak ketiga)</div>
+          </div>
+          <button class="btn" id="beepToggleBtn" onclick="toggleBeep()">Beep Aktif</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Penyesuaian Cepat</strong>
+        <div class="btn-grid">
+          <button class="btn" onclick="adjustRounds(1)">+1 Putaran</button>
+          <button class="btn" onclick="adjustWork(5)">+5d Kerja</button>
+          <button class="btn" onclick="adjustRest(5)">+5d Istirahat</button>
+          <button class="btn" onclick="resetTimer()">Reset</button>
+          <button class="btn accent" onclick="saveHistory()">Simpan ke Riwayat</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB RIWAYAT -->
+    <section id="tab-history" class="card hidden">
+      <h2 style="margin:0 0 8px;font-size:1.05rem;">Riwayat Latihan</h2>
+      <div id="historyList" class="muted">Belum ada sesi tersimpan.</div>
+    </section>
+
+    <!-- TAB PENGATURAN -->
+    <section id="tab-settings" class="card hidden">
+      <h2 style="margin:0 0 8px;font-size:1.05rem;">Pengaturan</h2>
+
+      <div class="setting-item">
+        <div>
+          <strong>Notifikasi Perangkat</strong>
+          <div class="muted" id="notifStatus">Meminta izin notifikasi saat diaktifkan</div>
+        </div>
+        <input type="checkbox" id="notifToggle" onchange="onNotifToggle(this.checked)" />
+      </div>
+
+      <div class="setting-item">
+        <div>
+          <strong>Versi Aplikasi</strong>
+          <div class="muted" id="updateStatus">v1.0.0</div>
+        </div>
+        <button class="btn" onclick="checkAppUpdate()">Cek Update</button>
+      </div>
+
+      <div id="updateBox" class="hidden" style="margin-top:10px;">
+        <button class="btn accent" id="installUpdateBtn" onclick="downloadAndInstallApk()">
+          Unduh &amp; Pasang APK Baru
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-interval" onclick="switchTab('interval')">Interval</button>
+    <button class="nav-btn" id="nav-history" onclick="switchTab('history')">Riwayat</button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">Pengaturan</button>
+  </nav>
+
+  <div class="toast hidden" id="toast"></div>
 
   <script>
     const APP_VERSION = '1.0.0';
-    const VERSION_MANIFEST_URL = 'https://raw.githubusercontent.com/leaguebruv-stack/setwaktu-apk/main/version.json';
-    const COFFEE_URL = 'https://saweria.co/';
+    const VERSION_JSON_URL = 'https://raw.githubusercontent.com/leaguebruv-stack/setwaktu-apk/main/version.json';
 
-    const I18N = {
-      id: {
-        rounds: 'Putaran', totalTime: 'Total Waktu', changeTemplate: 'Ganti Template', editBtn: 'Edit', saveSession: 'Simpan ke Riwayat',
-        searchPh: 'Cari template (Upper, Lower, 5K, HIIT...)', templates: 'Template Olahraga', customBtn: '+ Kustom',
-        customTitle: 'Template Kustom (Diulang Tiap Putaran)', nameLbl: 'Nama Latihan', prepSec: 'Persiapan (detik)', workSec: 'Kerja (detik)', restSec: 'Istirahat (detik)',
-        startNow: 'Mulai Sekarang', stopwatch: 'STOPWATCH', start: 'Mulai', pause: 'Jeda', lap: 'Lap', reset: 'Reset',
-        simpleTimer: 'TIMER BIASA', minutes: 'Menit', seconds: 'Detik', history: 'Riwayat Latihan', noHistory: 'Belum ada sesi tercatat.',
-        noMatch: 'Tidak ada template yang cocok.', nextPrefix: 'Berikutnya', doneLabel: 'Selesai',
-        PREP: 'PERSIAPAN', WORK: 'KERJA', REST: 'ISTIRAHAT',
-        themeMode: 'Mode & Warna Dominan', darkMode: 'Dark Mode', lightMode: 'Light Mode', customColor: 'Kustom',
-        bgColor: 'Latar Dominan', accentColor: 'Aksen Dominan', textColor: 'Warna Font',
-        voiceCue: 'Suara Pembawa Fase', voiceDesc: 'Bicara otomatis saat Persiapan, Kerja, dan Istirahat',
-        notifSetting: 'Notifikasi Perangkat', notifDesc: 'Izin notifikasi fase & update APK', enableBtn: 'Aktifkan',
-        language: 'Bahasa', timeFormat: 'Format Waktu', fmtSec: 'Detik (s)',
-        updateTitle: 'Pembaruan Aplikasi', checkUpdate: 'Cek Update', installUpdate: 'Unduh & Pasang APK Baru',
-        coffeeCopy: 'Gratis tanpa iklan mengganggu. Dukung pengembangan SetWaktu lewat secangkir kopi.',
-        coffeeBtn: 'Traktir Kopi', shareBtn: 'Bagikan', feedbackBtn: 'Masukan', sendBtn: 'Kirim',
-        editTitle: 'Edit Template Aktif', applyBtn: 'Terapkan & Mulai',
-        trackSub: 'Sinkron dengan pemutar musik aktif di HP',
-        navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navSet: 'Pengaturan',
-        cats: { warmup: ['Pemanasan', 'Mobilitas'], strength: ['Kekuatan', 'Upper & Lower'], running: ['Lari', 'Interval & MAF'], hiit: ['HIIT', 'Sirkuit'], cooldown: ['Pendinginan', 'Pemulihan'] }
-      },
-      en: {
-        rounds: 'Rounds', totalTime: 'Total Time', changeTemplate: 'Switch Template', editBtn: 'Edit', saveSession: 'Save to History',
-        searchPh: 'Search templates...', templates: 'Workout Templates', customBtn: '+ Custom',
-        customTitle: 'Custom Template (Repeated Every Round)', nameLbl: 'Workout Name', prepSec: 'Preparation (sec)', workSec: 'Work (sec)', restSec: 'Rest (sec)',
-        startNow: 'Start Now', stopwatch: 'STOPWATCH', start: 'Start', pause: 'Pause', lap: 'Lap', reset: 'Reset',
-        simpleTimer: 'STANDARD TIMER', minutes: 'Minutes', seconds: 'Seconds', history: 'Workout History', noHistory: 'No sessions logged yet.',
-        noMatch: 'No matching templates.', nextPrefix: 'Next', doneLabel: 'Done',
-        PREP: 'PREPARATION', WORK: 'WORK', REST: 'REST',
-        themeMode: 'Theme & Dominant Colors', darkMode: 'Dark Mode', lightMode: 'Light Mode', customColor: 'Custom',
-        bgColor: 'Base Surface', accentColor: 'Accent Color', textColor: 'Font Color',
-        voiceCue: 'Voice Phase Coach', voiceDesc: 'Spoken cue for Preparation, Work, and Rest',
-        notifSetting: 'Device Notifications', notifDesc: 'Permission for phase alerts & APK updates', enableBtn: 'Enable',
-        language: 'Language', timeFormat: 'Time Format', fmtSec: 'Seconds (s)',
-        updateTitle: 'App Updates', checkUpdate: 'Check Update', installUpdate: 'Download & Install APK',
-        coffeeCopy: 'Free with zero intrusive ads. Support SetWaktu with a coffee.',
-        coffeeBtn: 'Buy a Coffee', shareBtn: 'Share App', feedbackBtn: 'Feedback', sendBtn: 'Send',
-        editTitle: 'Edit Active Template', applyBtn: 'Apply & Start',
-        trackSub: 'Synced with active phone media player',
-        navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navSet: 'Settings',
-        cats: { warmup: ['Warm Up', 'Mobility'], strength: ['Strength', 'Upper & Lower'], running: ['Running', 'Interval & MAF'], hiit: ['HIIT', 'Circuit'], cooldown: ['Cool Down', 'Recovery'] }
-      }
+    const state = {
+      title: 'Upper Body Strength',
+      rounds: 4,
+      prepSec: 5,
+      workSec: 45,
+      restSec: 90,
+      currentRound: 1,
+      phase: 'prep', // 'prep' | 'work' | 'rest'
+      remaining: 5,
+      running: false,
+      beepEnabled: localStorage.getItem('setwaktu_beep') !== '0',
+      history: JSON.parse(localStorage.getItem('setwaktu_history') || '[]')
     };
 
-    const CATS = [
-      { id: 'warmup', img: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=60', items: [{ name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20 }, { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15 }] },
-      { id: 'strength', img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=60', items: [{ name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90 }, { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105 }] },
-      { id: 'running', img: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=900&q=60', items: [{ name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60 }, { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45 }] },
-      { id: 'hiit', img: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=60', items: [{ name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10 }, { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30 }] },
-      { id: 'cooldown', img: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=60', items: [{ name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 }] }
-    ];
+    let timerId = null;
+    let swAudioCtx = null;
+    let latestApkUrl = '';
 
-    let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeImg = CATS[1].img;
-    let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null, latestApkUrl = '';
-    let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
-    let customList = JSON.parse(localStorage.getItem('sw_custom') || '[]');
-
-    const t = (k) => I18N[lang][k] ?? k;
-    function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 2200); }
-    function fmt(s) { return fmtSel.value === 'sec' ? `${s}s` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
-
-    function speakPhase(phaseKey) {
-      if (!voiceChk.checked || !('speechSynthesis' in window)) return;
-      const phrases = lang === 'id'
-        ? { PREP: 'Persiapan dimulai', WORK: 'Mulai kerja', REST: 'Waktu istirahat' }
-        : { PREP: 'Preparation starts', WORK: 'Work starts', REST: 'Rest time' };
-      const u = new SpeechSynthesisUtterance(phrases[phaseKey] || phaseKey);
-      u.lang = lang === 'id' ? 'id-ID' : 'en-US';
-      u.rate = 1.02;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function applyCustomColors() {
-      const bg = colBg.value, acc = colAccent.value, txt = colText.value;
-      document.documentElement.style.setProperty('--bg', bg);
-      document.documentElement.style.setProperty('--surface', `color-mix(in srgb, ${bg} 86%, ${txt} 14%)`);
-      document.documentElement.style.setProperty('--surface-2', `color-mix(in srgb, ${bg} 76%, ${txt} 24%)`);
-      document.documentElement.style.setProperty('--accent', acc);
-      document.documentElement.style.setProperty('--accent-soft', `color-mix(in srgb, ${acc} 20%, transparent)`);
-      document.documentElement.style.setProperty('--text', txt);
-      btnDark.classList.remove('active'); btnLight.classList.remove('active'); btnCustomColor.classList.add('active');
-      localStorage.setItem('sw_colors', JSON.stringify({ bg, acc, txt }));
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
     }
 
-    function setMode(m) {
-      ['--bg','--surface','--surface-2','--accent','--accent-soft','--text'].forEach(p => document.documentElement.style.removeProperty(p));
-      document.body.dataset.mode = m;
-      btnDark.classList.toggle('active', m === 'dark');
-      btnLight.classList.toggle('active', m === 'light');
-      btnCustomColor.classList.remove('active');
-      localStorage.removeItem('sw_colors');
+    function playBeep(freq = 880, durationMs = 140, volume = 0.25) {
+      if (!state.beepEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!swAudioCtx) swAudioCtx = new AudioCtx();
+        if (swAudioCtx.state === 'suspended') swAudioCtx.resume();
+
+        const osc = swAudioCtx.createOscillator();
+        const gain = swAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, swAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, swAudioCtx.currentTime + durationMs / 1000);
+
+        osc.connect(gain);
+        gain.connect(swAudioCtx.destination);
+        osc.start();
+        osc.stop(swAudioCtx.currentTime + durationMs / 1000);
+      } catch (e) {
+        console.warn('Beep error:', e);
+      }
     }
 
-    function setLang(l) {
-      lang = l; document.documentElement.lang = l;
-      const d = I18N[l];
-      document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
-      searchBox.placeholder = d.searchPh;
-      trackSub.textContent = d.trackSub;
-      renderCats(); renderHistory(); buildQueue(running, true); renderInterval(); renderSearch();
+    function toggleBeep() {
+      state.beepEnabled = !state.beepEnabled;
+      localStorage.setItem('setwaktu_beep', state.beepEnabled ? '1' : '0');
+      if (state.beepEnabled) playBeep(920, 120, 0.2);
+      render();
     }
 
-    function openTab(name) {
-      ['interval','templates','stopwatch','timer','settings'].forEach(n => {
-        document.getElementById('tab-'+n).classList.toggle('hidden', n !== name);
-        document.getElementById('nav-'+n).classList.toggle('active', n === name);
+    function phaseDuration(phase) {
+      if (phase === 'prep') return state.prepSec;
+      if (phase === 'work') return state.workSec;
+      return state.restSec;
+    }
+
+    function totalRemainingSec() {
+      let sum = state.remaining;
+      if (state.phase === 'prep') sum += state.workSec + state.restSec;
+      else if (state.phase === 'work') sum += state.restSec;
+      const futureRounds = Math.max(0, state.rounds - state.currentRound);
+      sum += futureRounds * (state.workSec + state.restSec);
+      return sum;
+    }
+
+    function advancePhase(autoBeep = true) {
+      if (state.phase === 'prep') {
+        state.phase = 'work';
+        state.remaining = state.workSec;
+        if (autoBeep) playBeep(1174, 240, 0.3);
+      } else if (state.phase === 'work') {
+        state.phase = 'rest';
+        state.remaining = state.restSec;
+        if (autoBeep) playBeep(660, 240, 0.28);
+      } else {
+        if (state.currentRound < state.rounds) {
+          state.currentRound += 1;
+          state.phase = 'work';
+          state.remaining = state.workSec;
+          if (autoBeep) playBeep(1174, 240, 0.3);
+        } else {
+          stopTimer();
+          if (autoBeep) {
+            playBeep(987, 160, 0.3);
+            setTimeout(() => playBeep(1318, 280, 0.3), 180);
+          }
+          showToast('Latihan selesai!');
+          return;
+        }
+      }
+      render();
+    }
+
+    function toggleTimer() {
+      if (state.running) {
+        stopTimer();
+      } else {
+        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
+        playBeep(784, 90, 0.18);
+        state.running = true;
+        timerId = setInterval(() => {
+          if (state.remaining > 1) {
+            state.remaining -= 1;
+            if (state.remaining <= 3) playBeep(880, 110, 0.22);
+            render();
+          } else {
+            advancePhase(true);
+          }
+        }, 1000);
+        render();
+      }
+    }
+
+    function stopTimer() {
+      state.running = false;
+      clearInterval(timerId);
+      timerId = null;
+      render();
+    }
+
+    function resetTimer() {
+      stopTimer();
+      state.currentRound = 1;
+      state.phase = 'prep';
+      state.remaining = state.prepSec;
+      render();
+    }
+
+    function nextPhase() { advancePhase(true); }
+    function prevPhase() {
+      if (state.phase === 'rest') state.phase = 'work';
+      else if (state.phase === 'work' && state.currentRound > 1) {
+        state.currentRound -= 1;
+        state.phase = 'rest';
+      } else state.phase = 'prep';
+      state.remaining = phaseDuration(state.phase);
+      render();
+    }
+
+    function adjustRounds(d) { state.rounds = Math.max(1, state.rounds + d); render(); }
+    function adjustWork(d) { state.workSec = Math.max(5, state.workSec + d); if (state.phase === 'work') state.remaining += d; render(); }
+    function adjustRest(d) { state.restSec = Math.max(5, state.restSec + d); if (state.phase === 'rest') state.remaining += d; render(); }
+
+    function saveHistory() {
+      state.history.unshift({
+        title: state.title,
+        rounds: state.rounds,
+        date: new Date().toLocaleString('id-ID')
       });
+      localStorage.setItem('setwaktu_history', JSON.stringify(state.history.slice(0, 30)));
+      renderHistory();
+      showToast('Tersimpan ke Riwayat');
     }
 
-    function renderCats() {
-      const names = I18N[lang].cats;
-      catGrid.innerHTML = CATS.map(c => `<div class="cat-card" style="background-image:url('${c.img}')" onclick="openSub('${c.id}')"><div class="cat-title">${names[c.id][0]}</div><div class="cat-sub">${names[c.id][1]}</div></div>`).join('');
-    }
-
-    function openSub(id) {
-      const c = CATS.find(x => x.id === id); activeImg = c.img; subHeading.textContent = I18N[lang].cats[id][0];
-      subItems.innerHTML = c.items.map(it => `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.img}")'><img class="tpl-img" src="${c.img}" alt="${it.name}" /><div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r} Putaran • Persiapan ${it.p} dtk • Kerja ${it.w} dtk • Istirahat ${it.re} dtk</div></div><span>▶</span></div>`).join('');
-      subPanel.classList.remove('hidden');
-    }
-
-    function renderSearch() {
-      const q = searchBox.value.trim().toLowerCase();
-      if (!q) { searchOut.classList.add('hidden'); return; }
-      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, img: c.img}))), ...customList];
-      const hit = all.filter(x => x.name.toLowerCase().includes(q));
-      searchOut.classList.remove('hidden');
-      searchOut.innerHTML = hit.length ? hit.map(x => `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${x.img || activeImg}")'><div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r} Putaran • Kerja ${x.w} dtk • Istirahat ${x.re} dtk</div></div><span>▶</span></div>`).join('') : `<div class="card">${t('noMatch')}</div>`;
-    }
-
-    function runCustom() {
-      const item = { name: cName.value.trim() || 'Latihan Kustom', r: +cR.value||1, p: +cP.value||0, w: +cW.value||30, re: +cRe.value||0 };
-      customList.unshift({...item, img: activeImg}); localStorage.setItem('sw_custom', JSON.stringify(customList));
-      startItem(item, activeImg);
-    }
-
-    function openEditModal() { eR.value = activeItem.r; eP.value = activeItem.p; eW.value = activeItem.w; eRe.value = activeItem.re; editModal.classList.remove('hidden'); }
-    function closeEditModal() { editModal.classList.add('hidden'); }
-    function applyEditModal() {
-      activeItem = { ...activeItem, r: Math.max(1, +eR.value||1), p: Math.max(0, +eP.value||0), w: Math.max(5, +eW.value||10), re: Math.max(0, +eRe.value||0) };
-      closeEditModal(); startItem(activeItem, activeImg);
-    }
-    function quickAdjust(field, delta) { activeItem[field] = field === 'r' ? Math.max(1, activeItem.r + delta) : Math.max(0, activeItem[field] + delta); buildQueue(running, false); renderInterval(); }
-
-    /* Persiapan diulang di setiap putaran */
-    function buildQueue(autoPlay = true, silent = false) {
-      activeTitle.textContent = activeItem.name;
-      activeSpec.textContent = `${activeItem.r} Putaran • Persiapan ${activeItem.p} detik • Kerja ${activeItem.w} detik • Istirahat ${activeItem.re} detik`;
-      heroBg.style.backgroundImage = `url('${activeImg}')`;
-      queue = [];
-      for (let r = 1; r <= activeItem.r; r++) {
-        if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r, tot:activeItem.r });
-        queue.push({ k:'WORK', s:activeItem.w, r, tot:activeItem.r });
-        if (activeItem.re > 0 && r < activeItem.r) queue.push({ k:'REST', s:activeItem.re, r, tot:activeItem.r });
+    function renderHistory() {
+      const box = document.getElementById('historyList');
+      if (!state.history.length) {
+        box.textContent = 'Belum ada sesi tersimpan.';
+        return;
       }
-      tot = queue.reduce((a,b) => a+b.s, 0);
-      qi = 0; rem = queue[0]?.s ?? 0; running = autoPlay;
-      if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) speakPhase(queue[0].k); }
+      box.innerHTML = state.history
+        .map((h) => `<div class="setting-item"><div><strong>${h.title}</strong><div class="muted">${h.date}</div></div><span>${h.rounds} putaran</span></div>`)
+        .join('');
     }
 
-    function startItem(item, img) { activeItem = { ...item }; activeImg = img; openTab('interval'); buildQueue(true, false); renderInterval(); }
+    function render() {
+      const phaseNames = { prep: 'PERSIAPAN', work: 'KERJA', rest: 'ISTIRAHAT' };
+      const nextMap = {
+        prep: `Berikutnya: KERJA • ${fmtTime(state.workSec)}`,
+        work: `Berikutnya: ISTIRAHAT • ${fmtTime(state.restSec)}`,
+        rest: state.currentRound < state.rounds
+          ? `Berikutnya: KERJA • ${fmtTime(state.workSec)}`
+          : 'Berikutnya: SELESAI'
+      };
 
-    function runIntervalLoop() {
-      clearInterval(ivId);
-      ivId = setInterval(() => {
-        if (!running || !queue.length) return;
-        if (rem > 1) { rem--; tot = Math.max(0, tot-1); }
-        else if (qi < queue.length - 1) {
-          qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
-          speakPhase(queue[qi].k); navigator.vibrate?.(160); pushPhaseNotification(queue[qi]);
-        } else { running = false; clearInterval(ivId); logSession(); }
-        renderInterval();
-      }, 1000);
+      document.getElementById('phaseLabel').textContent = phaseNames[state.phase];
+      document.getElementById('timerDisplay').textContent = fmtTime(state.remaining);
+      document.getElementById('nextLabel').textContent = nextMap[state.phase];
+      document.getElementById('roundLabel').textContent = `${state.currentRound} / ${state.rounds}`;
+      document.getElementById('totalLabel').textContent = fmtTime(totalRemainingSec());
+      document.getElementById('playBtn').textContent = state.running ? '⏸' : '▶';
+      document.getElementById('beepToggleBtn').textContent = state.beepEnabled ? 'Beep Aktif' : 'Beep Mati';
+      document.getElementById('soundBadge').textContent = state.beepEnabled ? 'Beep: ON' : 'Beep: OFF';
+      document.getElementById('workoutDesc').textContent =
+        `${state.rounds} Putaran • Persiapan ${state.prepSec}d • Kerja ${state.workSec}d • Istirahat ${state.restSec}d`;
+
+      const dur = Math.max(1, phaseDuration(state.phase));
+      const pct = Math.min(100, Math.max(0, ((dur - state.remaining) / dur) * 100));
+      document.getElementById('progressBar').style.width = `${pct}%`;
     }
 
-    function toggleInterval() { running = !running; if (running) { speakPhase(queue[qi]?.k || 'WORK'); runIntervalLoop(); } renderInterval(); }
-    function stepPhase(d) { const n = qi + d; if (n >= 0 && n < queue.length) { qi = n; rem = queue[qi].s; speakPhase(queue[qi].k); renderInterval(); } }
-
-    function renderInterval() {
-      const cur = queue[qi]; if (!cur) return;
-      const col = cur.k === 'PREP' ? 'var(--prep)' : cur.k === 'REST' ? 'var(--rest)' : 'var(--work)';
-      phasePill.textContent = t(cur.k); phasePill.style.borderColor = col; barFill.style.background = col; playRing.style.borderColor = col;
-      playRing.textContent = running ? '❚❚' : '▶';
-      heroClock.textContent = fmt(rem);
-      barFill.style.width = `${Math.max(4, (rem/cur.s)*100)}%`;
-      const nxt = queue[qi+1];
-      heroNext.textContent = nxt ? `${t('nextPrefix')}: ${t(nxt.k)} • ${fmt(nxt.s)}` : `${t('nextPrefix')}: ${t('doneLabel')}`;
-      metaRound.textContent = `${cur.r} / ${cur.tot}`; metaTotal.textContent = fmt(tot);
-    }
-
-    function mediaCmd(cmd) {
-      if ('mediaSession' in navigator) {
-        if (cmd === 'toggle') { mBtn.textContent = mBtn.textContent === '▶' ? '❚❚' : '▶'; navigator.mediaSession.playbackState = mBtn.textContent === '❚❚' ? 'playing' : 'paused'; }
-        showToast(`Media: ${cmd}`);
+    function switchTab(tab) {
+      for (const t of ['interval', 'history', 'settings']) {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
       }
     }
 
-    async function requestNotifPermission() {
-      if ('Notification' in window) { const p = await Notification.requestPermission(); showToast(`Notifikasi: ${p}`); }
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? 'Tema: Gelap' : 'Tema: Terang';
     }
-    function pushPhaseNotification(cur) {
-      if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-        new Notification('SetWaktu', { body: `${activeItem.name} — ${t(cur.k)} (${cur.r}/${cur.tot})` });
+
+    async function toggleDeviceNotifications(enabled) {
+      const statusEl = document.getElementById('notifStatus');
+      if (!enabled) {
+        localStorage.setItem('setwaktu_notif_enabled', '0');
+        statusEl.textContent = 'Notifikasi perangkat dinonaktifkan.';
+        return false;
       }
+
+      const localNotif = window.Capacitor?.Plugins?.LocalNotifications;
+      if (localNotif?.requestPermissions) {
+        const perm = await localNotif.requestPermissions();
+        const granted = perm?.display === 'granted';
+        localStorage.setItem('setwaktu_notif_enabled', granted ? '1' : '0');
+        statusEl.textContent = granted
+          ? 'Notifikasi perangkat aktif.'
+          : 'Izin ditolak. Aktifkan di Pengaturan HP → Aplikasi → SetWaktu.';
+        if (!granted) showToast('Izin notifikasi ditolak.');
+        return granted;
+      }
+
+      if ('Notification' in window) {
+        const res = await Notification.requestPermission();
+        const granted = res === 'granted';
+        localStorage.setItem('setwaktu_notif_enabled', granted ? '1' : '0');
+        statusEl.textContent = granted ? 'Notifikasi browser aktif.' : 'Izin notifikasi ditolak.';
+        return granted;
+      }
+
+      statusEl.textContent = 'Perangkat tidak mendukung API notifikasi.';
+      return false;
+    }
+
+    async function onNotifToggle(enabled) {
+      const granted = await toggleDeviceNotifications(enabled);
+      document.getElementById('notifToggle').checked = granted;
     }
 
     async function checkAppUpdate() {
-      updateStatus.textContent = 'Memeriksa...';
+      const statusEl = document.getElementById('updateStatus');
+      statusEl.textContent = `v${APP_VERSION} (memeriksa...)`;
       try {
-        const res = await fetch(VERSION_MANIFEST_URL, { cache: 'no-store' });
+        const res = await fetch(`${VERSION_JSON_URL}?t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
         latestApkUrl = data.apkUrl || '';
         if (data.version && data.version !== APP_VERSION && latestApkUrl) {
-          updateStatus.textContent = `Versi baru tersedia: v${data.version}`;
-          installUpdateBtn.classList.remove('hidden');
-          if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('SetWaktu Update', { body: `Versi v${data.version} siap diunduh.` });
-          }
+          statusEl.textContent = `v${APP_VERSION} → Versi baru v${data.version} tersedia`;
+          document.getElementById('updateBox').classList.remove('hidden');
         } else {
-          updateStatus.textContent = `Sudah terbaru (v${APP_VERSION})`;
-          installUpdateBtn.classList.add('hidden');
+          statusEl.textContent = `v${APP_VERSION} (sudah terbaru)`;
+          document.getElementById('updateBox').classList.add('hidden');
         }
       } catch (_) {
-        updateStatus.textContent = `v${APP_VERSION} (belum ada manifest online)`;
+        statusEl.textContent = `v${APP_VERSION} (belum ada manifest online)`;
       }
     }
 
     async function downloadAndInstallApk() {
-  if (!latestApkUrl) return;
-  const updater = window.Capacitor?.Plugins?.ApkUpdater;
-  if (updater?.downloadAndInstall) {
-    try {
-      if (typeof showToast === 'function') {
-        showToast('Mengunduh APK di dalam aplikasi...');
+      if (!latestApkUrl) return;
+      const updater = window.Capacitor?.Plugins?.ApkUpdater;
+      if (updater?.downloadAndInstall) {
+        try {
+          showToast('Mengunduh APK di dalam aplikasi...');
+          await updater.downloadAndInstall({ url: latestApkUrl });
+          return;
+        } catch (err) {
+          console.warn('ApkUpdater fallback:', err);
+        }
       }
-      await updater.downloadAndInstall({ url: latestApkUrl });
-      return;
-    } catch (err) {
-      console.warn('ApkUpdater fallback:', err);
+      const capBrowser = window.Capacitor?.Plugins?.Browser;
+      if (capBrowser?.open) await capBrowser.open({ url: latestApkUrl });
+      else window.open(latestApkUrl, '_blank', 'noopener');
     }
-  }
-  const capBrowser = window.Capacitor?.Plugins?.Browser;
-  if (capBrowser?.open) await capBrowser.open({ url: latestApkUrl });
-  else window.open(latestApkUrl, '_blank', 'noopener');
-}
 
-    function logSession() { history.unshift({ name: activeTitle.textContent, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
-    function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${h.name}</strong><span>${h.date}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
-
-    let swMs = 0, swRun = false, swId = null, laps = [];
-    function toggleSw() { swRun = !swRun; swStartBtn.textContent = swRun ? t('pause') : t('start'); if (swRun) swId = setInterval(() => { swMs += 100; swDisplay.textContent = `${String(Math.floor(swMs/60000)).padStart(2,'0')}:${String(Math.floor((swMs%60000)/1000)).padStart(2,'0')}.${Math.floor((swMs%1000)/100)}`; }, 100); else clearInterval(swId); }
-    function lapSw() { laps.unshift(`${t('lap')} #${laps.length+1} — ${swDisplay.textContent}`); lapList.innerHTML = laps.map(x => `<div class="card" style="margin-bottom:6px;">${x}</div>`).join(''); }
-    function resetSw() { swRun = false; clearInterval(swId); swMs = 0; laps = []; swStartBtn.textContent = t('start'); swDisplay.textContent = '00:00.0'; lapList.innerHTML = ''; }
-
-    let stRem = 300, stRun = false, stId = null;
-    function toggleSimpleTimer() { if (!stRun && stRem === 300) stRem = Math.max(1, (+stMin.value||0)*60 + (+stSec.value||0)); stRun = !stRun; stBtn.textContent = stRun ? t('pause') : t('start'); if (stRun) stId = setInterval(() => { if (stRem > 0) { stRem--; stDisplay.textContent = fmt(stRem); } else { stRun = false; stBtn.textContent = t('start'); clearInterval(stId); } }, 1000); else clearInterval(stId); }
-    function resetSimpleTimer() { stRun = false; clearInterval(stId); stBtn.textContent = t('start'); stRem = (+stMin.value||0)*60 + (+stSec.value||0); stDisplay.textContent = fmt(stRem); }
-
-    async function openCoffee() { const b = window.Capacitor?.Plugins?.Browser; if (b?.open) await b.open({ url: COFFEE_URL }); else window.open(COFFEE_URL, '_blank', 'noopener'); }
-    async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: COFFEE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.' }); else { navigator.clipboard?.writeText(COFFEE_URL); showToast('Tautan disalin'); } }
-    function submitFeedback() { const msg = fbInput.value.trim(); if (!msg) return; const arr = JSON.parse(localStorage.getItem('sw_fb') || '[]'); arr.unshift({ msg, at: new Date().toISOString() }); localStorage.setItem('sw_fb', JSON.stringify(arr)); fbInput.value = ''; fbArea.classList.add('hidden'); showToast('Masukan tersimpan'); }
-
-    const savedColors = JSON.parse(localStorage.getItem('sw_colors') || 'null');
-    if (savedColors) { colBg.value = savedColors.bg; colAccent.value = savedColors.acc; colText.value = savedColors.txt; applyCustomColors(); }
-    buildQueue(false, true); setLang('id');
-    setTimeout(() => splash.classList.add('hide'), 1950);
+    document.getElementById('notifToggle').checked = localStorage.getItem('setwaktu_notif_enabled') === '1';
+    renderHistory();
+    render();
   </script>
 </body>
 </html>
