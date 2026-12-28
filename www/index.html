@@ -20,7 +20,7 @@
       --prep: #f59e0b;
       --work: var(--accent);
       --rest: #10b981;
-      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.58) 0%, rgba(9,11,14,0.48) 38%, rgba(9,11,14,0.84) 76%, var(--bg) 100%);
+      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.56) 0%, rgba(9,11,14,0.44) 42%, rgba(9,11,14,0.88) 82%, var(--bg) 100%);
     }
 
     body[data-mode="light"] {
@@ -32,19 +32,31 @@
       --border: rgba(15,23,42,0.12);
       --accent: #ea4c1d;
       --accent-soft: rgba(234,76,29,0.15);
-      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.56) 0%, rgba(9,11,14,0.48) 42%, rgba(9,11,14,0.82) 78%, var(--bg) 100%);
+      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.54) 0%, rgba(9,11,14,0.44) 44%, rgba(9,11,14,0.84) 84%, var(--bg) 100%);
     }
 
-    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+    button, input, select, textarea, [role="button"] {
+      outline: none;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
     .sport-font { font-family: 'Chakra Petch', system-ui, sans-serif; }
 
     html, body {
       margin: 0; padding: 0;
       background: var(--bg); color: var(--text);
-      min-height: 100dvh; overflow-x: hidden;
+      height: 100dvh; overflow: hidden;
     }
 
-    /* Splash 2 detik */
     #splash {
       position: fixed; inset: 0; z-index: 120;
       background: var(--bg); color: var(--text);
@@ -60,105 +72,126 @@
     @keyframes splashFill { to { width: 100%; } }
 
     .shell {
-      width: 100%; max-width: 560px; margin: 0 auto; min-height: 100dvh;
-      display: flex; flex-direction: column;
-      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      width: 100%; max-width: 560px; margin: 0 auto; height: 100dvh;
+      display: flex; flex-direction: column; overflow: hidden;
+      padding-bottom: calc(66px + env(safe-area-inset-bottom));
     }
 
-    /* Header transparan simetris (tanpa bar hitam tebal) */
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 35;
       max-width: 560px; margin: 0 auto;
-      display: grid; grid-template-columns: 44px 1fr 92px; align-items: center;
-      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: grid; grid-template-columns: 40px 1fr 84px; align-items: center;
+      padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
       pointer-events: none;
     }
     .topbar > * { pointer-events: auto; }
     .brand-center {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700; font-size: 1.15rem;
-      color: #ffffff;
-      text-shadow: 0 2px 12px rgba(0,0,0,0.75);
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700; font-size: 1.08rem;
+      color: #ffffff; text-shadow: 0 2px 12px rgba(0,0,0,0.75);
     }
     .icon-btn {
-      width: 42px; height: 42px; border-radius: 13px;
+      width: 38px; height: 38px; border-radius: 12px;
       border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 78%, transparent);
       backdrop-filter: blur(8px); color: var(--text); cursor: pointer;
-      display: grid; place-items: center; transition: transform 0.15s ease;
+      display: grid; place-items: center;
     }
-    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn:active { transform: scale(0.9); }
 
-    .body-area { flex: 1; padding: 0 12px; display: flex; flex-direction: column; gap: 10px; }
-    .tab-panel { animation: panelIn 0.22s ease; }
-    @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .body-area {
+      flex: 1; min-height: 0; padding: 0 10px 8px;
+      display: flex; flex-direction: column; gap: 8px; overflow: hidden;
+    }
+    .tab-panel {
+      height: 100%; min-height: 0;
+      animation: panelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-panel.scroll-tab { overflow-y: auto; padding-bottom: 16px; }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
+    #tab-interval.active-grid {
+      display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0;
+    }
+
+    /* Timer mendominasi ~60% layar utama */
     .hero-box {
       position: relative;
-      margin: 0 -12px;
-      padding: calc(74px + env(safe-area-inset-top)) 18px 22px;
-      min-height: 410px;
+      flex: 1 1 60%; min-height: 54dvh;
+      margin: 0 -10px;
+      padding: calc(54px + env(safe-area-inset-top)) 16px 14px;
       background-size: cover; background-position: center 22%;
       overflow: hidden;
       display: flex; flex-direction: column; justify-content: flex-end;
+      border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
     }
     .hero-box::after { content: ""; position: absolute; inset: 0; background: var(--hero-fade); z-index: 0; }
     .hero-box > * { position: relative; z-index: 1; text-align: center; }
 
     .phase-pill {
-      display: inline-block; align-self: center; padding: 5px 18px; border-radius: 999px;
+      display: inline-block; align-self: center; padding: 4px 16px; border-radius: 999px;
       border: 2px solid var(--work); background: rgba(0,0,0,0.62); backdrop-filter: blur(6px);
-      font-family: 'Chakra Petch', sans-serif; font-weight: 700; letter-spacing: 2px; color: #fff;
+      font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 0.78rem; letter-spacing: 2px; color: #fff;
+      transition: border-color 0.25s ease, transform 0.2s ease;
     }
     .hero-clock {
       font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700;
-      font-size: clamp(4.6rem, 20vw, 6.4rem); line-height: 0.98; font-variant-numeric: tabular-nums;
-      margin: 10px 0 6px;
-      color: #ffffff;
-      text-shadow: 0 8px 28px rgba(0,0,0,0.8);
+      font-size: clamp(5.2rem, 25vw, 7.6rem); line-height: 0.94; font-variant-numeric: tabular-nums;
+      margin: 6px 0 4px; color: #ffffff; text-shadow: 0 10px 30px rgba(0,0,0,0.85);
+      transition: transform 0.14s ease;
     }
+    .hero-clock.pulse { transform: scale(1.03); }
     .hero-next {
       display: inline-block; align-self: center;
-      font-size: 0.92rem; font-weight: 700; color: #f8fafc;
-      background: rgba(0,0,0,0.48); padding: 4px 12px; border-radius: 999px;
+      font-size: 0.84rem; font-weight: 700; color: #f8fafc;
+      background: rgba(0,0,0,0.52); padding: 3px 12px; border-radius: 999px;
     }
-    .bar-wrap { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.28); overflow: hidden; margin: 14px 0 14px; }
-    .bar-fill { height: 100%; width: 100%; background: var(--work); transition: width 0.25s linear, background 0.25s ease; }
+    .bar-wrap { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.25); overflow: hidden; margin: 10px 0; }
+    .bar-fill { height: 100%; width: 100%; background: var(--work); transition: width 0.25s linear, background-color 0.25s ease; }
 
-    .meta-split { display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; margin-bottom: 16px; color: #ffffff; }
-    .vline { height: 34px; background: rgba(255,255,255,0.25); }
-    .meta-v { font-family: 'Chakra Petch', sans-serif; font-size: 1.35rem; font-weight: 700; text-shadow: 0 2px 10px rgba(0,0,0,0.7); }
-    .meta-l { font-size: 0.78rem; color: #e2e8f0; }
+    .meta-split { display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; margin-bottom: 10px; color: #ffffff; }
+    .vline { height: 28px; background: rgba(255,255,255,0.24); }
+    .meta-v { font-family: 'Chakra Petch', sans-serif; font-size: 1.2rem; font-weight: 700; }
+    .meta-l { font-size: 0.72rem; color: #cbd5e1; }
 
-    .transport { display: flex; align-items: center; justify-content: center; gap: 26px; }
-    .t-icon { width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.5); color: #fff; font-size: 1.15rem; cursor: pointer; }
-    .ring-btn { width: 82px; height: 82px; border-radius: 50%; border: 3px solid var(--work); background: rgba(0,0,0,0.65); color: #fff; font-family: 'Chakra Petch', sans-serif; font-size: 1.5rem; font-weight: 700; cursor: pointer; }
+    .transport { display: flex; align-items: center; justify-content: center; gap: 24px; }
+    .t-icon { width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.52); color: #fff; font-size: 1.1rem; cursor: pointer; }
+    .t-icon:active { transform: scale(0.88); }
+    .ring-btn { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--work); background: rgba(0,0,0,0.68); color: #fff; font-family: 'Chakra Petch', sans-serif; font-size: 1.45rem; font-weight: 700; cursor: pointer; }
+    .ring-btn:active { transform: scale(0.91); }
 
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 13px; }
+    .compact-stack { display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
     .title-banner {
       background: linear-gradient(135deg, var(--accent-soft), var(--surface));
-      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
-      border-radius: 16px; padding: 12px 14px;
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+      border-radius: 14px; padding: 8px 12px;
     }
-    .title-banner h2 { margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 1.18rem; letter-spacing: 0.3px; }
-    .title-banner p { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
+    .title-banner h2 { margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .title-banner p { margin: 2px 0 0; font-size: 0.73rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .seg-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .seg-btn {
-      padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border);
+      padding: 9px 8px; border-radius: 11px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--muted); font-family: 'Chakra Petch', sans-serif; font-weight: 700; cursor: pointer;
     }
+    .seg-btn:active { transform: scale(0.96); }
     .seg-btn.active { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
 
     .mini-btn {
-      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      padding: 7px 8px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 0.76rem; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    .mini-btn:active { transform: scale(0.95); }
     .cta {
-      width: 100%; padding: 12px; border-radius: 12px; border: none;
-      background: var(--accent); color: #fff; font-family: 'Chakra Petch', sans-serif; font-weight: 700; cursor: pointer;
+      width: 100%; padding: 9px 12px; border-radius: 11px; border: none;
+      background: var(--accent); color: #fff; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 0.88rem; cursor: pointer;
     }
+    .cta:active { transform: scale(0.97); }
 
     .search-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
     .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -166,16 +199,19 @@
       position: relative; height: 112px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
       background-size: cover; background-position: center; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
     }
+    .cat-card:active { transform: scale(0.97); }
     .cat-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.86) 100%); }
     .cat-card > * { position: relative; z-index: 1; }
     .cat-title { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 1rem; }
     .cat-sub { font-size: 0.74rem; opacity: 0.9; }
 
     .tpl-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; margin-bottom: 8px; }
+    .tpl-row:active { transform: scale(0.98); }
     .tpl-img { width: 50px; height: 50px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
 
     label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
     input[type="color"] { height: 42px; padding: 3px; cursor: pointer; }
     .set-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
     .set-item:last-child { border-bottom: none; }
@@ -184,34 +220,25 @@
     .modal-sheet { width: 100%; max-width: 560px; background: var(--surface); border-top: 1px solid var(--border); border-radius: 22px 22px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); }
 
     .toast {
-      position: fixed; bottom: calc(92px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(14px);
+      position: fixed; bottom: calc(78px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(14px);
       opacity: 0; pointer-events: none; background: var(--surface-2); color: var(--text); border: 1px solid var(--accent);
-      padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; z-index: 105; transition: all 0.2s ease;
+      padding: 8px 15px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; z-index: 105; transition: all 0.22s ease;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
       background: var(--surface); border-top: 1px solid var(--border);
-      padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
     }
     .bottom-nav-inner { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
     .nav-item {
-      background: none; border: none; color: var(--muted); font-size: 0.76rem; font-weight: 700; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; border-radius: 12px;
+      background: none; border: none; color: var(--muted); font-size: 0.72rem; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border-radius: 11px;
     }
-    .nav-item svg { width: 25px; height: 25px; }
+    .nav-item:active { transform: scale(0.92); }
+    .nav-item svg { width: 22px; height: 22px; }
     .nav-item.active { color: var(--accent); background: var(--accent-soft); }
-
-    @media (orientation: landscape) and (max-height: 540px) {
-      .shell { max-width: 100%; padding-right: 98px; padding-bottom: 12px; }
-      .topbar { max-width: calc(100% - 98px); }
-      #tab-interval.active-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 12px; align-items: start; }
-      .hero-box { margin: 0; border-radius: 18px; padding-top: 58px; min-height: 290px; }
-      .bottom-nav { top: 0; bottom: 0; left: auto; right: 0; width: 92px; border-top: none; border-left: 1px solid var(--border); }
-      .bottom-nav-inner { grid-template-columns: 1fr; grid-template-rows: repeat(5, 1fr); height: 100%; }
-      .toast { bottom: 18px; left: calc(50% - 46px); }
-    }
 
     .hidden { display: none !important; }
   </style>
@@ -233,10 +260,10 @@
 
   <header class="topbar">
     <button class="icon-btn" onclick="openTab('templates')" title="Template">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
     </button>
     <div class="brand-center">
-      <svg width="24" height="24" viewBox="0 0 512 512">
+      <svg width="22" height="22" viewBox="0 0 512 512">
         <rect x="24" y="24" width="464" height="464" rx="116" fill="#11151c" stroke="#ff5722" stroke-width="28"/>
         <path d="M256 106 A150 150 0 1 1 124 328" fill="none" stroke="#ff5722" stroke-width="38" stroke-linecap="round"/>
       </svg>
@@ -250,7 +277,7 @@
 
   <div class="shell">
     <main class="body-area">
-      <!-- INTERVAL -->
+      <!-- INTERVAL (1 LAYAR TANPA SCROLL) -->
       <section id="tab-interval" class="tab-panel active-grid">
         <div class="hero-box" id="heroBg" style="background-image:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=60');">
           <div class="phase-pill" id="phasePill">PERSIAPAN</div>
@@ -269,12 +296,12 @@
           </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="compact-stack">
           <div class="title-banner">
             <div class="row-between">
-              <div>
+              <div style="min-width:0;flex:1;">
                 <h2 id="activeTitle">Upper Body Strength</h2>
-                <p id="activeSpec">4 Putaran • Persiapan 5 detik • Kerja 45 detik • Istirahat 90 detik</p>
+                <p id="activeSpec">4R • P 5d • W 45d • R 90d</p>
               </div>
               <button class="mini-btn" onclick="openEditModal()" data-i18n="editBtn"></button>
             </div>
@@ -283,10 +310,10 @@
           <div class="card">
             <div class="row-between">
               <div style="min-width:0;flex:1;">
-                <div style="font-weight:800;font-size:0.9rem;" id="trackLabel">🎵 Audio Perangkat (Media Session)</div>
-                <div style="font-size:0.74rem;color:var(--muted);" id="trackSub"></div>
+                <div style="font-weight:800;font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="trackLabel">🎵 Audio Perangkat</div>
+                <div style="font-size:0.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="trackSub"></div>
               </div>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:5px;">
                 <button class="mini-btn" onclick="mediaCmd('previous')">⏮</button>
                 <button class="mini-btn" id="mBtn" onclick="mediaCmd('toggle')">▶</button>
                 <button class="mini-btn" onclick="mediaCmd('next')">⏭</button>
@@ -295,10 +322,10 @@
           </div>
 
           <div class="card">
-            <div class="grid-2" style="margin-bottom:8px;">
-              <button class="mini-btn" onclick="quickAdjust('r', 1)">+1 Putaran</button>
-              <button class="mini-btn" onclick="quickAdjust('w', 5)">+5 detik Kerja</button>
-              <button class="mini-btn" onclick="quickAdjust('re', 5)">+5 detik Istirahat</button>
+            <div class="grid-4" style="margin-bottom:6px;">
+              <button class="mini-btn" onclick="quickAdjust('r', 1)">+1 Put</button>
+              <button class="mini-btn" onclick="quickAdjust('w', 5)">+5d W</button>
+              <button class="mini-btn" onclick="quickAdjust('re', 5)">+5d R</button>
               <button class="mini-btn" onclick="openTab('templates')" data-i18n="changeTemplate"></button>
             </div>
             <button class="cta" onclick="logSession()" data-i18n="saveSession"></button>
@@ -307,7 +334,7 @@
       </section>
 
       <!-- TEMPLATES -->
-      <section id="tab-templates" class="tab-panel hidden" style="padding-top:68px;">
+      <section id="tab-templates" class="tab-panel scroll-tab hidden" style="padding-top:62px;">
         <input class="search-input" id="searchBox" oninput="renderSearch()" />
         <div id="searchOut" class="hidden" style="margin-top:8px;"></div>
         <div class="row-between" style="margin:12px 0 8px;">
@@ -333,10 +360,10 @@
       </section>
 
       <!-- STOPWATCH -->
-      <section id="tab-stopwatch" class="tab-panel hidden" style="padding-top:74px;">
+      <section id="tab-stopwatch" class="tab-panel scroll-tab hidden" style="padding-top:68px;">
         <div class="card" style="text-align:center;padding:24px 14px;">
           <div class="sport-font" style="color:var(--muted);" data-i18n="stopwatch"></div>
-          <div class="hero-clock" id="swDisplay" style="color:var(--text);text-shadow:none;">00:00.0</div>
+          <div class="hero-clock" id="swDisplay" style="color:var(--text);text-shadow:none;font-size:clamp(3.2rem,14vw,4.6rem);">00:00.0</div>
           <div class="grid-2" style="margin-top:12px;">
             <button class="cta" id="swStartBtn" onclick="toggleSw()" data-i18n="start"></button>
             <button class="seg-btn" onclick="lapSw()" data-i18n="lap"></button>
@@ -347,10 +374,10 @@
       </section>
 
       <!-- TIMER -->
-      <section id="tab-timer" class="tab-panel hidden" style="padding-top:74px;">
+      <section id="tab-timer" class="tab-panel scroll-tab hidden" style="padding-top:68px;">
         <div class="card" style="text-align:center;padding:22px 14px;">
           <div class="sport-font" style="color:var(--muted);" data-i18n="simpleTimer"></div>
-          <div class="hero-clock" id="stDisplay" style="color:var(--text);text-shadow:none;">05:00</div>
+          <div class="hero-clock" id="stDisplay" style="color:var(--text);text-shadow:none;font-size:clamp(3.2rem,14vw,4.6rem);">05:00</div>
           <div class="grid-2" style="margin:10px 0;">
             <div><label data-i18n="minutes"></label><input id="stMin" type="number" value="5" min="0" /></div>
             <div><label data-i18n="seconds"></label><input id="stSec" type="number" value="0" min="0" max="59" /></div>
@@ -367,7 +394,7 @@
       </section>
 
       <!-- SETTINGS -->
-      <section id="tab-settings" class="tab-panel hidden" style="padding-top:68px;">
+      <section id="tab-settings" class="tab-panel scroll-tab hidden" style="padding-top:62px;">
         <div class="card">
           <strong class="sport-font" data-i18n="themeMode"></strong>
           <div class="seg-3" style="margin-top:8px;">
@@ -385,7 +412,10 @@
         </div>
 
         <div class="card" style="margin-top:10px;">
-          <div class="set-item"><div><strong data-i18n="voiceCue"></strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="voiceDesc"></div></div><input type="checkbox" id="voiceChk" checked style="width:auto;" /></div>
+          <div class="set-item">
+            <div><strong data-i18n="voiceCue"></strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="voiceDesc"></div></div>
+            <input type="checkbox" id="voiceChk" checked onchange="onVoiceToggle(this.checked)" />
+          </div>
           <div class="set-item"><div><strong data-i18n="notifSetting"></strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="notifDesc"></div></div><button class="mini-btn" onclick="requestNotifPermission()" data-i18n="enableBtn"></button></div>
           <div class="set-item"><div><strong data-i18n="language"></strong></div><select id="langSel" onchange="setLang(this.value)" style="width:154px;"><option value="id">Bahasa Indonesia</option><option value="en">English</option></select></div>
           <div class="set-item"><div><strong data-i18n="timeFormat"></strong></div><select id="fmtSel" onchange="renderInterval()" style="width:154px;"><option value="mmss">MM:SS</option><option value="sec" data-i18n="fmtSec"></option></select></div>
@@ -448,7 +478,7 @@
 
     const I18N = {
       id: {
-        rounds: 'Putaran', totalTime: 'Total Waktu', changeTemplate: 'Ganti Template', editBtn: 'Edit', saveSession: 'Simpan ke Riwayat',
+        rounds: 'Putaran', totalTime: 'Total Waktu', changeTemplate: 'Ganti', editBtn: 'Edit', saveSession: 'Simpan ke Riwayat',
         searchPh: 'Cari template (Upper, Lower, 5K, HIIT...)', templates: 'Template Olahraga', customBtn: '+ Kustom',
         customTitle: 'Template Kustom (Diulang Tiap Putaran)', nameLbl: 'Nama Latihan', prepSec: 'Persiapan (detik)', workSec: 'Kerja (detik)', restSec: 'Istirahat (detik)',
         startNow: 'Mulai Sekarang', stopwatch: 'STOPWATCH', start: 'Mulai', pause: 'Jeda', lap: 'Lap', reset: 'Reset',
@@ -469,7 +499,7 @@
         cats: { warmup: ['Pemanasan', 'Mobilitas'], strength: ['Kekuatan', 'Upper & Lower'], running: ['Lari', 'Interval & MAF'], hiit: ['HIIT', 'Sirkuit'], cooldown: ['Pendinginan', 'Pemulihan'] }
       },
       en: {
-        rounds: 'Rounds', totalTime: 'Total Time', changeTemplate: 'Switch Template', editBtn: 'Edit', saveSession: 'Save to History',
+        rounds: 'Rounds', totalTime: 'Total Time', changeTemplate: 'Switch', editBtn: 'Edit', saveSession: 'Save to History',
         searchPh: 'Search templates...', templates: 'Workout Templates', customBtn: '+ Custom',
         customTitle: 'Custom Template (Repeated Every Round)', nameLbl: 'Workout Name', prepSec: 'Preparation (sec)', workSec: 'Work (sec)', restSec: 'Rest (sec)',
         startNow: 'Start Now', stopwatch: 'STOPWATCH', start: 'Start', pause: 'Pause', lap: 'Lap', reset: 'Reset',
@@ -530,16 +560,36 @@
       }
     }
 
-    function speakPhase(phaseKey) {
-      if (!voiceChk.checked || !('speechSynthesis' in window)) return;
-      const phrases = lang === 'id'
-        ? { PREP: 'Persiapan dimulai', WORK: 'Mulai kerja', REST: 'Waktu istirahat' }
-        : { PREP: 'Preparation starts', WORK: 'Work starts', REST: 'Rest time' };
-      const u = new SpeechSynthesisUtterance(phrases[phaseKey] || phaseKey);
-      u.lang = lang === 'id' ? 'id-ID' : 'en-US';
-      u.rate = 1.02;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
+    function speakPhase(phaseKey, forceTest = false) {
+      const enabled = voiceChk.checked;
+      if (!enabled) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        return;
+      }
+      if ('speechSynthesis' in window) {
+        const phrases = lang === 'id'
+          ? { PREP: 'Persiapan dimulai', WORK: 'Mulai kerja', REST: 'Waktu istirahat', TEST: 'Suara pembawa fase aktif' }
+          : { PREP: 'Preparation starts', WORK: 'Work starts', REST: 'Rest time', TEST: 'Voice phase coach active' };
+        const text = forceTest ? phrases.TEST : (phrases[phaseKey] || phaseKey);
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang === 'id' ? 'id-ID' : 'en-US';
+        u.rate = 1.02;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      } else if (forceTest) {
+        playBeep(1046, 150, 0.24);
+      }
+    }
+
+    function onVoiceToggle(checked) {
+      localStorage.setItem('sw_voice', checked ? '1' : '0');
+      if (checked) {
+        speakPhase('TEST', true);
+        showToast(lang === 'id' ? 'Suara pembawa fase aktif' : 'Voice coach enabled');
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast(lang === 'id' ? 'Suara pembawa fase dimatikan' : 'Voice coach muted');
+      }
     }
 
     function applyCustomColors() {
@@ -586,7 +636,7 @@
 
     function openSub(id) {
       const c = CATS.find(x => x.id === id); activeImg = c.img; subHeading.textContent = I18N[lang].cats[id][0];
-      subItems.innerHTML = c.items.map(it => `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.img}")'><img class="tpl-img" src="${c.img}" alt="${it.name}" /><div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r} Putaran • Persiapan ${it.p} dtk • Kerja ${it.w} dtk • Istirahat ${it.re} dtk</div></div><span>▶</span></div>`).join('');
+      subItems.innerHTML = c.items.map(it => `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.img}")'><img class="tpl-img" src="${c.img}" alt="${it.name}" /><div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div><span>▶</span></div>`).join('');
       subPanel.classList.remove('hidden');
     }
 
@@ -596,7 +646,7 @@
       const all = [...CATS.flatMap(c => c.items.map(i => ({...i, img: c.img}))), ...customList];
       const hit = all.filter(x => x.name.toLowerCase().includes(q));
       searchOut.classList.remove('hidden');
-      searchOut.innerHTML = hit.length ? hit.map(x => `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${x.img || activeImg}")'><div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r} Putaran • Kerja ${x.w} dtk • Istirahat ${x.re} dtk</div></div><span>▶</span></div>`).join('') : `<div class="card">${t('noMatch')}</div>`;
+      searchOut.innerHTML = hit.length ? hit.map(x => `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${x.img || activeImg}")'><div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div><span>▶</span></div>`).join('') : `<div class="card">${t('noMatch')}</div>`;
     }
 
     function runCustom() {
@@ -613,10 +663,9 @@
     }
     function quickAdjust(field, delta) { activeItem[field] = field === 'r' ? Math.max(1, activeItem.r + delta) : Math.max(0, activeItem[field] + delta); buildQueue(running, false); renderInterval(); }
 
-    /* Persiapan diulang di setiap putaran */
     function buildQueue(autoPlay = true, silent = false) {
       activeTitle.textContent = activeItem.name;
-      activeSpec.textContent = `${activeItem.r} Putaran • Persiapan ${activeItem.p} detik • Kerja ${activeItem.w} detik • Istirahat ${activeItem.re} detik`;
+      activeSpec.textContent = `${activeItem.r} Putaran • P ${activeItem.p}d • W ${activeItem.w}d • R ${activeItem.re}d`;
       heroBg.style.backgroundImage = `url('${activeImg}')`;
       queue = [];
       for (let r = 1; r <= activeItem.r; r++) {
@@ -670,6 +719,8 @@
       phasePill.textContent = t(cur.k); phasePill.style.borderColor = col; barFill.style.background = col; playRing.style.borderColor = col;
       playRing.textContent = running ? '❚❚' : '▶';
       heroClock.textContent = fmt(rem);
+      heroClock.classList.add('pulse');
+      setTimeout(() => heroClock.classList.remove('pulse'), 140);
       barFill.style.width = `${Math.max(4, (rem/cur.s)*100)}%`;
       const nxt = queue[qi+1];
       heroNext.textContent = nxt ? `${t('nextPrefix')}: ${t(nxt.k)} • ${fmt(nxt.s)}` : `${t('nextPrefix')}: ${t('doneLabel')}`;
@@ -713,9 +764,6 @@
         if (data.version && data.version !== APP_VERSION && latestApkUrl) {
           updateStatus.textContent = `Versi baru tersedia: v${data.version}`;
           installUpdateBtn.classList.remove('hidden');
-          if ('Notification' in window && Notification.permission === 'granted') {
-            new Notification('SetWaktu Update', { body: `Versi v${data.version} siap diunduh.` });
-          }
         } else {
           updateStatus.textContent = `Sudah terbaru (v${APP_VERSION})`;
           installUpdateBtn.classList.add('hidden');
@@ -730,9 +778,7 @@
       const updater = window.Capacitor?.Plugins?.ApkUpdater;
       if (updater?.downloadAndInstall) {
         try {
-          if (typeof showToast === 'function') {
-            showToast('Mengunduh APK di dalam aplikasi...');
-          }
+          showToast('Mengunduh APK di dalam aplikasi...');
           await updater.downloadAndInstall({ url: latestApkUrl });
           return;
         } catch (err) {
@@ -760,6 +806,8 @@
     async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: COFFEE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.' }); else { navigator.clipboard?.writeText(COFFEE_URL); showToast('Tautan disalin'); } }
     function submitFeedback() { const msg = fbInput.value.trim(); if (!msg) return; const arr = JSON.parse(localStorage.getItem('sw_fb') || '[]'); arr.unshift({ msg, at: new Date().toISOString() }); localStorage.setItem('sw_fb', JSON.stringify(arr)); fbInput.value = ''; fbArea.classList.add('hidden'); showToast('Masukan tersimpan'); }
 
+    const savedVoice = localStorage.getItem('sw_voice');
+    if (savedVoice !== null) voiceChk.checked = savedVoice === '1';
     const savedColors = JSON.parse(localStorage.getItem('sw_colors') || 'null');
     if (savedColors) { colBg.value = savedColors.bg; colAccent.value = savedColors.acc; colText.value = savedColors.txt; applyCustomColors(); }
     buildQueue(false, true); setLang('id');
