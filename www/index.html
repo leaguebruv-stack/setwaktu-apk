@@ -146,7 +146,7 @@
       border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
       background-color: #171216;
       background-size: cover;
-      background-position: center 22%;
+      background-position: center center; transition: background-image 0.35s ease;
     }
     .hero-art {
       position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -246,11 +246,12 @@
     .cat-card:nth-child(5) { animation-delay: 0.2s; }
     .cat-card:active { transform: scale(0.985); box-shadow: 0 6px 16px rgba(0,0,0,0.22); }
     .cat-badge {
-      position: absolute; top: 12px; right: 14px; z-index: 2;
+      position: absolute; top: 12px; right: 14px; left: auto; z-index: 3;
+      width: fit-content; height: auto;
       padding: 4px 10px; border-radius: 999px;
-      background: rgba(15, 20, 28, 0.62); backdrop-filter: blur(8px);
-      font-size: 0.68rem; font-weight: 700; color: rgba(255,255,255,0.92);
-      letter-spacing: 0.02em;
+      background: rgba(15, 20, 28, 0.72); backdrop-filter: blur(8px);
+      font-size: 0.68rem; font-weight: 700; color: rgba(255,255,255,0.94);
+      letter-spacing: 0.02em; line-height: 1.2;
     }
     .hero-top-meta {
       position: relative; z-index: 2; width: 100%;
@@ -301,9 +302,9 @@
     .cat-bg svg { width: 100%; height: 100%; display: block; }
     .cat-card::after {
       content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-      background: linear-gradient(180deg, rgba(9,11,14,0.08) 0%, rgba(9,11,14,0.28) 52%, rgba(9,11,14,0.86) 100%);
+      background: linear-gradient(90deg, rgba(9,11,14,0.86) 0%, rgba(9,11,14,0.48) 48%, rgba(9,11,14,0.16) 100%), linear-gradient(180deg, rgba(9,11,14,0.08) 0%, rgba(9,11,14,0.34) 55%, rgba(9,11,14,0.88) 100%);
     }
-    .cat-card > :not(.cat-bg) { position: relative; z-index: 2; }
+    .cat-card > :not(.cat-bg):not(.cat-badge) { position: relative; z-index: 2; }
     .cat-title { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 1rem; text-shadow: 0 2px 8px rgba(0,0,0,0.75); }
     .cat-sub { font-size: 0.74rem; opacity: 0.92; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
 
@@ -345,6 +346,39 @@
     .nav-item.active { color: var(--accent); background: var(--accent-soft); }
 
     .hidden { display: none !important; }
+
+    .custom-modal-backdrop {
+      position: fixed; inset: 0; z-index: 8000;
+      background: rgba(6, 9, 14, 0.58);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .custom-modal-backdrop.hidden { display: none; }
+    .custom-modal-card {
+      width: 100%; max-width: 420px; border-radius: 22px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      animation: catFadeUp 0.25s cubic-bezier(.22,1,.36,1) both;
+    }
+    .tools-seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      padding: 4px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .tools-seg button {
+      border: none; background: transparent; color: var(--muted); font-weight: 800; font-size: 0.84rem;
+      padding: 9px 12px; border-radius: 10px; cursor: pointer; transition: background 0.18s ease, color 0.18s ease;
+    }
+    .tools-seg button.active { background: var(--accent, #ff5722); color: #fff; }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 8px; text-align: center;
+    }
+    .stat-v { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--accent, #ff5722); }
+    .stat-l { font-size: 0.68rem; color: var(--muted); margin-top: 2px; font-weight: 700; }
   </style>
 </head>
 <body data-mode="dark">
@@ -455,61 +489,69 @@
         <div id="searchOut" class="hidden" style="margin-top:8px;"></div>
         <div class="row-between" style="margin:12px 0 8px;">
           <strong class="sport-font" data-i18n="templates"></strong>
-          <button class="mini-btn" onclick="customBox.classList.toggle('hidden')" data-i18n="customBtn"></button>
+          <button class="mini-btn" onclick="openCustomModal()" data-i18n="customBtn"></button>
         </div>
         <div class="cat-grid" id="catGrid"></div>
         <div id="subPanel" class="hidden" style="margin-top:12px;">
           <div class="row-between" style="margin-bottom:6px;"><strong class="sport-font" id="subHeading"></strong><button class="mini-btn" onclick="subPanel.classList.add('hidden')">✕</button></div>
           <div id="subItems"></div>
         </div>
-        <div class="card hidden" id="customBox" style="margin-top:12px;">
-          <strong class="sport-font" data-i18n="customTitle"></strong>
-          <div style="margin-top:8px;"><label data-i18n="nameLbl"></label><input id="cName" value="Latihan Kustom" /></div>
-          <div class="grid-2" style="margin-top:8px;">
-            <div><label data-i18n="rounds"></label><input id="cR" type="number" value="4" min="1" /></div>
-            <div><label data-i18n="prepSec"></label><input id="cP" type="number" value="5" min="0" /></div>
-            <div><label data-i18n="workSec"></label><input id="cW" type="number" value="45" min="5" /></div>
-            <div><label data-i18n="restSec"></label><input id="cRe" type="number" value="60" min="0" /></div>
-          </div>
-          <button class="cta" style="margin-top:10px;" onclick="runCustom()" data-i18n="startNow"></button>
-        </div>
+
         <div class="card" style="margin-top:10px;">
           <div class="row-between"><strong class="sport-font" data-i18n="savedPresets"></strong></div>
           <div id="customPresetList" style="margin-top:8px;"></div>
         </div>
       </section>
 
-      <!-- STOPWATCH -->
-      <section id="tab-stopwatch" class="tab-panel scroll-tab hidden" style="padding-top:68px;">
-        <div class="card" style="text-align:center;padding:24px 14px;">
-          <div class="sport-font" style="color:var(--muted);" data-i18n="stopwatch"></div>
-          <div class="hero-clock" id="swDisplay" style="color:var(--text);text-shadow:none;font-size:clamp(3.2rem,14vw,4.6rem);">00:00.0</div>
-          <div class="grid-2" style="margin-top:12px;">
-            <button class="cta" id="swStartBtn" onclick="toggleSw()" data-i18n="start"></button>
-            <button class="seg-btn" onclick="lapSw()" data-i18n="lap"></button>
-          </div>
-          <button class="mini-btn" style="margin-top:8px;width:100%;" onclick="resetSw()" data-i18n="reset"></button>
+      <!-- TOOLS (STOPWATCH + TIMER) -->
+      <section id="tab-tools" class="tab-panel scroll-tab hidden" style="padding-top:64px;">
+        <div class="tools-seg">
+          <button id="segSwBtn" class="active" onclick="switchTool('sw')" data-i18n="navSw">Stopwatch</button>
+          <button id="segTmBtn" onclick="switchTool('tm')" data-i18n="navTimer">Timer</button>
         </div>
-        <div id="lapList" style="margin-top:10px;"></div>
+
+        <div id="toolSwPanel">
+          <div class="card" style="text-align:center;padding:24px 14px;">
+            <div class="sport-font" style="color:var(--muted);" data-i18n="stopwatch"></div>
+            <div class="hero-clock" id="swDisplay" style="color:var(--text);text-shadow:none;font-size:clamp(3.2rem,14vw,4.6rem);">00:00.0</div>
+            <div class="grid-2" style="margin-top:12px;">
+              <button class="cta" id="swStartBtn" onclick="toggleSw()" data-i18n="start"></button>
+              <button class="seg-btn" onclick="lapSw()" data-i18n="lap"></button>
+            </div>
+            <button class="mini-btn" style="margin-top:8px;width:100%;" onclick="resetSw()" data-i18n="reset"></button>
+          </div>
+          <div id="lapList" style="margin-top:10px;"></div>
+        </div>
+
+        <div id="toolTmPanel" class="hidden">
+          <div class="card" style="text-align:center;padding:22px 14px;">
+            <div class="sport-font" style="color:var(--muted);" data-i18n="simpleTimer"></div>
+            <div class="hero-clock" id="stDisplay" style="color:var(--text);text-shadow:none;font-size:clamp(3.2rem,14vw,4.6rem);">05:00</div>
+            <div class="grid-2" style="margin:10px 0;">
+              <div><label data-i18n="minutes"></label><input id="stMin" type="number" value="5" min="0" /></div>
+              <div><label data-i18n="seconds"></label><input id="stSec" type="number" value="0" min="0" max="59" /></div>
+            </div>
+            <div class="grid-2">
+              <button class="cta" onclick="toggleSimpleTimer()" id="stBtn" data-i18n="start"></button>
+              <button class="seg-btn" onclick="resetSimpleTimer()" data-i18n="reset"></button>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <!-- TIMER -->
-      <section id="tab-timer" class="tab-panel scroll-tab hidden" style="padding-top:68px;">
-        <div class="card" style="text-align:center;padding:22px 14px;">
-          <div class="sport-font" style="color:var(--muted);" data-i18n="simpleTimer"></div>
-          <div class="hero-clock" id="stDisplay" style="color:var(--text);text-shadow:none;font-size:clamp(3.2rem,14vw,4.6rem);">05:00</div>
-          <div class="grid-2" style="margin:10px 0;">
-            <div><label data-i18n="minutes"></label><input id="stMin" type="number" value="5" min="0" /></div>
-            <div><label data-i18n="seconds"></label><input id="stSec" type="number" value="0" min="0" max="59" /></div>
-          </div>
-          <div class="grid-2">
-            <button class="cta" onclick="toggleSimpleTimer()" id="stBtn" data-i18n="start"></button>
-            <button class="seg-btn" onclick="resetSimpleTimer()" data-i18n="reset"></button>
-          </div>
+      <!-- HISTORY / STATS -->
+      <section id="tab-history" class="tab-panel scroll-tab hidden" style="padding-top:64px;">
+        <div class="stats-row">
+          <div class="stat-box"><div class="stat-v" id="statSessions">0</div><div class="stat-l" data-i18n="statSessions">Sesi</div></div>
+          <div class="stat-box"><div class="stat-v" id="statMinutes">0</div><div class="stat-l" data-i18n="statMinutes">Menit</div></div>
+          <div class="stat-box"><div class="stat-v" id="statDays">0</div><div class="stat-l" data-i18n="statDays">Hari Aktif</div></div>
         </div>
-        <div class="card" style="margin-top:12px;">
-          <strong class="sport-font" data-i18n="history"></strong>
-          <div id="historyBox" style="margin-top:8px;"></div>
+        <div class="card">
+          <div class="row-between" style="margin-bottom:8px;">
+            <strong class="sport-font" data-i18n="history"></strong>
+            <button class="mini-btn" onclick="clearHistory()" data-i18n="clearHistBtn">Hapus</button>
+          </div>
+          <div id="historyBox"></div>
         </div>
       </section>
 
@@ -590,8 +632,8 @@
       <div class="bottom-nav-inner">
         <button class="nav-item active" id="nav-interval" onclick="openTab('interval')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9.5 2h5"/></svg><span data-i18n="navInterval"></span></button>
         <button class="nav-item" id="nav-templates" onclick="openTab('templates')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="navTemplates"></span></button>
-        <button class="nav-item" id="nav-stopwatch" onclick="openTab('stopwatch')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="navSw"></span></button>
-        <button class="nav-item" id="nav-timer" onclick="openTab('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg><span data-i18n="navTimer"></span></button>
+        <button class="nav-item" id="nav-tools" onclick="openTab('tools')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="navTools"></span></button>
+        <button class="nav-item" id="nav-history" onclick="openTab('history')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg><span data-i18n="navHistory"></span></button>
         <button class="nav-item" id="nav-settings" onclick="openTab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="navSet"></span></button>
       </div>
     </nav>
@@ -649,7 +691,7 @@
         roundsWord: 'Putaran', secShort: 'd', presetCountSuffix: 'preset',
         phaseRestarted: 'Fase diulang', sessionFinished: 'Sesi selesai & disimpan',
         backupExported: 'Data diekspor', backupImported: 'Data berhasil diimpor', backupInvalid: 'File JSON tidak valid', presetSaved: 'Preset kustom tersimpan', presetUpdated: 'Preset kustom diperbarui', presetDeleted: 'Preset dihapus', mediaPermission: 'Izinkan akses notifikasi untuk mengontrol musik perangkat.', mediaUnavailable: 'Tidak ada pemutar musik aktif.',
-        navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navSet: 'Pengaturan',
+        navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Alat', navHistory: 'Riwayat', navSet: 'Pengaturan', statSessions: 'Sesi', statMinutes: 'Menit', statDays: 'Hari Aktif', clearHistBtn: 'Hapus', histCleared: 'Riwayat dibersihkan',
         cats: { warmup: ['Pemanasan', 'Mobilitas'], strength: ['Kekuatan', 'Upper & Lower'], running: ['Lari', 'Interval & MAF'], hiit: ['HIIT', 'Sirkuit'], cooldown: ['Pendinginan', 'Pemulihan'] }
       },
       en: {
@@ -683,7 +725,7 @@
         roundsWord: 'Rounds', secShort: 's', presetCountSuffix: 'presets',
         phaseRestarted: 'Phase restarted', sessionFinished: 'Session finished & saved',
         backupExported: 'Data exported', backupImported: 'Data imported successfully', backupInvalid: 'Invalid JSON file', presetSaved: 'Custom preset saved', presetUpdated: 'Custom preset updated', presetDeleted: 'Preset deleted', mediaPermission: 'Allow notification access to control device music.', mediaUnavailable: 'No active media player found.',
-        navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navSet: 'Settings',
+        navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Tools', navHistory: 'History', navSet: 'Settings', statSessions: 'Sessions', statMinutes: 'Minutes', statDays: 'Active Days', clearHistBtn: 'Clear', histCleared: 'History cleared',
         cats: { warmup: ['Warm Up', 'Mobility'], strength: ['Strength', 'Upper & Lower'], running: ['Running', 'Interval & MAF'], hiit: ['HIIT', 'Circuit'], cooldown: ['Cool Down', 'Recovery'] }
       }
     };
@@ -1011,14 +1053,58 @@
       const d = I18N[l];
       document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
       searchBox.placeholder = d.searchPh;
+      const cnEl = document.getElementById('cName');
+      if (cnEl && (cnEl.value === 'Latihan Kustom' || cnEl.value === 'Custom Workout')) cnEl.value = l === 'en' ? 'Custom Workout' : 'Latihan Kustom';
       if (activeItem) activeSpec.textContent = `${activeItem.r} ${t('roundsWord')} • P ${activeItem.p}${t('secShort')} • W ${activeItem.w}${t('secShort')} • R ${activeItem.re}${t('secShort')}`; renderCats(); renderHistory(); renderInterval(); renderSearch(); renderSavedPresets(); updateQuickMuteUI(); syncNativeTimerService(true);
     }
 
     function openTab(name) {
-      ['interval','templates','stopwatch','timer','settings'].forEach(n => {
-        document.getElementById('tab-'+n).classList.toggle('hidden', n !== name);
-        document.getElementById('nav-'+n).classList.toggle('active', n === name);
+      if (name === 'stopwatch') { name = 'tools'; switchTool('sw'); }
+      if (name === 'timer') { name = 'tools'; switchTool('tm'); }
+      ['interval','templates','tools','history','settings'].forEach(n => {
+        const panel = document.getElementById('tab-'+n);
+        const nav = document.getElementById('nav-'+n);
+        if (panel) panel.classList.toggle('hidden', n !== name);
+        if (nav) nav.classList.toggle('active', n === name);
       });
+      if (name === 'history') updateStatsUI();
+    }
+    function switchTool(mode) {
+      document.getElementById('toolSwPanel')?.classList.toggle('hidden', mode !== 'sw');
+      document.getElementById('toolTmPanel')?.classList.toggle('hidden', mode !== 'tm');
+      document.getElementById('segSwBtn')?.classList.toggle('active', mode === 'sw');
+      document.getElementById('segTmBtn')?.classList.toggle('active', mode === 'tm');
+    }
+    function openCustomModal() { document.getElementById('customModal')?.classList.remove('hidden'); }
+    function closeCustomModal() { document.getElementById('customModal')?.classList.add('hidden'); }
+    function triggerHaptic(ms = 140) {
+      if (!hapticEnabled) return;
+      try {
+        if (window.SetWaktuNative?.vibrate) { window.SetWaktuNative.vibrate(ms); return; }
+      } catch (_) {}
+      try { navigator.vibrate?.(ms); } catch (_) {}
+    }
+    function updateStatsUI() {
+      const hist = Array.isArray(history) ? history : [];
+      const sessEl = document.getElementById('statSessions');
+      const minEl = document.getElementById('statMinutes');
+      const dayEl = document.getElementById('statDays');
+      if (sessEl) sessEl.textContent = String(hist.length);
+      if (minEl) {
+        const totalSec = hist.reduce((s, h) => s + (Number(h.sec) || 0), 0);
+        minEl.textContent = String(Math.round(totalSec / 60));
+      }
+      if (dayEl) {
+        const uniqueDays = new Set(hist.map(h => (h.at || '').slice(0, 10)).filter(Boolean));
+        dayEl.textContent = String(uniqueDays.size);
+      }
+    }
+    function clearHistory() {
+      history = [];
+      localStorage.setItem('sw_hist', '[]');
+      renderHistory();
+      updateStatsUI();
+      showToast(t('histCleared'));
     }
 
     function renderCats() {
@@ -1026,7 +1112,7 @@
       catGrid.innerHTML = CATS.map(c =>
         `<div class="cat-card" style="background-image:url('${getCatAsset(c.id)}'), ${getCatBg(c.id)}" onclick="openSub('${c.id}')">
           <div class="cat-bg">${getCatSvg(c.id)}</div>
-          <div class="cat-badge">${c.items.length} ${t('presetCountSuffix')}</div>
+          <div class="cat-badge">${c.items.length} ${lang === 'en' ? (c.items.length === 1 ? 'preset' : 'presets') : t('presetCountSuffix')}</div>
           <div class="cat-title">${names[c.id][0]}</div>
           <div class="cat-sub">${names[c.id][1]}</div>
         </div>`
@@ -1039,11 +1125,12 @@
       subItems.innerHTML = c.items.map(it =>
         `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.id}")'>
           ${renderThumbHtml(c.id)}
-          <div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div>
+          <div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}${t('secShort')} • W ${it.w}${t('secShort')} • R ${it.re}${t('secShort')}</div></div>
           <span>▶</span>
         </div>`
       ).join('');
       subPanel.classList.remove('hidden');
+      setTimeout(() => subPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
     }
 
     function renderSearch() {
@@ -1163,7 +1250,7 @@
         } else if (qi < queue.length - 1) {
           qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
           playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
-          speakPhase(queue[qi].k); if (hapticEnabled) navigator.vibrate?.(160); pushPhaseNotification(queue[qi]);
+          speakPhase(queue[qi].k); triggerHaptic(160); pushPhaseNotification(queue[qi]);
         } else {
           running = false; userPaused = true; clearInterval(ivId); releaseWakeLock();
           playBeep(987, 160, 0.3);
@@ -1457,7 +1544,7 @@
     function onHapticToggle(checked) {
       hapticEnabled = Boolean(checked);
       localStorage.setItem('sw_haptic', hapticEnabled ? '1' : '0');
-      if (hapticEnabled) navigator.vibrate?.(60);
+      triggerHaptic(80);
     }
     function onWakeLockToggle(checked) {
       wakeLockEnabled = Boolean(checked);
@@ -1468,7 +1555,7 @@
     function exportLocalData() {
       const payload = {
         app: 'SetWaktu',
-        version: '1.0.7',
+        version: '1.0.9',
         exportedAt: new Date().toISOString(),
         presets: JSON.parse(localStorage.getItem('sw_custom_presets') || '[]'),
         history: JSON.parse(localStorage.getItem('sw_hist') || '[]'),
@@ -1515,6 +1602,22 @@
     <div style="font-weight:800;font-size:1rem;" data-i18n="lockTitle">Layar Terkunci</div>
     <div style="font-size:0.8rem;opacity:0.8;max-width:260px;" data-i18n="lockDesc">Ketuk tombol di bawah untuk membuka kontrol timer.</div>
     <button class="lock-unlock-btn" onclick="toggleTouchLock()" data-i18n="unlockBtn">Buka Kunci</button>
+  </div>
+  <div id="customModal" class="custom-modal-backdrop hidden" onclick="if(event.target===this)closeCustomModal()">
+    <div class="custom-modal-card">
+      <div class="row-between" style="margin-bottom:10px;">
+        <strong class="sport-font" data-i18n="customTitle"></strong>
+        <button class="mini-btn" onclick="closeCustomModal()">✕</button>
+      </div>
+      <div style="margin-top:4px;"><label data-i18n="nameLbl"></label><input id="cName" value="Latihan Kustom" /></div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div><label data-i18n="rounds"></label><input id="cR" type="number" value="4" min="1" /></div>
+        <div><label data-i18n="prepSec"></label><input id="cP" type="number" value="5" min="0" /></div>
+        <div><label data-i18n="workSec"></label><input id="cW" type="number" value="45" min="5" /></div>
+        <div><label data-i18n="restSec"></label><input id="cRe" type="number" value="60" min="0" /></div>
+      </div>
+      <button class="cta" style="margin-top:12px;" onclick="runCustom(); closeCustomModal();" data-i18n="startNow"></button>
+    </div>
   </div>
 </body>
 </html>

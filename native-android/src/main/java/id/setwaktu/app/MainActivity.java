@@ -5,6 +5,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -150,6 +153,29 @@ public class MainActivity extends BridgeActivity {
                 pendingSpeechLanguage = languageTag == null ? "id-ID" : languageTag;
                 if (ttsReady) speakPendingText();
             });
+        }
+
+
+        @JavascriptInterface
+        public void vibrate(long durationMs) {
+            try {
+                long ms = Math.max(20L, Math.min(durationMs, 1000L));
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                    if (vm != null) {
+                        vm.getDefaultVibrator().vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                    }
+                } else {
+                    Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                    if (v != null && v.hasVibrator()) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+                        } else {
+                            v.vibrate(ms);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
