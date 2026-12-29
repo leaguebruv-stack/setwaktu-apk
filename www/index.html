@@ -20,7 +20,7 @@
       --prep: #f59e0b;
       --work: var(--accent);
       --rest: #10b981;
-      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.56) 0%, rgba(9,11,14,0.44) 42%, rgba(9,11,14,0.88) 82%, var(--bg) 100%);
+      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.10) 0%, rgba(9,11,14,0.22) 38%, rgba(9,11,14,0.78) 76%, var(--bg) 100%);
     }
 
     body[data-mode="light"] {
@@ -32,7 +32,7 @@
       --border: rgba(15,23,42,0.12);
       --accent: #ea4c1d;
       --accent-soft: rgba(234,76,29,0.15);
-      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.54) 0%, rgba(9,11,14,0.44) 44%, rgba(9,11,14,0.84) 84%, var(--bg) 100%);
+      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.10) 0%, rgba(9,11,14,0.24) 40%, rgba(9,11,14,0.78) 78%, var(--bg) 100%);
     }
 
     * {
@@ -49,6 +49,29 @@
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
+
+    @font-face {
+      font-family: 'Chakra Petch';
+      src: url('./fonts/ChakraPetch-SemiBold.ttf') format('truetype');
+      font-weight: 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Chakra Petch';
+      src: url('./fonts/ChakraPetch-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Chakra Petch';
+      src: url('./fonts/ChakraPetch-BoldItalic.ttf') format('truetype');
+      font-weight: 700;
+      font-style: italic;
+      font-display: swap;
+    }
+
     .sport-font { font-family: 'Chakra Petch', system-ui, sans-serif; }
 
     html, body {
@@ -118,13 +141,22 @@
       flex: 1 1 60%; min-height: 54dvh;
       margin: 0 -10px;
       padding: calc(54px + env(safe-area-inset-top)) 16px 14px;
-      background-size: cover; background-position: center 22%;
       overflow: hidden;
       display: flex; flex-direction: column; justify-content: flex-end;
       border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+      background: linear-gradient(155deg, #5c2010 0%, #171216 58%, #090b0e 100%);
     }
-    .hero-box::after { content: ""; position: absolute; inset: 0; background: var(--hero-fade); z-index: 0; }
-    .hero-box > * { position: relative; z-index: 1; text-align: center; }
+    .hero-art {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding-top: calc(52px + env(safe-area-inset-top));
+    }
+    .hero-art svg {
+      width: min(86%, 340px); height: auto; max-height: 44%;
+      display: block;
+    }
+    .hero-box::after { content: ""; position: absolute; inset: 0; background: var(--hero-fade); z-index: 1; pointer-events: none; }
+    .hero-box > :not(.hero-art) { position: relative; z-index: 2; text-align: center; }
 
     .phase-pill {
       display: inline-block; align-self: center; padding: 4px 16px; border-radius: 999px;
@@ -195,18 +227,27 @@
     .search-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
     .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .cat-card {
-      position: relative; height: 112px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
-      background-size: cover; background-position: center; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
+      position: relative; height: 118px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+      cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
     }
     .cat-card:active { transform: scale(0.97); }
-    .cat-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.86) 100%); }
-    .cat-card > * { position: relative; z-index: 1; }
-    .cat-title { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 1rem; }
-    .cat-sub { font-size: 0.74rem; opacity: 0.9; }
+    .cat-bg {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: flex-end;
+    }
+    .cat-bg svg { width: 100%; height: 100%; display: block; }
+    .cat-card::after {
+      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(180deg, rgba(9,11,14,0.02) 0%, rgba(9,11,14,0.18) 52%, rgba(9,11,14,0.82) 100%);
+    }
+    .cat-card > :not(.cat-bg) { position: relative; z-index: 2; }
+    .cat-title { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 1rem; text-shadow: 0 2px 8px rgba(0,0,0,0.75); }
+    .cat-sub { font-size: 0.74rem; opacity: 0.92; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
 
     .tpl-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; margin-bottom: 8px; }
     .tpl-row:active { transform: scale(0.98); }
-    .tpl-img { width: 50px; height: 50px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .tpl-img { width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border); }
+    .tpl-img svg { width: 100%; height: 100%; display: block; }
 
     label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
@@ -278,7 +319,8 @@
     <main class="body-area">
       <!-- INTERVAL -->
       <section id="tab-interval" class="tab-panel active-grid">
-        <div class="hero-box" id="heroBg" style="background-image:url('assets/strength.avif');">
+        <div class="hero-box" id="heroBg">
+          <div class="hero-art" id="heroArt"></div>
           <div class="phase-pill" id="phasePill">PERSIAPAN</div>
           <div class="hero-clock" id="heroClock">00:05</div>
           <div class="hero-next" id="heroNext">Berikutnya: Kerja • 00:45</div>
@@ -452,7 +494,7 @@
         <button class="nav-item" id="nav-templates" onclick="openTab('templates')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="navTemplates"></span></button>
         <button class="nav-item" id="nav-stopwatch" onclick="openTab('stopwatch')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="navSw"></span></button>
         <button class="nav-item" id="nav-timer" onclick="openTab('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg><span data-i18n="navTimer"></span></button>
-        <button class="nav-item" id="nav-settings" onclick="openTab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="navSet"></span></button>
+        <button class="nav-item" id="nav-settings" onclick="openTab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="navSet"></span></button>
       </div>
     </nav>
   </div>
@@ -524,16 +566,82 @@
       }
     };
 
+    const CAT_ASSETS = {
+      warmup: 'assets/warmup.avif',
+      strength: 'assets/strength.avif',
+      running: 'assets/running.avif',
+      hiit: 'assets/hiit.avif',
+      cooldown: 'assets/cooldown.avif'
+    };
+
+    const CAT_BG = {
+      warmup: 'linear-gradient(145deg, #6b3b09 0%, #26180c 58%, #0d1016 100%)',
+      strength: 'linear-gradient(145deg, #6e2310 0%, #26120e 58%, #0d1016 100%)',
+      running: 'linear-gradient(145deg, #0d5061 0%, #0e202b 58%, #0c1016 100%)',
+      hiit: 'linear-gradient(145deg, #6e1530 0%, #2a0f1a 58%, #0d1016 100%)',
+      cooldown: 'linear-gradient(145deg, #0f5640 0%, #0e241f 58%, #0c1116 100%)'
+    };
+
+    const CAT_SVG = {
+      warmup: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <circle cx="222" cy="76" r="56" fill="#f59e0b" fill-opacity="0.18"/>
+        <circle cx="222" cy="76" r="42" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="14 9" opacity="0.72"/>
+        <circle cx="222" cy="76" r="22" fill="#fbbf24" fill-opacity="0.55"/>
+        <path d="M28 134 C88 76, 134 150, 212 96 C248 72, 274 62, 298 68" fill="none" stroke="#fde68a" stroke-width="7" stroke-linecap="round" opacity="0.78"/>
+        <path d="M40 152 C102 104, 152 162, 232 114" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" opacity="0.52"/>
+      </svg>`,
+      strength: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <ellipse cx="160" cy="96" rx="116" ry="52" fill="#ff5722" fill-opacity="0.14"/>
+        <g transform="rotate(-12 160 88)">
+          <rect x="74" y="80" width="172" height="16" rx="7" fill="#ff8a65"/>
+          <rect x="48" y="48" width="22" height="80" rx="8" fill="#ff5722"/>
+          <rect x="74" y="58" width="16" height="60" rx="6" fill="#ffab91"/>
+          <rect x="250" y="48" width="22" height="80" rx="8" fill="#ff5722"/>
+          <rect x="230" y="58" width="16" height="60" rx="6" fill="#ffab91"/>
+          <rect x="34" y="68" width="10" height="40" rx="4" fill="#d84315"/>
+          <rect x="276" y="68" width="10" height="40" rx="4" fill="#d84315"/>
+        </g>
+      </svg>`,
+      running: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <path d="M18 168 L138 66 L192 66 L306 168 Z" fill="#0ea5e9" fill-opacity="0.14"/>
+        <line x1="164" y1="68" x2="164" y2="166" stroke="#38bdf8" stroke-width="5" stroke-dasharray="14 11" opacity="0.72"/>
+        <path d="M72 166 L150 68 M252 166 L178 68" stroke="#7dd3fc" stroke-width="3" opacity="0.45"/>
+        <g stroke="#bae6fd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.92">
+          <circle cx="222" cy="44" r="10" fill="#38bdf8" stroke="none"/>
+          <path d="M196 76 L216 64 L232 78 L250 72"/>
+          <path d="M216 64 L208 94 L228 112 L222 132"/>
+          <path d="M208 94 L188 110 L176 124"/>
+        </g>
+        <path d="M132 52 L168 52 M122 68 L156 68 M136 84 L162 84" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" opacity="0.58"/>
+      </svg>`,
+      hiit: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <circle cx="212" cy="86" r="64" fill="#fb7185" fill-opacity="0.16"/>
+        <polygon points="208,16 266,16 226,76 268,76 182,162 204,96 164,96" fill="#fb7185" opacity="0.88"/>
+        <polygon points="212,26 248,26 218,74 246,74 196,132 210,88 182,88" fill="#ffe4e6" opacity="0.42"/>
+        <polyline points="20,104 62,104 78,66 98,130 116,84 134,104 162,104" fill="none" stroke="#fda4af" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.78"/>
+      </svg>`,
+      cooldown: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <circle cx="218" cy="86" r="66" fill="#10b981" fill-opacity="0.14"/>
+        <circle cx="218" cy="86" r="46" fill="none" stroke="#34d399" stroke-width="4" opacity="0.55"/>
+        <circle cx="218" cy="86" r="24" fill="#6ee7b7" fill-opacity="0.35"/>
+        <path d="M24 128 Q94 68 164 116 T300 94" fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linecap="round" opacity="0.78"/>
+        <path d="M24 148 Q104 100 184 136 T300 118" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+      </svg>`
+    };
+
     const CATS = [
-      { id: 'warmup', img: 'assets/warmup.avif', items: [{ name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20 }, { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15 }] },
-      { id: 'strength', img: 'assets/strength.avif', items: [{ name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90 }, { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105 }] },
-      { id: 'running', img: 'assets/running.avif', items: [{ name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60 }, { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45 }] },
-      { id: 'hiit', img: 'assets/hiit.avif', items: [{ name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10 }, { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30 }] },
-      { id: 'cooldown', img: 'assets/cooldown.avif', items: [{ name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 }] }
+      { id: 'warmup', items: [{ name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20 }, { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15 }] },
+      { id: 'strength', items: [{ name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90 }, { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105 }] },
+      { id: 'running', items: [{ name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60 }, { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45 }] },
+      { id: 'hiit', items: [{ name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10 }, { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30 }] },
+      { id: 'cooldown', items: [{ name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 }] }
     ];
 
-    let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeImg = CATS[1].img;
+    let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeCatId = 'strength';
     let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null, latestApkUrl = '';
+    let nativeControlLockUntil = 0;
+    let lastNativeCmd = '';
+    let userPaused = true;
     let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
     let customList = JSON.parse(localStorage.getItem('sw_custom') || '[]');
     let swAudioCtx = null;
@@ -541,6 +649,117 @@
     const t = (k) => I18N[lang][k] ?? k;
     function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 2200); }
     function fmt(s) { return fmtSel.value === 'sec' ? `${s}s` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+    function getCatBg(catId) {
+      return CAT_BG[catId] || CAT_BG.strength;
+    }
+
+    function getCatSvg(catId) {
+      return CAT_SVG[catId] || CAT_SVG.strength;
+    }
+
+    function applyHeroBackground(catId = 'strength') {
+      heroBg.style.background = getCatBg(catId);
+      heroArt.innerHTML = getCatSvg(catId);
+    }
+
+    function getPhaseColorHex(phaseKey) {
+      if (phaseKey === 'PREP') return '#F59E0B';
+      if (phaseKey === 'REST') return '#10B981';
+      return '#E53935';
+    }
+
+    function isNotifEnabled() {
+      const chk = document.getElementById('notifChk');
+      return chk ? chk.checked : localStorage.getItem(NOTIF_PREF_KEY) === '1';
+    }
+
+    function syncNativeTimerService(force = false) {
+      const bridge = window.SetWaktuNative;
+      if (!bridge || typeof bridge.syncTimer !== 'function') return;
+      if (!isNotifEnabled()) return;
+      if (!force && document.hidden) return;
+      if (!force && Date.now() < nativeControlLockUntil) return;
+
+      const cur = queue[qi];
+      if (!cur) return;
+
+      const nxt = queue[qi + 1];
+      const effectiveRunning = userPaused ? false : Boolean(running);
+      const payload = {
+        phase: t(cur.k),
+        nextPhase: nxt ? `${t('nextPrefix')}: ${t(nxt.k)}` : t('doneLabel'),
+        remainingSec: Math.max(0, Number(rem) || 0),
+        round: cur.r,
+        totalRounds: cur.tot,
+        running: effectiveRunning,
+        colorHex: getPhaseColorHex(cur.k),
+        nextColorHex: nxt ? getPhaseColorHex(nxt.k) : '#10B981'
+      };
+
+      try {
+        bridge.syncTimer(JSON.stringify(payload));
+      } catch (e) {
+        console.warn('Native timer sync error:', e);
+      }
+    }
+
+    function stopNativeTimerService() {
+      userPaused = true;
+      const bridge = window.SetWaktuNative;
+      if (bridge && typeof bridge.stopTimer === 'function') {
+        try {
+          bridge.stopTimer();
+        } catch (e) {
+          console.warn('Native timer stop error:', e);
+        }
+      }
+    }
+
+    window.onNativeTimerControl = function (cmd) {
+      const now = Date.now();
+      if (cmd === lastNativeCmd && now < nativeControlLockUntil) return;
+      lastNativeCmd = cmd;
+      nativeControlLockUntil = now + 300;
+
+      if (cmd === 'pause') {
+        userPaused = true;
+        running = false;
+        clearInterval(ivId);
+        renderInterval();
+        syncNativeTimerService(true);
+      } else if (cmd === 'resume') {
+        userPaused = false;
+        running = true;
+        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
+        playBeep(784, 90, 0.2);
+        speakPhase(queue[qi]?.k || 'WORK');
+        runIntervalLoop();
+        renderInterval();
+        syncNativeTimerService(true);
+      } else if (cmd === 'toggle') {
+        if (running && !userPaused) {
+          userPaused = true;
+          running = false;
+          clearInterval(ivId);
+        } else {
+          userPaused = false;
+          running = true;
+          if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
+          playBeep(784, 90, 0.2);
+          speakPhase(queue[qi]?.k || 'WORK');
+          runIntervalLoop();
+        }
+        renderInterval();
+        syncNativeTimerService(true);
+      } else if (cmd === 'stop') {
+        running = false;
+        userPaused = true;
+        clearInterval(ivId);
+        stopNativeTimerService();
+        renderInterval();
+      }
+    };
 
     function playBeep(freq = 880, durationMs = 140, volume = 0.25) {
       try {
@@ -634,43 +853,62 @@
 
     function renderCats() {
       const names = I18N[lang].cats;
-      catGrid.innerHTML = CATS.map(c => `<div class="cat-card" style="background-image:url('${c.img}')" onclick="openSub('${c.id}')"><div class="cat-title">${names[c.id][0]}</div><div class="cat-sub">${names[c.id][1]}</div></div>`).join('');
+      catGrid.innerHTML = CATS.map(c =>
+        `<div class="cat-card" style="background:${getCatBg(c.id)}" onclick="openSub('${c.id}')">
+          <div class="cat-bg">${getCatSvg(c.id)}</div>
+          <div class="cat-title">${names[c.id][0]}</div>
+          <div class="cat-sub">${names[c.id][1]}</div>
+        </div>`
+      ).join('');
     }
 
     function openSub(id) {
       const c = CATS.find(x => x.id === id);
       subHeading.textContent = I18N[lang].cats[id][0];
-      subItems.innerHTML = c.items.map(it => `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.img}")'><img class="tpl-img" src="${c.img}" alt="${it.name}" /><div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div><span>▶</span></div>`).join('');
+      subItems.innerHTML = c.items.map(it =>
+        `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.id}")'>
+          <div class="tpl-img" style="background:${getCatBg(c.id)}">${getCatSvg(c.id)}</div>
+          <div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div>
+          <span>▶</span>
+        </div>`
+      ).join('');
       subPanel.classList.remove('hidden');
     }
 
     function renderSearch() {
       const q = searchBox.value.trim().toLowerCase();
       if (!q) { searchOut.classList.add('hidden'); return; }
-      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, img: c.img}))), ...customList];
+      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, catId: c.id}))), ...customList];
       const hit = all.filter(x => x.name.toLowerCase().includes(q));
       searchOut.classList.remove('hidden');
-      searchOut.innerHTML = hit.length ? hit.map(x => `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${x.img || activeImg}")'><div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div><span>▶</span></div>`).join('') : `<div class="card">${t('noMatch')}</div>`;
+      searchOut.innerHTML = hit.length ? hit.map(x => {
+        const cid = x.catId || activeCatId;
+        return `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${cid}")'>
+          <div class="tpl-img" style="background:${getCatBg(cid)}">${getCatSvg(cid)}</div>
+          <div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div>
+          <span>▶</span>
+        </div>`;
+      }).join('') : `<div class="card">${t('noMatch')}</div>`;
     }
 
     function runCustom() {
       const item = { name: cName.value.trim() || 'Latihan Kustom', r: +cR.value||1, p: +cP.value||0, w: +cW.value||30, re: +cRe.value||0 };
-      customList.unshift({...item, img: activeImg}); localStorage.setItem('sw_custom', JSON.stringify(customList));
-      startItem(item, activeImg);
+      customList.unshift({...item, catId: activeCatId}); localStorage.setItem('sw_custom', JSON.stringify(customList));
+      startItem(item, activeCatId);
     }
 
     function openEditModal() { eR.value = activeItem.r; eP.value = activeItem.p; eW.value = activeItem.w; eRe.value = activeItem.re; editModal.classList.remove('hidden'); }
     function closeEditModal() { editModal.classList.add('hidden'); }
     function applyEditModal() {
       activeItem = { ...activeItem, r: Math.max(1, +eR.value||1), p: Math.max(0, +eP.value||0), w: Math.max(5, +eW.value||10), re: Math.max(0, +eRe.value||0) };
-      closeEditModal(); startItem(activeItem, activeImg);
+      closeEditModal(); startItem(activeItem, activeCatId);
     }
     function quickAdjust(field, delta) { activeItem[field] = field === 'r' ? Math.max(1, activeItem.r + delta) : Math.max(0, activeItem[field] + delta); buildQueue(running, false); renderInterval(); }
 
     function buildQueue(autoPlay = true, silent = false) {
       activeTitle.textContent = activeItem.name;
       activeSpec.textContent = `${activeItem.r} Putaran • P ${activeItem.p}d • W ${activeItem.w}d • R ${activeItem.re}d`;
-      heroBg.style.backgroundImage = `url('${activeImg}')`;
+      applyHeroBackground(activeCatId);
       queue = [];
       for (let r = 1; r <= activeItem.r; r++) {
         if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r, tot:activeItem.r });
@@ -678,35 +916,46 @@
         if (activeItem.re > 0 && r < activeItem.r) queue.push({ k:'REST', s:activeItem.re, r, tot:activeItem.r });
       }
       tot = queue.reduce((a,b) => a+b.s, 0);
-      qi = 0; rem = queue[0]?.s ?? 0; running = autoPlay;
+      qi = 0; rem = queue[0]?.s ?? 0; running = autoPlay; userPaused = !autoPlay;
       if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0].k); } }
+      else { clearInterval(ivId); }
+      syncNativeTimerService(true);
     }
 
-    function startItem(item, img) { activeItem = { ...item }; activeImg = img; openTab('interval'); buildQueue(true, false); renderInterval(); }
+    function startItem(item, catId = 'strength') {
+      activeItem = { ...item };
+      activeCatId = catId || 'strength';
+      openTab('interval');
+      buildQueue(true, false);
+      renderInterval();
+    }
 
     function runIntervalLoop() {
       clearInterval(ivId);
       ivId = setInterval(() => {
-        if (!running || !queue.length) return;
+        if (!running || userPaused || !queue.length) return;
         if (rem > 1) {
           rem--; tot = Math.max(0, tot-1);
-          if (rem <= 3) playBeep(880, 110, 0.22);
+          if (rem <= 3 && !document.hidden) playBeep(880, 110, 0.22);
         } else if (qi < queue.length - 1) {
           qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
           playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
           speakPhase(queue[qi].k); navigator.vibrate?.(160); pushPhaseNotification(queue[qi]);
         } else {
-          running = false; clearInterval(ivId);
+          running = false; userPaused = true; clearInterval(ivId);
           playBeep(987, 160, 0.3);
           setTimeout(() => playBeep(1318, 280, 0.3), 180);
+          stopNativeTimerService();
           logSession();
         }
         renderInterval();
+        syncNativeTimerService(false);
       }, 1000);
     }
 
     function toggleInterval() {
       running = !running;
+      userPaused = !running;
       if (running) {
         if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
         playBeep(784, 90, 0.2);
@@ -716,14 +965,25 @@
         clearInterval(ivId);
       }
       renderInterval();
+      syncNativeTimerService(true);
     }
-    function stepPhase(d) { const n = qi + d; if (n >= 0 && n < queue.length) { qi = n; rem = queue[qi].s; playBeep(880, 120, 0.22); speakPhase(queue[qi].k); renderInterval(); } }
+
+    function stepPhase(d) {
+      const n = qi + d;
+      if (n >= 0 && n < queue.length) {
+        qi = n; rem = queue[qi].s;
+        playBeep(880, 120, 0.22);
+        speakPhase(queue[qi].k);
+        renderInterval();
+        syncNativeTimerService(true);
+      }
+    }
 
     function renderInterval() {
       const cur = queue[qi]; if (!cur) return;
       const col = cur.k === 'PREP' ? 'var(--prep)' : cur.k === 'REST' ? 'var(--rest)' : 'var(--work)';
       phasePill.textContent = t(cur.k); phasePill.style.borderColor = col; barFill.style.background = col; playRing.style.borderColor = col;
-      playRing.textContent = running ? '❚❚' : '▶';
+      playRing.textContent = (running && !userPaused) ? '❚❚' : '▶';
       heroClock.textContent = fmt(rem);
       heroClock.classList.add('pulse');
       setTimeout(() => heroClock.classList.remove('pulse'), 140);
@@ -768,6 +1028,7 @@
       const chk = document.getElementById('notifChk');
       if (!enabled) {
         localStorage.setItem(NOTIF_PREF_KEY, '0');
+        stopNativeTimerService();
         showToast(lang === 'id' ? 'Notifikasi perangkat dimatikan' : 'Device notifications off');
         return;
       }
@@ -787,6 +1048,7 @@
           const granted = res?.display === 'granted';
           localStorage.setItem(NOTIF_PREF_KEY, granted ? '1' : '0');
           if (chk) chk.checked = granted;
+          if (granted) syncNativeTimerService(true);
           showToast(granted
             ? (lang === 'id' ? 'Notifikasi perangkat aktif' : 'Device notifications enabled')
             : (lang === 'id' ? 'Izin ditolak. Aktifkan di Pengaturan HP' : 'Permission denied'));
@@ -801,14 +1063,14 @@
         const granted = p === 'granted';
         localStorage.setItem(NOTIF_PREF_KEY, granted ? '1' : '0');
         if (chk) chk.checked = granted;
+        if (granted) syncNativeTimerService(true);
         showToast(`Notifikasi: ${p}`);
       }
     }
 
     async function pushPhaseNotification(cur) {
-      const chk = document.getElementById('notifChk');
-      const enabled = chk ? chk.checked : localStorage.getItem(NOTIF_PREF_KEY) === '1';
-      if (!enabled) return;
+      if (!isNotifEnabled()) return;
+      if (window.SetWaktuNative && typeof window.SetWaktuNative.syncTimer === 'function') return;
 
       const title = 'SetWaktu';
       const body = `${activeItem.name} — ${t(cur.k)} (${cur.r}/${cur.tot})`;
@@ -894,6 +1156,3 @@
   </script>
 </body>
 </html>
-```[cite: 11]
-
-Tinggal salin seluruh kode di atas, ganti isi file `setwaktu-apk/www/index.html` di GitHub Anda, lalu klik **Commit changes**. Setelah GitHub Actions selesai (centang hijau), APK baru sudah siap dipasang dengan gambar offline.
