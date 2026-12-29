@@ -1,6 +1,6 @@
 {
   "name": "setwaktu",
-  "version": "1.0.4",
+  "version": "1.0.7",
   "private": true,
   "scripts": {
     "cap:add:android": "cap add android",

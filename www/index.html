@@ -138,9 +138,9 @@
 
     .hero-box {
       position: relative;
-      flex: 1 1 60%; min-height: 54dvh;
+      flex: 1 1 56%; min-height: 48dvh;
       margin: 0 -10px;
-      padding: calc(54px + env(safe-area-inset-top)) 16px 14px;
+      padding: calc(50px + env(safe-area-inset-top)) 16px 12px;
       overflow: hidden;
       display: flex; flex-direction: column; justify-content: flex-end;
       border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
@@ -227,13 +227,73 @@
     .cta:active { transform: scale(0.97); }
 
     .search-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
-    .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .cat-card {
-      position: relative; height: 118px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
-      cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
-      background-size: cover; background-position: center;
+    .cat-grid { display: flex; flex-direction: column; gap: 12px; }
+    @keyframes catFadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .cat-card:active { transform: scale(0.97); }
+    .cat-card {
+      position: relative; height: 122px; border-radius: 20px; overflow: hidden; border: none;
+      cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; color: #fff;
+      background-size: cover; background-position: center;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.28);
+      transition: transform 0.22s cubic-bezier(.22,1,.36,1), box-shadow 0.22s ease;
+      animation: catFadeUp 0.42s cubic-bezier(.22,1,.36,1) both;
+    }
+    .cat-card:nth-child(2) { animation-delay: 0.05s; }
+    .cat-card:nth-child(3) { animation-delay: 0.1s; }
+    .cat-card:nth-child(4) { animation-delay: 0.15s; }
+    .cat-card:nth-child(5) { animation-delay: 0.2s; }
+    .cat-card:active { transform: scale(0.985); box-shadow: 0 6px 16px rgba(0,0,0,0.22); }
+    .cat-badge {
+      position: absolute; top: 12px; right: 14px; z-index: 2;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(15, 20, 28, 0.62); backdrop-filter: blur(8px);
+      font-size: 0.68rem; font-weight: 700; color: rgba(255,255,255,0.92);
+      letter-spacing: 0.02em;
+    }
+    .hero-top-meta {
+      position: relative; z-index: 2; width: 100%;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      margin-bottom: auto; padding-top: 6px;
+    }
+    .hero-top-title {
+      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      color: rgba(255,255,255,0.88); text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+      max-width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .phase-dots {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; max-width: 82%;
+    }
+    .phase-dot {
+      width: 18px; height: 4px; border-radius: 999px;
+      background: rgba(255,255,255,0.28); transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .phase-dot.done { background: rgba(255,255,255,0.68); }
+    .phase-dot.active { background: var(--accent, #ff6b2b); transform: scaleY(1.35); }
+    .qa-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .qa-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 8px 4px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 0.67rem; font-weight: 700;
+      cursor: pointer; transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .qa-btn:active { transform: scale(0.95); }
+    .qa-btn.is-on { border-color: var(--accent, #ff6b2b); background: rgba(255, 107, 43, 0.14); color: var(--accent, #ff6b2b); }
+    .qa-btn .qa-ico { font-size: 0.95rem; line-height: 1; }
+    .lock-overlay {
+      position: fixed; inset: 0; z-index: 9000;
+      background: rgba(8, 11, 16, 0.86); backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      color: #fff; text-align: center; padding: 24px;
+    }
+    .lock-overlay.hidden { display: none; }
+    .lock-unlock-btn {
+      padding: 12px 26px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12); color: #fff; font-weight: 800; font-size: 0.88rem; cursor: pointer;
+    }
     .cat-bg {
       position: absolute; inset: 0; z-index: 0; pointer-events: none;
       display: flex; align-items: center; justify-content: flex-end;
@@ -325,6 +385,10 @@
       <section id="tab-interval" class="tab-panel active-grid">
         <div class="hero-box" id="heroBg">
           <div class="hero-art" id="heroArt"></div>
+          <div class="hero-top-meta">
+            <div class="hero-top-title" id="heroTopTitle">Dynamic Mobility</div>
+            <div class="phase-dots" id="phaseDots"></div>
+          </div>
           <div class="phase-pill" id="phasePill">PERSIAPAN</div>
           <div class="hero-clock" id="heroClock">00:05</div>
           <div class="hero-next" id="heroNext">Berikutnya: Kerja • 00:45</div>
@@ -352,25 +416,32 @@
             </div>
           </div>
 
-          <div class="card">
-            <div class="row-between">
-              <div style="min-width:0;flex:1;">
-                <div style="font-weight:800;font-size:0.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="trackLabel">🎵 Audio Perangkat</div>
-                <div style="font-size:0.7rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="trackSub"></div>
-              </div>
-              <div style="display:flex;gap:5px;">
-                <button class="mini-btn" onclick="mediaCmd('previous')">⏮</button>
-                <button class="mini-btn" id="mBtn" onclick="mediaCmd('toggle')">▶</button>
-                <button class="mini-btn" onclick="mediaCmd('next')">⏭</button>
-              </div>
+          <div class="card" style="padding:8px;">
+            <div class="qa-bar">
+              <button class="qa-btn" onclick="restartCurrentPhase()">
+                <span class="qa-ico">↻</span>
+                <span data-i18n="qaRestart">Ulang Fase</span>
+              </button>
+              <button class="qa-btn" id="qaMuteBtn" onclick="toggleQuickMute()">
+                <span class="qa-ico" id="qaMuteIco">🔊</span>
+                <span id="qaMuteLbl" data-i18n="qaSound">Bunyi</span>
+              </button>
+              <button class="qa-btn" id="qaLockBtn" onclick="toggleTouchLock()">
+                <span class="qa-ico">🔒</span>
+                <span data-i18n="qaLock">Kunci</span>
+              </button>
+              <button class="qa-btn" onclick="finishAndSaveSession()">
+                <span class="qa-ico">✓</span>
+                <span data-i18n="qaFinish">Selesai</span>
+              </button>
             </div>
           </div>
 
           <div class="card">
             <div class="grid-4" style="margin-bottom:6px;">
-              <button class="mini-btn" onclick="quickAdjust('r', 1)">+1 Put</button>
-              <button class="mini-btn" onclick="quickAdjust('w', 5)">+5d W</button>
-              <button class="mini-btn" onclick="quickAdjust('re', 5)">+5d R</button>
+              <button class="mini-btn" onclick="quickAdjust('r', 1)" data-i18n="addRound">+1 Put</button>
+              <button class="mini-btn" onclick="quickAdjust('w', 5)" data-i18n="addWork">+5d Kerja</button>
+              <button class="mini-btn" onclick="quickAdjust('re', 5)" data-i18n="addRest">+5d Ist</button>
               <button class="mini-btn" onclick="openTab('templates')" data-i18n="changeTemplate"></button>
             </div>
             <button class="cta" onclick="saveCustomPreset()" data-i18n="savePreset"></button>
@@ -474,7 +545,30 @@
         </div>
 
         <div class="card" style="margin-top:10px;">
-          <div><strong data-i18n="updateTitle"></strong><div style="font-size:0.75rem;color:var(--muted);" data-i18n="updateDesc"></div></div>
+          <div class="set-item">
+            <div><strong data-i18n="countdownTitle">Hitungan Mundur Akhir Fase</strong><div style="font-size:0.72rem;color:var(--muted);" data-i18n="countdownDesc">Bunyi beep di detik terakhir sebelum ganti fase</div></div>
+            <select id="countdownSel" onchange="onCountdownChange(this.value)" style="width:120px;">
+              <option value="0" data-i18n="cdOff">Mati</option>
+              <option value="3" selected data-i18n="cd3">3 detik</option>
+              <option value="5" data-i18n="cd5">5 detik</option>
+            </select>
+          </div>
+          <div class="set-item">
+            <div><strong data-i18n="hapticTitle">Getaran (Haptic)</strong><div style="font-size:0.72rem;color:var(--muted);" data-i18n="hapticDesc">Getar halus saat fase latihan berganti</div></div>
+            <input type="checkbox" id="hapticChk" checked onchange="onHapticToggle(this.checked)" />
+          </div>
+          <div class="set-item">
+            <div><strong data-i18n="wakeLockTitle">Layar Tetap Menyala</strong><div style="font-size:0.72rem;color:var(--muted);" data-i18n="wakeLockDesc">Cegah layar redup atau mati saat interval aktif</div></div>
+            <input type="checkbox" id="wakeLockChk" checked onchange="onWakeLockToggle(this.checked)" />
+          </div>
+          <div class="set-item" style="border-bottom:none;padding-bottom:2px;">
+            <div><strong data-i18n="backupTitle">Cadangkan Data Lokal</strong><div style="font-size:0.72rem;color:var(--muted);" data-i18n="backupDesc">Ekspor atau impor preset &amp; riwayat (JSON)</div></div>
+            <div style="display:flex;gap:6px;">
+              <button class="mini-btn" onclick="exportLocalData()" data-i18n="exportBtn">Ekspor</button>
+              <button class="mini-btn" onclick="triggerImportData()" data-i18n="importBtn">Impor</button>
+              <input type="file" id="importDataInput" accept="application/json" style="display:none;" onchange="importLocalData(event)" />
+            </div>
+          </div>
         </div>
 
         <div class="card" style="margin-top:10px;">
@@ -542,7 +636,19 @@
         coffeeBtn: 'Traktir Kopi', shareBtn: 'Bagikan', feedbackBtn: 'Masukan', sendBtn: 'Kirim',
         editTitle: 'Edit Template Aktif', applyBtn: 'Terapkan & Mulai',
         trackSub: 'Izinkan akses notifikasi untuk mengontrol musik HP',
-        savedPresets: 'Preset Tersimpan', noPresets: 'Belum ada preset tersimpan.', presetSaved: 'Preset kustom tersimpan', presetUpdated: 'Preset kustom diperbarui', presetDeleted: 'Preset dihapus', mediaPermission: 'Izinkan akses notifikasi untuk mengontrol musik perangkat.', mediaUnavailable: 'Tidak ada pemutar musik aktif.',
+        savedPresets: 'Preset Tersimpan', noPresets: 'Belum ada preset tersimpan.',
+        addRound: '+1 Put', addWork: '+5d Kerja', addRest: '+5d Ist',
+        qaRestart: 'Ulang Fase', qaSound: 'Bunyi', qaMuted: 'Bisu', qaLock: 'Kunci', qaFinish: 'Selesai',
+        lockTitle: 'Layar Terkunci', lockDesc: 'Ketuk tombol di bawah untuk membuka kontrol timer.', unlockBtn: 'Buka Kunci',
+        countdownTitle: 'Hitungan Mundur Akhir Fase', countdownDesc: 'Bunyi beep di detik terakhir sebelum ganti fase',
+        cdOff: 'Mati', cd3: '3 detik', cd5: '5 detik',
+        hapticTitle: 'Getaran (Haptic)', hapticDesc: 'Getar halus saat fase latihan berganti',
+        wakeLockTitle: 'Layar Tetap Menyala', wakeLockDesc: 'Cegah layar redup atau mati saat interval aktif',
+        backupTitle: 'Cadangkan Data Lokal', backupDesc: 'Ekspor atau impor preset & riwayat (JSON)',
+        exportBtn: 'Ekspor', importBtn: 'Impor',
+        roundsWord: 'Putaran', secShort: 'd', presetCountSuffix: 'preset',
+        phaseRestarted: 'Fase diulang', sessionFinished: 'Sesi selesai & disimpan',
+        backupExported: 'Data diekspor', backupImported: 'Data berhasil diimpor', backupInvalid: 'File JSON tidak valid', presetSaved: 'Preset kustom tersimpan', presetUpdated: 'Preset kustom diperbarui', presetDeleted: 'Preset dihapus', mediaPermission: 'Izinkan akses notifikasi untuk mengontrol musik perangkat.', mediaUnavailable: 'Tidak ada pemutar musik aktif.',
         navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navSet: 'Pengaturan',
         cats: { warmup: ['Pemanasan', 'Mobilitas'], strength: ['Kekuatan', 'Upper & Lower'], running: ['Lari', 'Interval & MAF'], hiit: ['HIIT', 'Sirkuit'], cooldown: ['Pendinginan', 'Pemulihan'] }
       },
@@ -564,7 +670,19 @@
         coffeeBtn: 'Buy a Coffee', shareBtn: 'Share App', feedbackBtn: 'Feedback', sendBtn: 'Send',
         editTitle: 'Edit Active Template', applyBtn: 'Apply & Start',
         trackSub: 'Allow notification access to control phone music',
-        savedPresets: 'Saved Presets', noPresets: 'No saved presets yet.', presetSaved: 'Custom preset saved', presetUpdated: 'Custom preset updated', presetDeleted: 'Preset deleted', mediaPermission: 'Allow notification access to control device music.', mediaUnavailable: 'No active media player found.',
+        savedPresets: 'Saved Presets', noPresets: 'No saved presets yet.',
+        addRound: '+1 Round', addWork: '+5s Work', addRest: '+5s Rest',
+        qaRestart: 'Restart', qaSound: 'Sound', qaMuted: 'Muted', qaLock: 'Lock', qaFinish: 'Finish',
+        lockTitle: 'Screen Locked', lockDesc: 'Tap the button below to unlock timer controls.', unlockBtn: 'Unlock',
+        countdownTitle: 'End-of-Phase Countdown', countdownDesc: 'Beep during the final seconds before phase change',
+        cdOff: 'Off', cd3: '3 sec', cd5: '5 sec',
+        hapticTitle: 'Vibration (Haptic)', hapticDesc: 'Gentle vibration when workout phases change',
+        wakeLockTitle: 'Keep Screen On', wakeLockDesc: 'Prevent screen dimming while interval is active',
+        backupTitle: 'Local Data Backup', backupDesc: 'Export or import presets & history (JSON)',
+        exportBtn: 'Export', importBtn: 'Import',
+        roundsWord: 'Rounds', secShort: 's', presetCountSuffix: 'presets',
+        phaseRestarted: 'Phase restarted', sessionFinished: 'Session finished & saved',
+        backupExported: 'Data exported', backupImported: 'Data imported successfully', backupInvalid: 'Invalid JSON file', presetSaved: 'Custom preset saved', presetUpdated: 'Custom preset updated', presetDeleted: 'Preset deleted', mediaPermission: 'Allow notification access to control device music.', mediaUnavailable: 'No active media player found.',
         navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navSet: 'Settings',
         cats: { warmup: ['Warm Up', 'Mobility'], strength: ['Strength', 'Upper & Lower'], running: ['Running', 'Interval & MAF'], hiit: ['HIIT', 'Circuit'], cooldown: ['Cool Down', 'Recovery'] }
       }
@@ -809,7 +927,7 @@
       }
     });
 
-    function playBeep(freq = 880, durationMs = 140, volume = 0.25) {
+    function playBeep(freq = 880, durationMs = 140, volume = 0.25) { if (quickMuted) return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -830,7 +948,7 @@
       }
     }
 
-    function speakPhase(phaseKey, forceTest = false) {
+    function speakPhase(phaseKey, forceTest = false) { if (quickMuted && !forceTest) return;
       const enabled = voiceChk.checked;
       const nativeBridge = window.SetWaktuNative;
       if (!enabled) {
@@ -893,8 +1011,7 @@
       const d = I18N[l];
       document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
       searchBox.placeholder = d.searchPh;
-      trackSub.textContent = d.trackSub;
-      renderCats(); renderHistory(); renderInterval(); renderSearch(); renderSavedPresets(); syncNativeTimerService(true);
+      if (activeItem) activeSpec.textContent = `${activeItem.r} ${t('roundsWord')} • P ${activeItem.p}${t('secShort')} • W ${activeItem.w}${t('secShort')} • R ${activeItem.re}${t('secShort')}`; renderCats(); renderHistory(); renderInterval(); renderSearch(); renderSavedPresets(); updateQuickMuteUI(); syncNativeTimerService(true);
     }
 
     function openTab(name) {
@@ -909,6 +1026,7 @@
       catGrid.innerHTML = CATS.map(c =>
         `<div class="cat-card" style="background-image:url('${getCatAsset(c.id)}'), ${getCatBg(c.id)}" onclick="openSub('${c.id}')">
           <div class="cat-bg">${getCatSvg(c.id)}</div>
+          <div class="cat-badge">${c.items.length} ${t('presetCountSuffix')}</div>
           <div class="cat-title">${names[c.id][0]}</div>
           <div class="cat-sub">${names[c.id][1]}</div>
         </div>`
@@ -1011,7 +1129,7 @@
 
     function buildQueue(autoPlay = true, silent = false) {
       activeTitle.textContent = activeItem.name;
-      activeSpec.textContent = `${activeItem.r} Putaran • P ${activeItem.p}d • W ${activeItem.w}d • R ${activeItem.re}d`;
+      activeSpec.textContent = `${activeItem.r} ${t('roundsWord')} • P ${activeItem.p}${t('secShort')} • W ${activeItem.w}${t('secShort')} • R ${activeItem.re}${t('secShort')}`;
       applyHeroBackground(activeCatId);
       queue = [];
       for (let r = 1; r <= activeItem.r; r++) {
@@ -1041,11 +1159,11 @@
         if (!running || userPaused || !queue.length) return;
         if (rem > 1) {
           rem--; tot = Math.max(0, tot-1);
-          if (rem <= 3 && !document.hidden) playBeep(880, 110, 0.22);
+          if (countdownSec > 0 && rem <= countdownSec && !document.hidden && !quickMuted) playBeep(880, 110, 0.22);
         } else if (qi < queue.length - 1) {
           qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
           playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
-          speakPhase(queue[qi].k); navigator.vibrate?.(160); pushPhaseNotification(queue[qi]);
+          speakPhase(queue[qi].k); if (hapticEnabled) navigator.vibrate?.(160); pushPhaseNotification(queue[qi]);
         } else {
           running = false; userPaused = true; clearInterval(ivId); releaseWakeLock();
           playBeep(987, 160, 0.3);
@@ -1098,6 +1216,17 @@
       const nxt = queue[qi+1];
       heroNext.textContent = nxt ? `${t('nextPrefix')}: ${t(nxt.k)} • ${fmt(nxt.s)}` : `${t('nextPrefix')}: ${t('doneLabel')}`;
       metaRound.textContent = `${cur.r} / ${cur.tot}`; metaTotal.textContent = fmt(tot);
+      const topT = document.getElementById('heroTopTitle'); if (topT) topT.textContent = activeItem?.name || '';
+      const dotsEl = document.getElementById('phaseDots');
+      if (dotsEl) {
+        const totalRounds = Math.min(cur.tot || 1, 12);
+        let dHtml = '';
+        for (let i = 1; i <= totalRounds; i++) {
+          const cls = i < cur.r ? 'done' : (i === cur.r ? 'active' : '');
+          dHtml += `<span class="phase-dot ${cls}"></span>`;
+        }
+        dotsEl.innerHTML = dHtml;
+      }
     }
 
     function mediaCmd(cmd) {
@@ -1260,7 +1389,7 @@
     async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: COFFEE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.' }); else { navigator.clipboard?.writeText(COFFEE_URL); showToast('Tautan disalin'); } }
     let wakeLockObj = null;
     async function requestWakeLock() {
-      try { if ('wakeLock' in navigator && !wakeLockObj) wakeLockObj = await navigator.wakeLock.request('screen'); } catch (_) {}
+      try { if (wakeLockEnabled && 'wakeLock' in navigator && !wakeLockObj) wakeLockObj = await navigator.wakeLock.request('screen'); } catch (_) {}
     }
     function releaseWakeLock() {
       try { if (wakeLockObj) { wakeLockObj.release(); wakeLockObj = null; } } catch (_) {}
@@ -1275,8 +1404,117 @@
     if (savedVoice !== null) voiceChk.checked = savedVoice === '1';
     const savedColors = JSON.parse(localStorage.getItem('sw_colors') || 'null');
     if (savedColors) { colBg.value = savedColors.bg; colAccent.value = savedColors.acc; colText.value = savedColors.txt; applyCustomColors(); }
+    // --- v1.0.5 Quick Actions & Settings Helpers ---
+    let quickMuted = localStorage.getItem('sw_muted') === '1';
+    let touchLocked = false;
+    let countdownSec = Number(localStorage.getItem('sw_cd') ?? 3);
+    let hapticEnabled = localStorage.getItem('sw_haptic') !== '0';
+    let wakeLockEnabled = localStorage.getItem('sw_wakelock') !== '0';
+
     buildQueue(false, true); setLang('id'); renderSavedPresets(); syncNotifToggleUI();
+
+    function updateQuickMuteUI() {
+      const ico = document.getElementById('qaMuteIco');
+      const lbl = document.getElementById('qaMuteLbl');
+      const btn = document.getElementById('qaMuteBtn');
+      if (ico) ico.textContent = quickMuted ? '🔇' : '🔊';
+      if (lbl) lbl.textContent = quickMuted ? t('qaMuted') : t('qaSound');
+      if (btn) btn.classList.toggle('is-on', quickMuted);
+    }
+    function toggleQuickMute() {
+      quickMuted = !quickMuted;
+      localStorage.setItem('sw_muted', quickMuted ? '1' : '0');
+      if (quickMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (quickMuted && window.SetWaktuNative?.stopSpeech) try { window.SetWaktuNative.stopSpeech(); } catch (_) {}
+      updateQuickMuteUI();
+      showToast(quickMuted ? t('qaMuted') : t('qaSound'));
+    }
+    function restartCurrentPhase() {
+      if (!queue[qi]) return;
+      rem = queue[qi].s;
+      tot = rem + queue.slice(qi + 1).reduce((s, p) => s + p.s, 0);
+      renderInterval();
+      syncNativeTimerService(true);
+      showToast(t('phaseRestarted'));
+    }
+    function toggleTouchLock() {
+      touchLocked = !touchLocked;
+      const ov = document.getElementById('touchLockOverlay');
+      if (ov) ov.classList.toggle('hidden', !touchLocked);
+      const btn = document.getElementById('qaLockBtn');
+      if (btn) btn.classList.toggle('is-on', touchLocked);
+    }
+    function finishAndSaveSession() {
+      running = false; userPaused = true; clearInterval(ivId); releaseWakeLock();
+      stopNativeTimerService();
+      logSession();
+      showToast(t('sessionFinished'));
+    }
+    function onCountdownChange(val) {
+      countdownSec = Number(val) || 0;
+      localStorage.setItem('sw_cd', String(countdownSec));
+    }
+    function onHapticToggle(checked) {
+      hapticEnabled = Boolean(checked);
+      localStorage.setItem('sw_haptic', hapticEnabled ? '1' : '0');
+      if (hapticEnabled) navigator.vibrate?.(60);
+    }
+    function onWakeLockToggle(checked) {
+      wakeLockEnabled = Boolean(checked);
+      localStorage.setItem('sw_wakelock', wakeLockEnabled ? '1' : '0');
+      if (wakeLockEnabled && running && !userPaused) requestWakeLock();
+      else if (!wakeLockEnabled) releaseWakeLock();
+    }
+    function exportLocalData() {
+      const payload = {
+        app: 'SetWaktu',
+        version: '1.0.7',
+        exportedAt: new Date().toISOString(),
+        presets: JSON.parse(localStorage.getItem('sw_custom_presets') || '[]'),
+        history: JSON.parse(localStorage.getItem('sw_hist') || '[]'),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'setwaktu-backup.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      showToast(t('backupExported'));
+    }
+    function triggerImportData() {
+      document.getElementById('importDataInput')?.click();
+    }
+    function importLocalData(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.presets)) localStorage.setItem('sw_custom_presets', JSON.stringify(data.presets));
+          if (Array.isArray(data.history)) { history = data.history; localStorage.setItem('sw_hist', JSON.stringify(history)); }
+          renderSavedPresets(); renderHistory();
+          showToast(t('backupImported'));
+        } catch (_) {
+          showToast(t('backupInvalid'));
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // Init v1.0.5 settings UI
+    const cdEl = document.getElementById('countdownSel'); if (cdEl) cdEl.value = String(countdownSec);
+    const hapEl = document.getElementById('hapticChk'); if (hapEl) hapEl.checked = hapticEnabled;
+    const wlEl = document.getElementById('wakeLockChk'); if (wlEl) wlEl.checked = wakeLockEnabled;
+    updateQuickMuteUI();
     setTimeout(() => splash.classList.add('hide'), 1950);
   </script>
+  <div id="touchLockOverlay" class="lock-overlay hidden">
+    <div style="font-size:2rem;">🔒</div>
+    <div style="font-weight:800;font-size:1rem;" data-i18n="lockTitle">Layar Terkunci</div>
+    <div style="font-size:0.8rem;opacity:0.8;max-width:260px;" data-i18n="lockDesc">Ketuk tombol di bawah untuk membuka kontrol timer.</div>
+    <button class="lock-unlock-btn" onclick="toggleTouchLock()" data-i18n="unlockBtn">Buka Kunci</button>
+  </div>
 </body>
 </html>
