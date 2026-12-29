@@ -127,10 +127,10 @@
     }
     .tab-panel {
       height: 100%; min-height: 0;
-      animation: panelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: panelIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tab-panel.scroll-tab { overflow-y: auto; padding-bottom: 16px; }
-    @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     #tab-interval.active-grid {
       display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0;
@@ -147,6 +147,7 @@
       background-color: #171216;
       background-size: cover;
       background-position: center 22%;
+      background-repeat: no-repeat;
     }
     .hero-art {
       position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -164,15 +165,13 @@
       display: inline-block; align-self: center; padding: 4px 16px; border-radius: 999px;
       border: 2px solid var(--work); background: rgba(0,0,0,0.62); backdrop-filter: blur(6px);
       font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 0.78rem; letter-spacing: 2px; color: #fff;
-      transition: border-color 0.25s ease, transform 0.2s ease;
+      transition: border-color 0.25s ease;
     }
     .hero-clock {
       font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700;
       font-size: clamp(5.2rem, 25vw, 7.6rem); line-height: 0.94; font-variant-numeric: tabular-nums;
       margin: 6px 0 4px; color: #ffffff; text-shadow: 0 10px 30px rgba(0,0,0,0.85);
-      transition: transform 0.14s ease;
     }
-    .hero-clock.pulse { transform: scale(1.03); }
     .hero-next {
       display: inline-block; align-self: center;
       font-size: 0.84rem; font-weight: 700; color: #f8fafc;
@@ -231,7 +230,7 @@
     .cat-card {
       position: relative; height: 118px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
       cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
-      background-size: cover; background-position: center;
+      background-size: cover; background-position: center; background-repeat: no-repeat;
     }
     .cat-card:active { transform: scale(0.97); }
     .cat-bg {
@@ -770,7 +769,8 @@
     function applyHeroBackground(catId = 'strength') {
       const assetUrl = getCatAsset(catId);
       const fallbackBg = getCatBg(catId);
-      heroBg.style.background = fallbackBg;
+      heroBg.style.backgroundColor = '#171216';
+      heroBg.style.backgroundImage = fallbackBg;
       heroArt.innerHTML = getCatSvg(catId);
 
       const probe = new Image();
@@ -782,7 +782,7 @@
       };
       probe.onerror = () => {
         if (activeCatId === catId) {
-          heroBg.style.background = fallbackBg;
+          heroBg.style.backgroundImage = fallbackBg;
           heroArt.innerHTML = getCatSvg(catId);
         }
       };
@@ -1026,20 +1026,7 @@
         renderInterval();
         syncNativeTimerService(true);
       } else if (cmd === 'toggle') {
-        if (running && !userPaused) {
-          userPaused = true;
-          running = false;
-          clearInterval(ivId);
-        } else {
-          userPaused = false;
-          running = true;
-          if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
-          playBeep(784, 90, 0.2);
-          speakPhase(queue[qi]?.k || 'WORK');
-          runIntervalLoop();
-        }
-        renderInterval();
-        syncNativeTimerService(true);
+        toggleInterval();
       } else if (cmd === 'stop') {
         running = false;
         userPaused = true;
@@ -1138,16 +1125,26 @@
     }
 
     function openTab(name) {
-      ['interval','templates','stopwatch','timer','settings'].forEach(n => {
-        document.getElementById('tab-'+n).classList.toggle('hidden', n !== name);
-        document.getElementById('nav-'+n).classList.toggle('active', n === name);
+      closeEditModal();
+      closeSaveCustomModal();
+      const tabs = ['interval','templates','stopwatch','timer','settings'];
+      tabs.forEach(n => {
+        const panel = document.getElementById('tab-' + n);
+        const nav = document.getElementById('nav-' + n);
+        const isTarget = n === name;
+        if (panel) panel.classList.toggle('hidden', !isTarget);
+        if (nav) nav.classList.toggle('active', isTarget);
       });
+      if (name === 'interval') {
+        applyHeroBackground(activeCatId);
+        renderInterval();
+      }
     }
 
     function renderCats() {
       const names = I18N[lang].cats;
       catGrid.innerHTML = CATS.map(c =>
-        `<div class="cat-card" style="background-image:url('${getCatAsset(c.id)}'), ${getCatBg(c.id)}" onclick="openSub('${c.id}')">
+        `<div class="cat-card" style="background-color:#171216;background-image:url('${getCatAsset(c.id)}'), ${getCatBg(c.id)}" onclick="openSub('${c.id}')">
           <div class="cat-bg">${getCatSvg(c.id)}</div>
           <div class="cat-title">${names[c.id][0]}</div>
           <div class="cat-sub">${names[c.id][1]}</div>
@@ -1207,6 +1204,7 @@
     }
 
     function buildQueue(autoPlay = true, silent = false) {
+      clearInterval(ivId);
       activeTitle.textContent = activeItem.name;
       activeSpec.textContent = `${activeItem.r} Putaran • P ${activeItem.p}d • W ${activeItem.w}d • R ${activeItem.re}d`;
       syncModifiedBadge();
@@ -1218,9 +1216,11 @@
         if (activeItem.re > 0 && r < activeItem.r) queue.push({ k:'REST', s:activeItem.re, r, tot:activeItem.r });
       }
       tot = queue.reduce((a,b) => a+b.s, 0);
-      qi = 0; rem = queue[0]?.s ?? 0; running = autoPlay; userPaused = !autoPlay;
-      if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0].k); } }
-      else { clearInterval(ivId); }
+      qi = 0; rem = queue[0]?.s ?? 0; running = Boolean(autoPlay && queue.length); userPaused = !running;
+      if (running) {
+        runIntervalLoop();
+        if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0].k); }
+      }
       syncNativeTimerService(true);
     }
 
@@ -1236,6 +1236,7 @@
 
     function runIntervalLoop() {
       clearInterval(ivId);
+      if (!queue.length) return;
       ivId = setInterval(() => {
         if (!running || userPaused || !queue.length) return;
         if (rem > 1) {
@@ -1258,9 +1259,12 @@
     }
 
     function toggleInterval() {
-      running = !running;
-      userPaused = !running;
-      if (running) {
+      if (!queue.length) buildQueue(false, true);
+      if (!queue.length) return;
+      const nextRun = !(running && !userPaused);
+      running = nextRun;
+      userPaused = !nextRun;
+      if (nextRun) {
         if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
         playBeep(784, 90, 0.2);
         speakPhase(queue[qi]?.k || 'WORK');
@@ -1289,8 +1293,6 @@
       phasePill.textContent = t(cur.k); phasePill.style.borderColor = col; barFill.style.background = col; playRing.style.borderColor = col;
       playRing.textContent = (running && !userPaused) ? '❚❚' : '▶';
       heroClock.textContent = fmt(rem);
-      heroClock.classList.add('pulse');
-      setTimeout(() => heroClock.classList.remove('pulse'), 140);
       barFill.style.width = `${Math.max(4, (rem/cur.s)*100)}%`;
       const nxt = queue[qi+1];
       heroNext.textContent = nxt ? `${t('nextPrefix')}: ${t(nxt.k)} • ${fmt(nxt.s)}` : `${t('nextPrefix')}: ${t('doneLabel')}`;
