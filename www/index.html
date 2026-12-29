@@ -127,10 +127,10 @@
     }
     .tab-panel {
       height: 100%; min-height: 0;
-      animation: panelIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: panelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tab-panel.scroll-tab { overflow-y: auto; padding-bottom: 16px; }
-    @keyframes panelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     #tab-interval.active-grid {
       display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0;
@@ -147,7 +147,6 @@
       background-color: #171216;
       background-size: cover;
       background-position: center 22%;
-      background-repeat: no-repeat;
     }
     .hero-art {
       position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -165,13 +164,15 @@
       display: inline-block; align-self: center; padding: 4px 16px; border-radius: 999px;
       border: 2px solid var(--work); background: rgba(0,0,0,0.62); backdrop-filter: blur(6px);
       font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 0.78rem; letter-spacing: 2px; color: #fff;
-      transition: border-color 0.25s ease;
+      transition: border-color 0.25s ease, transform 0.2s ease;
     }
     .hero-clock {
       font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700;
       font-size: clamp(5.2rem, 25vw, 7.6rem); line-height: 0.94; font-variant-numeric: tabular-nums;
       margin: 6px 0 4px; color: #ffffff; text-shadow: 0 10px 30px rgba(0,0,0,0.85);
+      transition: transform 0.14s ease;
     }
+    .hero-clock.pulse { transform: scale(1.03); }
     .hero-next {
       display: inline-block; align-self: center;
       font-size: 0.84rem; font-weight: 700; color: #f8fafc;
@@ -230,7 +231,7 @@
     .cat-card {
       position: relative; height: 118px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
       cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
-      background-size: cover; background-position: center; background-repeat: no-repeat;
+      background-size: cover; background-position: center;
     }
     .cat-card:active { transform: scale(0.97); }
     .cat-bg {
@@ -283,32 +284,11 @@
     .nav-item svg { width: 22px; height: 22px; }
     .nav-item.active { color: var(--accent); background: var(--accent-soft); }
 
-    .mod-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      margin-left: 6px; padding: 2px 7px; border-radius: 999px;
-      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.3px;
-      color: var(--prep); background: color-mix(in srgb, var(--prep) 18%, transparent);
-      border: 1px solid color-mix(in srgb, var(--prep) 45%, transparent);
-      vertical-align: middle;
-    }
-    .custom-chip {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 800;
-      color: var(--accent); background: var(--accent-soft);
-    }
-    .row-actions { display: flex; gap: 6px; margin-top: 8px; }
-    .danger-btn {
-      padding: 7px 9px; border-radius: 10px;
-      border: 1px solid color-mix(in srgb, #ef4444 45%, var(--border));
-      background: color-mix(in srgb, #ef4444 14%, transparent);
-      color: #fca5a5; font-weight: 700; font-size: 0.74rem; cursor: pointer;
-    }
-
     .hidden { display: none !important; }
   </style>
 </head>
 <body data-mode="dark">
-  <div id="splash" onclick="hideSplashNow()">
+  <div id="splash">
     <div class="splash-row">
       <svg width="78" height="78" viewBox="0 0 512 512">
         <rect x="24" y="24" width="464" height="464" rx="116" fill="#11151c" stroke="#ff5722" stroke-width="24"/>
@@ -365,13 +345,10 @@
           <div class="title-banner">
             <div class="row-between">
               <div style="min-width:0;flex:1;">
-                <h2 id="activeTitle">Upper Body Strength <span class="mod-badge hidden" id="modBadge">* Custom</span></h2>
+                <h2 id="activeTitle">Upper Body Strength</h2>
                 <p id="activeSpec">4 Putaran • P 5d • W 45d • R 90d</p>
               </div>
-              <div style="display:flex;gap:5px;">
-                <button class="mini-btn hidden" id="resetDefaultBtn" onclick="resetActiveToDefault()" data-i18n="resetDefault"></button>
-                <button class="mini-btn" onclick="openEditModal()" data-i18n="editBtn"></button>
-              </div>
+              <button class="mini-btn" onclick="openEditModal()" data-i18n="editBtn"></button>
             </div>
           </div>
 
@@ -396,7 +373,7 @@
               <button class="mini-btn" onclick="quickAdjust('re', 5)">+5d R</button>
               <button class="mini-btn" onclick="openTab('templates')" data-i18n="changeTemplate"></button>
             </div>
-            <button class="cta" onclick="openSaveCustomModal()" data-i18n="saveCustomBtn"></button>
+            <button class="cta" onclick="logSession()" data-i18n="saveSession"></button>
           </div>
         </div>
       </section>
@@ -413,13 +390,6 @@
         <div id="subPanel" class="hidden" style="margin-top:12px;">
           <div class="row-between" style="margin-bottom:6px;"><strong class="sport-font" id="subHeading"></strong><button class="mini-btn" onclick="subPanel.classList.add('hidden')">✕</button></div>
           <div id="subItems"></div>
-        </div>
-        <div id="customSavedSection" class="hidden" style="margin-top:12px;">
-          <div class="row-between" style="margin-bottom:6px;">
-            <strong class="sport-font" data-i18n="savedCustoms"></strong>
-            <span style="font-size:0.74rem;color:var(--muted);" id="customCount">0</span>
-          </div>
-          <div id="customSavedList"></div>
         </div>
         <div class="card hidden" id="customBox" style="margin-top:12px;">
           <strong class="sport-font" data-i18n="customTitle"></strong>
@@ -500,19 +470,6 @@
         </div>
 
         <div class="card" style="margin-top:10px;">
-          <strong class="sport-font" data-i18n="backupTitle"></strong>
-          <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 8px;" data-i18n="backupDesc"></div>
-          <div class="grid-2">
-            <button class="mini-btn" onclick="exportCustomPresets()">📋 <span data-i18n="exportJson"></span></button>
-            <button class="mini-btn" onclick="importBox.classList.toggle('hidden')">📥 <span data-i18n="importJson"></span></button>
-          </div>
-          <div id="importBox" class="hidden" style="margin-top:8px;">
-            <textarea rows="3" id="importJsonInput" placeholder='[{"name":"...","r":4,"p":5,"w":45,"re":60}]'></textarea>
-            <button class="cta" style="margin-top:6px;" onclick="importCustomPresets()" data-i18n="applyImport"></button>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:10px;">
           <div class="row-between">
             <div><strong data-i18n="updateTitle"></strong><div style="font-size:0.75rem;color:var(--muted);" id="updateStatus">v1.0.1</div></div>
             <button class="mini-btn" onclick="checkAppUpdate()" data-i18n="checkUpdate"></button>
@@ -560,34 +517,6 @@
     </div>
   </div>
 
-  <!-- MODAL SIMPAN KUSTOM -->
-  <div class="modal-backdrop hidden" id="saveCustomModal" onclick="if(event.target===this)closeSaveCustomModal()">
-    <div class="modal-sheet">
-      <div class="row-between" style="margin-bottom:10px;">
-        <strong class="sport-font" data-i18n="saveCustomTitle"></strong>
-        <button class="mini-btn" onclick="closeSaveCustomModal()">✕</button>
-      </div>
-      <div style="margin-bottom:8px;">
-        <label data-i18n="nameLbl"></label>
-        <input id="scName" type="text" />
-      </div>
-      <div style="margin-bottom:10px;">
-        <label data-i18n="categoryLbl"></label>
-        <select id="scCat">
-          <option value="warmup">Pemanasan</option>
-          <option value="strength">Kekuatan</option>
-          <option value="running">Lari</option>
-          <option value="hiit">HIIT</option>
-          <option value="cooldown">Pendinginan</option>
-        </select>
-      </div>
-      <div class="grid-2">
-        <button class="seg-btn" id="overwriteCustomBtn" onclick="saveCustomPreset(true)" data-i18n="overwritePreset"></button>
-        <button class="cta" onclick="saveCustomPreset(false)" data-i18n="saveAndStart"></button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
@@ -595,16 +524,10 @@
     const VERSION_MANIFEST_URL = 'https://raw.githubusercontent.com/leaguebruv-stack/setwaktu-apk/main/version.json';
     const COFFEE_URL = 'https://saweria.co/';
     const NOTIF_PREF_KEY = 'sw_device_notif_enabled';
-    const CUSTOM_KEY = 'sw_custom_v2';
 
     const I18N = {
       id: {
         rounds: 'Putaran', totalTime: 'Total Waktu', changeTemplate: 'Ganti', editBtn: 'Edit', saveSession: 'Simpan ke Riwayat',
-        saveCustomBtn: 'Simpan Kustom', saveCustomTitle: 'Simpan Preset Kustom', categoryLbl: 'Kategori',
-        overwritePreset: 'Timpa Preset Ini', saveAndStart: 'Simpan & Mulai', resetDefault: 'Reset',
-        savedCustoms: 'Kustom Tersimpan', backupTitle: 'Backup Preset Kustom',
-        backupDesc: 'Salin atau tempel JSON untuk memindahkan preset kustom.',
-        exportJson: 'Salin JSON', importJson: 'Impor JSON', applyImport: 'Terapkan Impor',
         searchPh: 'Cari template (Upper, Lower, 5K, HIIT...)', templates: 'Template Olahraga', customBtn: '+ Kustom',
         customTitle: 'Template Kustom (Diulang Tiap Putaran)', nameLbl: 'Nama Latihan', prepSec: 'Persiapan (detik)', workSec: 'Kerja (detik)', restSec: 'Istirahat (detik)',
         startNow: 'Mulai Sekarang', stopwatch: 'STOPWATCH', start: 'Mulai', pause: 'Jeda', lap: 'Lap', reset: 'Reset',
@@ -626,11 +549,6 @@
       },
       en: {
         rounds: 'Rounds', totalTime: 'Total Time', changeTemplate: 'Switch', editBtn: 'Edit', saveSession: 'Save to History',
-        saveCustomBtn: 'Save Custom', saveCustomTitle: 'Save Custom Preset', categoryLbl: 'Category',
-        overwritePreset: 'Overwrite Preset', saveAndStart: 'Save & Start', resetDefault: 'Reset',
-        savedCustoms: 'Saved Customs', backupTitle: 'Custom Preset Backup',
-        backupDesc: 'Copy or paste JSON to back up custom presets.',
-        exportJson: 'Copy JSON', importJson: 'Import JSON', applyImport: 'Apply Import',
         searchPh: 'Search templates...', templates: 'Workout Templates', customBtn: '+ Custom',
         customTitle: 'Custom Template (Repeated Every Round)', nameLbl: 'Workout Name', prepSec: 'Preparation (sec)', workSec: 'Work (sec)', restSec: 'Rest (sec)',
         startNow: 'Start Now', stopwatch: 'STOPWATCH', start: 'Start', pause: 'Pause', lap: 'Lap', reset: 'Reset',
@@ -704,73 +622,35 @@
       { id: 'cooldown', items: [{ name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 }] }
     ];
 
-    function safeStorageGet(key, fallback = null) {
-      try {
-        const v = localStorage.getItem(key);
-        return v === null ? fallback : v;
-      } catch (_) {
-        return fallback;
-      }
-    }
-
-    function safeStorageSet(key, value) {
-      try {
-        localStorage.setItem(key, value);
-      } catch (_) {}
-    }
-
-    function safeJsonParse(raw, fallback) {
-      try {
-        const parsed = JSON.parse(raw);
-        return parsed ?? fallback;
-      } catch (_) {
-        return fallback;
-      }
-    }
-
-    function hideSplashNow() {
-      const el = document.getElementById('splash');
-      if (!el) return;
-      el.classList.add('hide');
-      setTimeout(() => el.classList.add('hidden'), 500);
-    }
-
-    window.addEventListener('error', () => hideSplashNow());
-    window.addEventListener('unhandledrejection', () => hideSplashNow());
-
     let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeCatId = 'strength';
-    let baselineItem = { r: activeItem.r, p: activeItem.p, w: activeItem.w, re: activeItem.re };
-    let activeCustomId = null;
-    let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null, latestApkUrl = '', targetPhaseEndMs = 0;
+    let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null, latestApkUrl = '';
     let nativeControlLockUntil = 0;
     let lastNativeCmd = '';
     let userPaused = true;
-    let history = safeJsonParse(safeStorageGet('sw_hist', '[]'), []);
-    let legacyCustoms = safeJsonParse(safeStorageGet('sw_custom', '[]'), []);
-    let customPresets = safeJsonParse(safeStorageGet(CUSTOM_KEY, 'null'), null);
-    if (!Array.isArray(customPresets)) {
-      customPresets = (Array.isArray(legacyCustoms) ? legacyCustoms : []).map((x, idx) => ({
-        id: x.id || `legacy_${Date.now()}_${idx}`,
-        name: x.name || 'Latihan Kustom',
-        catId: x.catId || 'strength',
-        r: +x.r || 4, p: +x.p || 5, w: +x.w || 45, re: +x.re || 60
-      }));
-    }
+    let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
+    let customList = JSON.parse(localStorage.getItem('sw_custom') || '[]');
     let swAudioCtx = null;
 
     const t = (k) => I18N[lang][k] ?? k;
     function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 2200); }
     function fmt(s) { return fmtSel.value === 'sec' ? `${s}s` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
-    function getCatBg(catId) { return CAT_BG[catId] || CAT_BG.strength; }
-    function getCatAsset(catId) { return CAT_ASSETS[catId] || CAT_ASSETS.strength; }
-    function getCatSvg(catId) { return CAT_SVG[catId] || CAT_SVG.strength; }
+    function getCatBg(catId) {
+      return CAT_BG[catId] || CAT_BG.strength;
+    }
+
+    function getCatAsset(catId) {
+      return CAT_ASSETS[catId] || CAT_ASSETS.strength;
+    }
+
+    function getCatSvg(catId) {
+      return CAT_SVG[catId] || CAT_SVG.strength;
+    }
 
     function applyHeroBackground(catId = 'strength') {
       const assetUrl = getCatAsset(catId);
       const fallbackBg = getCatBg(catId);
-      heroBg.style.backgroundColor = '#171216';
-      heroBg.style.backgroundImage = fallbackBg;
+      heroBg.style.background = fallbackBg;
       heroArt.innerHTML = getCatSvg(catId);
 
       const probe = new Image();
@@ -782,7 +662,7 @@
       };
       probe.onerror = () => {
         if (activeCatId === catId) {
-          heroBg.style.backgroundImage = fallbackBg;
+          heroBg.style.background = fallbackBg;
           heroArt.innerHTML = getCatSvg(catId);
         }
       };
@@ -794,163 +674,6 @@
       return `<div class="tpl-img" style="background:${getCatBg(catId)}">${getCatSvg(catId)}<img class="asset-photo" src="${assetUrl}" alt="${catId}" loading="lazy" onerror="this.remove()" /></div>`;
     }
 
-    function persistCustoms() {
-      safeStorageSet(CUSTOM_KEY, JSON.stringify(customPresets));
-      renderCustomPresets();
-    }
-
-    function isActiveModified() {
-      return (
-        activeItem.r !== baselineItem.r ||
-        activeItem.p !== baselineItem.p ||
-        activeItem.w !== baselineItem.w ||
-        activeItem.re !== baselineItem.re
-      );
-    }
-
-    function syncModifiedBadge() {
-      const dirty = isActiveModified();
-      modBadge.classList.toggle('hidden', !dirty && !activeCustomId);
-      modBadge.textContent = dirty ? '* Custom' : 'Custom';
-      resetDefaultBtn.classList.toggle('hidden', !dirty);
-    }
-
-    function resetActiveToDefault() {
-      activeItem = { ...activeItem, ...baselineItem };
-      buildQueue(running, true);
-      renderInterval();
-      showToast(lang === 'id' ? 'Dikembalikan ke bawaan' : 'Reset to default');
-    }
-
-    function openSaveCustomModal() {
-      const suffix = lang === 'id' ? 'Kustom' : 'Custom';
-      const baseName = activeItem.name.replace(/\s*\((Kustom|Custom)\)$/i, '');
-      scName.value = activeCustomId ? activeItem.name : `${baseName} (${suffix})`;
-      scCat.value = activeCatId || 'strength';
-      overwriteCustomBtn.classList.toggle('hidden', !activeCustomId);
-      saveCustomModal.classList.remove('hidden');
-    }
-
-    function closeSaveCustomModal() {
-      saveCustomModal.classList.add('hidden');
-    }
-
-    function saveCustomPreset(overwriteExisting = false) {
-      const name = scName.value.trim() || (lang === 'id' ? 'Latihan Kustom' : 'Custom Workout');
-      const catId = scCat.value || activeCatId || 'strength';
-      const entry = {
-        id: overwriteExisting && activeCustomId ? activeCustomId : `sw_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        name,
-        catId,
-        r: Math.max(1, +activeItem.r || 1),
-        p: Math.max(0, +activeItem.p || 0),
-        w: Math.max(5, +activeItem.w || 10),
-        re: Math.max(0, +activeItem.re || 0)
-      };
-
-      if (overwriteExisting && activeCustomId) {
-        const idx = customPresets.findIndex(x => x.id === activeCustomId);
-        if (idx >= 0) customPresets[idx] = entry;
-        else customPresets.unshift(entry);
-      } else {
-        customPresets.unshift(entry);
-      }
-
-      activeCustomId = entry.id;
-      activeCatId = catId;
-      activeItem = { ...entry };
-      baselineItem = { r: entry.r, p: entry.p, w: entry.w, re: entry.re };
-      persistCustoms();
-      closeSaveCustomModal();
-      buildQueue(true, false);
-      renderInterval();
-      showToast(lang === 'id' ? 'Preset kustom tersimpan' : 'Custom preset saved');
-    }
-
-    function duplicateCustomPreset(id) {
-      const src = customPresets.find(x => x.id === id);
-      if (!src) return;
-      const copy = { ...src, id: `sw_${Date.now()}`, name: `${src.name} (Copy)` };
-      customPresets.unshift(copy);
-      persistCustoms();
-      showToast(lang === 'id' ? 'Preset diduplikasi' : 'Preset duplicated');
-    }
-
-    function deleteCustomPreset(id) {
-      const idx = customPresets.findIndex(x => x.id === id);
-      if (idx < 0) return;
-      customPresets.splice(idx, 1);
-      if (activeCustomId === id) activeCustomId = null;
-      persistCustoms();
-      showToast(lang === 'id' ? 'Preset dihapus' : 'Deleted');
-    }
-
-    function renderCustomPresets() {
-      const hasItems = customPresets.length > 0;
-      customSavedSection.classList.toggle('hidden', !hasItems);
-      customCount.textContent = String(customPresets.length);
-      if (!hasItems) { customSavedList.innerHTML = ''; return; }
-
-      customSavedList.innerHTML = customPresets.map(p => `
-        <div class="card" style="margin-bottom:8px;">
-          <div class="row-between" onclick='startCustomPreset("${p.id}")' style="cursor:pointer;">
-            <div style="min-width:0;flex:1;">
-              <strong>${p.name}</strong> <span class="custom-chip">${I18N[lang].cats[p.catId]?.[0] || p.catId}</span>
-              <div style="font-size:0.75rem;color:var(--muted);">${p.r}R • P ${p.p}d • W ${p.w}d • R ${p.re}d</div>
-            </div>
-            <span>▶</span>
-          </div>
-          <div class="row-actions">
-            <button class="mini-btn" onclick="duplicateCustomPreset('${p.id}')">Duplicate</button>
-            <button class="danger-btn" onclick="deleteCustomPreset('${p.id}')">Hapus</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function startCustomPreset(id) {
-      const p = customPresets.find(x => x.id === id);
-      if (!p) return;
-      activeCustomId = p.id;
-      baselineItem = { r: p.r, p: p.p, w: p.w, re: p.re };
-      startItem({ name: p.name, r: p.r, p: p.p, w: p.w, re: p.re }, p.catId, true);
-    }
-
-    async function exportCustomPresets() {
-      const raw = JSON.stringify(customPresets, null, 2);
-      try {
-        await navigator.clipboard?.writeText(raw);
-        showToast(lang === 'id' ? 'JSON kustom disalin' : 'Custom JSON copied');
-      } catch (_) {
-        showToast(raw.slice(0, 60));
-      }
-    }
-
-    function importCustomPresets() {
-      try {
-        const parsed = JSON.parse(importJsonInput.value.trim());
-        if (!Array.isArray(parsed)) throw new Error('Invalid');
-        const clean = parsed
-          .filter(x => x && typeof x === 'object')
-          .map((x, i) => ({
-            id: String(x.id || `imp_${Date.now()}_${i}`),
-            name: String(x.name || 'Imported Preset'),
-            catId: CATS.some(c => c.id === x.catId) ? x.catId : 'strength',
-            r: Math.max(1, +x.r || 4),
-            p: Math.max(0, +x.p || 5),
-            w: Math.max(5, +x.w || 45),
-            re: Math.max(0, +x.re || 60)
-          }));
-        customPresets = [...clean, ...customPresets];
-        persistCustoms();
-        importJsonInput.value = '';
-        importBox.classList.add('hidden');
-        showToast(lang === 'id' ? `${clean.length} preset diimpor` : `${clean.length} imported`);
-      } catch (_) {
-        showToast(lang === 'id' ? 'Format JSON tidak valid' : 'Invalid JSON');
-      }
-    }
-
     function getPhaseColorHex(phaseKey) {
       if (phaseKey === 'PREP') return '#F59E0B';
       if (phaseKey === 'REST') return '#10B981';
@@ -959,7 +682,7 @@
 
     function isNotifEnabled() {
       const chk = document.getElementById('notifChk');
-      return chk ? chk.checked : safeStorageGet(NOTIF_PREF_KEY) === '1';
+      return chk ? chk.checked : localStorage.getItem(NOTIF_PREF_KEY) === '1';
     }
 
     function syncNativeTimerService(force = false) {
@@ -1026,7 +749,20 @@
         renderInterval();
         syncNativeTimerService(true);
       } else if (cmd === 'toggle') {
-        toggleInterval();
+        if (running && !userPaused) {
+          userPaused = true;
+          running = false;
+          clearInterval(ivId);
+        } else {
+          userPaused = false;
+          running = true;
+          if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
+          playBeep(784, 90, 0.2);
+          speakPhase(queue[qi]?.k || 'WORK');
+          runIntervalLoop();
+        }
+        renderInterval();
+        syncNativeTimerService(true);
       } else if (cmd === 'stop') {
         running = false;
         userPaused = true;
@@ -1079,7 +815,7 @@
     }
 
     function onVoiceToggle(checked) {
-      safeStorageSet('sw_voice', checked ? '1' : '0');
+      localStorage.setItem('sw_voice', checked ? '1' : '0');
       if (checked) {
         speakPhase('TEST', true);
         showToast(lang === 'id' ? 'Suara pembawa fase aktif' : 'Voice coach enabled');
@@ -1098,7 +834,7 @@
       document.documentElement.style.setProperty('--accent-soft', `color-mix(in srgb, ${acc} 20%, transparent)`);
       document.documentElement.style.setProperty('--text', txt);
       btnDark.classList.remove('active'); btnLight.classList.remove('active'); btnCustomColor.classList.add('active');
-      safeStorageSet('sw_colors', JSON.stringify({ bg, acc, txt }));
+      localStorage.setItem('sw_colors', JSON.stringify({ bg, acc, txt }));
     }
 
     function setMode(m) {
@@ -1107,44 +843,29 @@
       btnDark.classList.toggle('active', m === 'dark');
       btnLight.classList.toggle('active', m === 'light');
       btnCustomColor.classList.remove('active');
-      try { localStorage.removeItem('sw_colors'); } catch (_) {}
+      localStorage.removeItem('sw_colors');
     }
 
-    function applyLangTexts(l) {
-      lang = l;
-      document.documentElement.lang = l;
+    function setLang(l) {
+      lang = l; document.documentElement.lang = l;
       const d = I18N[l];
       document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
       searchBox.placeholder = d.searchPh;
       trackSub.textContent = d.trackSub;
-    }
-
-    function setLang(l) {
-      applyLangTexts(l);
-      renderCats(); renderCustomPresets(); renderHistory(); buildQueue(running, true); renderInterval(); renderSearch();
+      renderCats(); renderHistory(); buildQueue(running, true); renderInterval(); renderSearch();
     }
 
     function openTab(name) {
-      closeEditModal();
-      closeSaveCustomModal();
-      const tabs = ['interval','templates','stopwatch','timer','settings'];
-      tabs.forEach(n => {
-        const panel = document.getElementById('tab-' + n);
-        const nav = document.getElementById('nav-' + n);
-        const isTarget = n === name;
-        if (panel) panel.classList.toggle('hidden', !isTarget);
-        if (nav) nav.classList.toggle('active', isTarget);
+      ['interval','templates','stopwatch','timer','settings'].forEach(n => {
+        document.getElementById('tab-'+n).classList.toggle('hidden', n !== name);
+        document.getElementById('nav-'+n).classList.toggle('active', n === name);
       });
-      if (name === 'interval') {
-        applyHeroBackground(activeCatId);
-        renderInterval();
-      }
     }
 
     function renderCats() {
       const names = I18N[lang].cats;
       catGrid.innerHTML = CATS.map(c =>
-        `<div class="cat-card" style="background-color:#171216;background-image:url('${getCatAsset(c.id)}'), ${getCatBg(c.id)}" onclick="openSub('${c.id}')">
+        `<div class="cat-card" style="background-image:url('${getCatAsset(c.id)}'), ${getCatBg(c.id)}" onclick="openSub('${c.id}')">
           <div class="cat-bg">${getCatSvg(c.id)}</div>
           <div class="cat-title">${names[c.id][0]}</div>
           <div class="cat-sub">${names[c.id][1]}</div>
@@ -1168,12 +889,12 @@
     function renderSearch() {
       const q = searchBox.value.trim().toLowerCase();
       if (!q) { searchOut.classList.add('hidden'); return; }
-      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, catId: c.id}))), ...customPresets];
+      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, catId: c.id}))), ...customList];
       const hit = all.filter(x => x.name.toLowerCase().includes(q));
       searchOut.classList.remove('hidden');
       searchOut.innerHTML = hit.length ? hit.map(x => {
         const cid = x.catId || activeCatId;
-        return `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${cid}", ${Boolean(x.id)})'>
+        return `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${cid}")'>
           ${renderThumbHtml(cid)}
           <div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div>
           <span>▶</span>
@@ -1183,70 +904,38 @@
 
     function runCustom() {
       const item = { name: cName.value.trim() || 'Latihan Kustom', r: +cR.value||1, p: +cP.value||0, w: +cW.value||30, re: +cRe.value||0 };
-      const entry = { id: `sw_${Date.now()}`, ...item, catId: activeCatId };
-      customPresets.unshift(entry);
-      persistCustoms();
-      activeCustomId = entry.id;
-      baselineItem = { r: entry.r, p: entry.p, w: entry.w, re: entry.re };
-      startItem(entry, activeCatId, true);
+      customList.unshift({...item, catId: activeCatId}); localStorage.setItem('sw_custom', JSON.stringify(customList));
+      startItem(item, activeCatId);
     }
 
     function openEditModal() { eR.value = activeItem.r; eP.value = activeItem.p; eW.value = activeItem.w; eRe.value = activeItem.re; editModal.classList.remove('hidden'); }
     function closeEditModal() { editModal.classList.add('hidden'); }
     function applyEditModal() {
       activeItem = { ...activeItem, r: Math.max(1, +eR.value||1), p: Math.max(0, +eP.value||0), w: Math.max(5, +eW.value||10), re: Math.max(0, +eRe.value||0) };
-      closeEditModal(); buildQueue(true, false); renderInterval();
+      closeEditModal(); startItem(activeItem, activeCatId);
     }
-    function quickAdjust(field, delta) {
-      activeItem[field] = field === 'r' ? Math.max(1, activeItem.r + delta) : Math.max(0, activeItem[field] + delta);
-      buildQueue(running, false);
-      renderInterval();
-    }
+    function quickAdjust(field, delta) { activeItem[field] = field === 'r' ? Math.max(1, activeItem.r + delta) : Math.max(0, activeItem[field] + delta); buildQueue(running, false); renderInterval(); }
 
     function buildQueue(autoPlay = true, silent = false) {
-      clearInterval(ivId);
-      ivId = null;
-      targetPhaseEndMs = 0;
-
       activeTitle.textContent = activeItem.name;
       activeSpec.textContent = `${activeItem.r} Putaran • P ${activeItem.p}d • W ${activeItem.w}d • R ${activeItem.re}d`;
-      syncModifiedBadge();
       applyHeroBackground(activeCatId);
-
-      const rounds = Math.max(1, Number(activeItem.r) || 1);
-      const prep = Math.max(0, Number(activeItem.p) || 0);
-      const work = Math.max(1, Number(activeItem.w) || 10);
-      const rest = Math.max(0, Number(activeItem.re) || 0);
-
       queue = [];
-      for (let r = 1; r <= rounds; r++) {
-        if (prep > 0) queue.push({ k: 'PREP', s: prep, r, tot: rounds });
-        queue.push({ k: 'WORK', s: work, r, tot: rounds });
-        if (rest > 0 && r < rounds) queue.push({ k: 'REST', s: rest, r, tot: rounds });
+      for (let r = 1; r <= activeItem.r; r++) {
+        if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r, tot:activeItem.r });
+        queue.push({ k:'WORK', s:activeItem.w, r, tot:activeItem.r });
+        if (activeItem.re > 0 && r < activeItem.r) queue.push({ k:'REST', s:activeItem.re, r, tot:activeItem.r });
       }
-
-      tot = queue.reduce((a, b) => a + b.s, 0);
-      qi = 0;
-      rem = queue[0]?.s ?? 0;
-      running = Boolean(autoPlay && queue.length);
-      userPaused = !running;
-
-      if (running) {
-        targetPhaseEndMs = Date.now() + rem * 1000;
-        runIntervalLoop();
-        if (!silent && queue[0]) {
-          try { playBeep(880, 140, 0.25); } catch (_) {}
-          try { speakPhase(queue[0].k); } catch (_) {}
-        }
-      }
-      try { syncNativeTimerService(true); } catch (_) {}
+      tot = queue.reduce((a,b) => a+b.s, 0);
+      qi = 0; rem = queue[0]?.s ?? 0; running = autoPlay; userPaused = !autoPlay;
+      if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0].k); } }
+      else { clearInterval(ivId); }
+      syncNativeTimerService(true);
     }
 
-    function startItem(item, catId = 'strength', isCustom = false) {
+    function startItem(item, catId = 'strength') {
       activeItem = { ...item };
       activeCatId = catId || 'strength';
-      activeCustomId = isCustom && item.id ? item.id : null;
-      baselineItem = { r: item.r, p: item.p, w: item.w, re: item.re };
       openTab('interval');
       buildQueue(true, false);
       renderInterval();
@@ -1254,131 +943,65 @@
 
     function runIntervalLoop() {
       clearInterval(ivId);
-      ivId = null;
-      if (!Array.isArray(queue) || !queue.length) return;
-
       ivId = setInterval(() => {
         if (!running || userPaused || !queue.length) return;
-
-        if (!targetPhaseEndMs) {
-          targetPhaseEndMs = Date.now() + Math.max(1, rem) * 1000;
-        }
-
-        const remainingSec = Math.ceil((targetPhaseEndMs - Date.now()) / 1000);
-        if (remainingSec > 0) {
-          const delta = Math.max(0, rem - remainingSec);
-          rem = remainingSec;
-          tot = Math.max(0, tot - delta);
-          if (rem <= 3 && delta > 0 && !document.hidden) {
-            try { playBeep(880, 110, 0.22); } catch (_) {}
-          }
-          renderInterval();
-          try { syncNativeTimerService(false); } catch (_) {}
-          return;
-        }
-
-        tot = Math.max(0, tot - rem);
-        if (qi < queue.length - 1) {
-          qi += 1;
-          rem = queue[qi].s;
-          targetPhaseEndMs = Date.now() + rem * 1000;
-          try { playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3); } catch (_) {}
-          try { speakPhase(queue[qi].k); } catch (_) {}
-          try { navigator.vibrate?.(160); } catch (_) {}
-          try { pushPhaseNotification(queue[qi]); } catch (_) {}
-          renderInterval();
-          try { syncNativeTimerService(false); } catch (_) {}
+        if (rem > 1) {
+          rem--; tot = Math.max(0, tot-1);
+          if (rem <= 3 && !document.hidden) playBeep(880, 110, 0.22);
+        } else if (qi < queue.length - 1) {
+          qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
+          playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
+          speakPhase(queue[qi].k); navigator.vibrate?.(160); pushPhaseNotification(queue[qi]);
         } else {
-          rem = 0;
-          targetPhaseEndMs = 0;
-          running = false;
-          userPaused = true;
-          clearInterval(ivId);
-          ivId = null;
-          try {
-            playBeep(987, 160, 0.3);
-            setTimeout(() => playBeep(1318, 280, 0.3), 180);
-          } catch (_) {}
-          try { stopNativeTimerService(); } catch (_) {}
-          try { logSession(); } catch (_) {}
-          renderInterval();
+          running = false; userPaused = true; clearInterval(ivId);
+          playBeep(987, 160, 0.3);
+          setTimeout(() => playBeep(1318, 280, 0.3), 180);
+          stopNativeTimerService();
+          logSession();
         }
-      }, 250);
+        renderInterval();
+        syncNativeTimerService(false);
+      }, 1000);
     }
 
     function toggleInterval() {
-      try {
-        if (!Array.isArray(queue) || !queue.length) {
-          buildQueue(false, true);
-        }
-        if (!queue.length) {
-          showToast('Antrean Interval kosong');
-          return;
-        }
-
-        qi = Math.max(0, Math.min(qi, queue.length - 1));
-        if (typeof rem !== 'number' || Number.isNaN(rem) || rem <= 0) {
-          rem = queue[qi].s || 1;
-        }
-
-        const isPlaying = running && !userPaused;
-        if (isPlaying) {
-          if (targetPhaseEndMs) {
-            rem = Math.max(0, Math.ceil((targetPhaseEndMs - Date.now()) / 1000));
-          }
-          running = false;
-          userPaused = true;
-          targetPhaseEndMs = 0;
-          clearInterval(ivId);
-          ivId = null;
-        } else {
-          running = true;
-          userPaused = false;
-          targetPhaseEndMs = Date.now() + rem * 1000;
-          runIntervalLoop();
-          try {
-            if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
-            playBeep(784, 90, 0.2);
-          } catch (_) {}
-          try { speakPhase(queue[qi]?.k || 'WORK'); } catch (_) {}
-        }
-
-        renderInterval();
-        try { syncNativeTimerService(true); } catch (_) {}
-      } catch (err) {
-        console.error('toggleInterval error:', err);
-        showToast('Error play Interval');
+      running = !running;
+      userPaused = !running;
+      if (running) {
+        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
+        playBeep(784, 90, 0.2);
+        speakPhase(queue[qi]?.k || 'WORK');
+        runIntervalLoop();
+      } else {
+        clearInterval(ivId);
       }
+      renderInterval();
+      syncNativeTimerService(true);
     }
 
     function stepPhase(d) {
       const n = qi + d;
       if (n >= 0 && n < queue.length) {
-        qi = n;
-        rem = queue[qi].s;
-        targetPhaseEndMs = (running && !userPaused) ? (Date.now() + rem * 1000) : 0;
-        try { playBeep(880, 120, 0.22); } catch (_) {}
-        try { speakPhase(queue[qi].k); } catch (_) {}
+        qi = n; rem = queue[qi].s;
+        playBeep(880, 120, 0.22);
+        speakPhase(queue[qi].k);
         renderInterval();
-        try { syncNativeTimerService(true); } catch (_) {}
+        syncNativeTimerService(true);
       }
     }
 
     function renderInterval() {
-      const cur = queue[qi];
-      if (!cur) return;
+      const cur = queue[qi]; if (!cur) return;
       const col = cur.k === 'PREP' ? 'var(--prep)' : cur.k === 'REST' ? 'var(--rest)' : 'var(--work)';
-      phasePill.textContent = t(cur.k);
-      phasePill.style.borderColor = col;
-      barFill.style.background = col;
-      playRing.style.borderColor = col;
+      phasePill.textContent = t(cur.k); phasePill.style.borderColor = col; barFill.style.background = col; playRing.style.borderColor = col;
       playRing.textContent = (running && !userPaused) ? '❚❚' : '▶';
       heroClock.textContent = fmt(rem);
-      barFill.style.width = `${Math.max(4, Math.min(100, (rem / Math.max(1, cur.s)) * 100))}%`;
-      const nxt = queue[qi + 1];
+      heroClock.classList.add('pulse');
+      setTimeout(() => heroClock.classList.remove('pulse'), 140);
+      barFill.style.width = `${Math.max(4, (rem/cur.s)*100)}%`;
+      const nxt = queue[qi+1];
       heroNext.textContent = nxt ? `${t('nextPrefix')}: ${t(nxt.k)} • ${fmt(nxt.s)}` : `${t('nextPrefix')}: ${t('doneLabel')}`;
-      metaRound.textContent = `${cur.r} / ${cur.tot}`;
-      metaTotal.textContent = fmt(tot);
+      metaRound.textContent = `${cur.r} / ${cur.tot}`; metaTotal.textContent = fmt(tot);
     }
 
     function mediaCmd(cmd) {
@@ -1396,7 +1019,7 @@
       const chk = document.getElementById('notifChk');
       if (!chk) return;
 
-      const saved = safeStorageGet(NOTIF_PREF_KEY);
+      const saved = localStorage.getItem(NOTIF_PREF_KEY);
       const plugin = getLocalNotifPlugin();
 
       if (plugin?.checkPermissions) {
@@ -1415,7 +1038,7 @@
     async function onDeviceNotifToggle(enabled) {
       const chk = document.getElementById('notifChk');
       if (!enabled) {
-        safeStorageSet(NOTIF_PREF_KEY, '0');
+        localStorage.setItem(NOTIF_PREF_KEY, '0');
         stopNativeTimerService();
         showToast(lang === 'id' ? 'Notifikasi perangkat dimatikan' : 'Device notifications off');
         return;
@@ -1434,7 +1057,7 @@
           }
           const res = await plugin.requestPermissions();
           const granted = res?.display === 'granted';
-          safeStorageSet(NOTIF_PREF_KEY, granted ? '1' : '0');
+          localStorage.setItem(NOTIF_PREF_KEY, granted ? '1' : '0');
           if (chk) chk.checked = granted;
           if (granted) syncNativeTimerService(true);
           showToast(granted
@@ -1449,7 +1072,7 @@
       if ('Notification' in window) {
         const p = await Notification.requestPermission();
         const granted = p === 'granted';
-        safeStorageSet(NOTIF_PREF_KEY, granted ? '1' : '0');
+        localStorage.setItem(NOTIF_PREF_KEY, granted ? '1' : '0');
         if (chk) chk.checked = granted;
         if (granted) syncNativeTimerService(true);
         showToast(`Notifikasi: ${p}`);
@@ -1519,7 +1142,7 @@
       else window.open(latestApkUrl, '_blank', 'noopener');
     }
 
-    function logSession() { history.unshift({ name: activeItem.name, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); safeStorageSet('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
+    function logSession() { history.unshift({ name: activeTitle.textContent, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
     function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${h.name}</strong><span>${h.date}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
 
     let swMs = 0, swRun = false, swId = null, laps = [];
@@ -1533,38 +1156,14 @@
 
     async function openCoffee() { const b = window.Capacitor?.Plugins?.Browser; if (b?.open) await b.open({ url: COFFEE_URL }); else window.open(COFFEE_URL, '_blank', 'noopener'); }
     async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: COFFEE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.' }); else { navigator.clipboard?.writeText(COFFEE_URL); showToast('Tautan disalin'); } }
-    function submitFeedback() { const msg = fbInput.value.trim(); if (!msg) return; const arr = safeJsonParse(safeStorageGet('sw_fb', '[]'), []); arr.unshift({ msg, at: new Date().toISOString() }); safeStorageSet('sw_fb', JSON.stringify(arr)); fbInput.value = ''; fbArea.classList.add('hidden'); showToast('Masukan tersimpan'); }
+    function submitFeedback() { const msg = fbInput.value.trim(); if (!msg) return; const arr = JSON.parse(localStorage.getItem('sw_fb') || '[]'); arr.unshift({ msg, at: new Date().toISOString() }); localStorage.setItem('sw_fb', JSON.stringify(arr)); fbInput.value = ''; fbArea.classList.add('hidden'); showToast('Masukan tersimpan'); }
 
-    (function initApp() {
-      const hardTimeout = setTimeout(hideSplashNow, 3000);
-      try {
-        const savedVoice = safeStorageGet('sw_voice');
-        if (savedVoice !== null) voiceChk.checked = savedVoice === '1';
-
-        const savedColors = safeJsonParse(safeStorageGet('sw_colors', 'null'), null);
-        if (savedColors?.bg && savedColors?.acc && savedColors?.txt) {
-          colBg.value = savedColors.bg;
-          colAccent.value = savedColors.acc;
-          colText.value = savedColors.txt;
-          applyCustomColors();
-        }
-
-        applyLangTexts('id');
-        renderCats();
-        renderCustomPresets();
-        renderHistory();
-        buildQueue(false, true);
-        renderInterval();
-        Promise.resolve(syncNotifToggleUI()).catch(() => {});
-      } catch (err) {
-        console.error('Init error:', err);
-      } finally {
-        setTimeout(() => {
-          clearTimeout(hardTimeout);
-          hideSplashNow();
-        }, 1950);
-      }
-    })();
+    const savedVoice = localStorage.getItem('sw_voice');
+    if (savedVoice !== null) voiceChk.checked = savedVoice === '1';
+    const savedColors = JSON.parse(localStorage.getItem('sw_colors') || 'null');
+    if (savedColors) { colBg.value = savedColors.bg; colAccent.value = savedColors.acc; colText.value = savedColors.txt; applyCustomColors(); }
+    buildQueue(false, true); setLang('id'); syncNotifToggleUI();
+    setTimeout(() => splash.classList.add('hide'), 1950);
   </script>
 </body>
 </html>
