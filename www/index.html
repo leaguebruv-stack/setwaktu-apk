@@ -475,10 +475,10 @@
 
         <div class="card" style="margin-top:10px;">
           <div class="row-between">
-            <div><strong data-i18n="updateTitle"></strong><div style="font-size:0.75rem;color:var(--muted);" id="updateStatus">v1.0.1</div></div>
+            <div><strong data-i18n="updateTitle"></strong><div style="font-size:0.75rem;color:var(--muted);" id="updateStatus">v1.0.2</div></div>
             <button class="mini-btn" onclick="checkAppUpdate()" data-i18n="checkUpdate"></button>
           </div>
-          <button class="cta hidden" id="installUpdateBtn" style="margin-top:10px;" onclick="downloadAndInstallApk()" data-i18n="installUpdate"></button>
+          <button class="cta hidden" id="installUpdateBtn" style="margin-top:10px;" onclick="openPlayStoreUpdate()" data-i18n="installUpdate"></button>
         </div>
 
         <div class="card" style="margin-top:10px;">
@@ -524,7 +524,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '1.0.1';
+    const APP_VERSION = '1.0.2';
     const VERSION_MANIFEST_URL = 'https://raw.githubusercontent.com/leaguebruv-stack/setwaktu-apk/main/version.json';
     const COFFEE_URL = 'https://saweria.co/';
     const NOTIF_PREF_KEY = 'sw_device_notif_enabled';
@@ -541,9 +541,9 @@
         themeMode: 'Mode & Warna Dominan', darkMode: 'Dark Mode', lightMode: 'Light Mode', customColor: 'Kustom',
         bgColor: 'Latar Dominan', accentColor: 'Aksen Dominan', textColor: 'Warna Font',
         voiceCue: 'Suara Pembawa Fase', voiceDesc: 'Bicara otomatis saat Persiapan, Kerja, dan Istirahat',
-        notifSetting: 'Notifikasi Perangkat', notifDesc: 'Izin notifikasi fase & update APK', enableBtn: 'Aktifkan',
+        notifSetting: 'Notifikasi Perangkat', notifDesc: 'Izin notifikasi fase latihan', enableBtn: 'Aktifkan',
         language: 'Bahasa', timeFormat: 'Format Waktu', fmtSec: 'Detik (s)',
-        updateTitle: 'Pembaruan Aplikasi', checkUpdate: 'Cek Update', installUpdate: 'Unduh & Pasang APK Baru',
+        updateTitle: 'Pembaruan Aplikasi', checkUpdate: 'Cek Update', installUpdate: 'Buka Google Play Store',
         coffeeCopy: 'Gratis tanpa iklan mengganggu. Dukung pengembangan SetWaktu lewat secangkir kopi.',
         coffeeBtn: 'Traktir Kopi', shareBtn: 'Bagikan', feedbackBtn: 'Masukan', sendBtn: 'Kirim',
         editTitle: 'Edit Template Aktif', applyBtn: 'Terapkan & Mulai',
@@ -565,7 +565,7 @@
         voiceCue: 'Voice Phase Coach', voiceDesc: 'Spoken cue for Preparation, Work, and Rest',
         notifSetting: 'Device Notifications', notifDesc: 'Permission for phase alerts & APK updates', enableBtn: 'Enable',
         language: 'Language', timeFormat: 'Time Format', fmtSec: 'Seconds (s)',
-        updateTitle: 'App Updates', checkUpdate: 'Check Update', installUpdate: 'Download & Install APK',
+        updateTitle: 'App Updates', checkUpdate: 'Check Update', installUpdate: 'Open Google Play Store',
         coffeeCopy: 'Free with zero intrusive ads. Support SetWaktu with a coffee.',
         coffeeBtn: 'Buy a Coffee', shareBtn: 'Share App', feedbackBtn: 'Feedback', sendBtn: 'Send',
         editTitle: 'Edit Active Template', applyBtn: 'Apply & Start',
@@ -1229,9 +1229,9 @@
       updateStatus.textContent = 'Memeriksa...';
       try {
         const res = await fetch(VERSION_MANIFEST_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Manifest tidak tersedia');
         const data = await res.json();
-        latestApkUrl = data.apkUrl || '';
-        if (data.version && data.version !== APP_VERSION && latestApkUrl) {
+        if (data.version && data.version !== APP_VERSION) {
           updateStatus.textContent = `Versi baru tersedia: v${data.version}`;
           installUpdateBtn.classList.remove('hidden');
         } else {
@@ -1239,25 +1239,16 @@
           installUpdateBtn.classList.add('hidden');
         }
       } catch (_) {
-        updateStatus.textContent = `v${APP_VERSION} (belum ada manifest online)`;
+        updateStatus.textContent = `v${APP_VERSION} (status update tidak tersedia)`;
+        installUpdateBtn.classList.add('hidden');
       }
     }
 
-    async function downloadAndInstallApk() {
-      if (!latestApkUrl) return;
-      const updater = window.Capacitor?.Plugins?.ApkUpdater;
-      if (updater?.downloadAndInstall) {
-        try {
-          showToast('Mengunduh APK di dalam aplikasi...');
-          await updater.downloadAndInstall({ url: latestApkUrl });
-          return;
-        } catch (err) {
-          console.warn('ApkUpdater fallback:', err);
-        }
-      }
+    function openPlayStoreUpdate() {
+      const storeUrl = 'https://play.google.com/store/apps/details?id=id.setwaktu.app';
       const capBrowser = window.Capacitor?.Plugins?.Browser;
-      if (capBrowser?.open) await capBrowser.open({ url: latestApkUrl });
-      else window.open(latestApkUrl, '_blank', 'noopener');
+      if (capBrowser?.open) capBrowser.open({ url: storeUrl });
+      else window.open(storeUrl, '_blank', 'noopener');
     }
 
     function logSession() { history.unshift({ name: activeTitle.textContent, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }

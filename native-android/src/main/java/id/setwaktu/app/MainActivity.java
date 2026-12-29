@@ -51,7 +51,6 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        registerPlugin(ApkUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
         textToSpeech = new TextToSpeech(getApplicationContext(), status -> {
             ttsReady = status == TextToSpeech.SUCCESS;
