@@ -33,6 +33,12 @@ jobs:
             npx @capacitor/assets generate --android --iconBackgroundColor '#11151c' --iconBackgroundColorDark '#11151c'
           fi
 
+      - name: Add Android platform if missing
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
       - name: Sync web assets to Android
         run: npx cap sync android
 
@@ -70,7 +76,7 @@ jobs:
               android:exported="false"
               android:foregroundServiceType="mediaPlayback" />
           """
-          if "android:name=\".TimerForegroundService\"" not in txt and "</application>" in txt:
+          if 'android:name=".TimerForegroundService"' not in txt and "</application>" in txt:
               txt = txt.replace("</application>", service_decl + "</application>", 1)
 
           main_activity = """        <activity
@@ -85,7 +91,7 @@ jobs:
               </intent-filter>
           </activity>
           """
-          if "android:name=\".MainActivity\"" not in txt and "</application>" in txt:
+          if 'android:name=".MainActivity"' not in txt and "</application>" in txt:
               txt = txt.replace("</application>", main_activity + "</application>", 1)
 
           provider = """        <provider
