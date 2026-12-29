@@ -20,7 +20,7 @@
       --prep: #f59e0b;
       --work: var(--accent);
       --rest: #10b981;
-      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.10) 0%, rgba(9,11,14,0.22) 38%, rgba(9,11,14,0.78) 76%, var(--bg) 100%);
+      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.22) 0%, rgba(9,11,14,0.34) 40%, rgba(9,11,14,0.82) 78%, var(--bg) 100%);
     }
 
     body[data-mode="light"] {
@@ -32,7 +32,7 @@
       --border: rgba(15,23,42,0.12);
       --accent: #ea4c1d;
       --accent-soft: rgba(234,76,29,0.15);
-      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.10) 0%, rgba(9,11,14,0.24) 40%, rgba(9,11,14,0.78) 78%, var(--bg) 100%);
+      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.22) 0%, rgba(9,11,14,0.36) 42%, rgba(9,11,14,0.82) 80%, var(--bg) 100%);
     }
 
     * {
@@ -144,7 +144,9 @@
       overflow: hidden;
       display: flex; flex-direction: column; justify-content: flex-end;
       border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
-      background: linear-gradient(155deg, #5c2010 0%, #171216 58%, #090b0e 100%);
+      background-color: #171216;
+      background-size: cover;
+      background-position: center 22%;
     }
     .hero-art {
       position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -229,6 +231,7 @@
     .cat-card {
       position: relative; height: 118px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
       cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
+      background-size: cover; background-position: center;
     }
     .cat-card:active { transform: scale(0.97); }
     .cat-bg {
@@ -238,7 +241,7 @@
     .cat-bg svg { width: 100%; height: 100%; display: block; }
     .cat-card::after {
       content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-      background: linear-gradient(180deg, rgba(9,11,14,0.02) 0%, rgba(9,11,14,0.18) 52%, rgba(9,11,14,0.82) 100%);
+      background: linear-gradient(180deg, rgba(9,11,14,0.08) 0%, rgba(9,11,14,0.28) 52%, rgba(9,11,14,0.86) 100%);
     }
     .cat-card > :not(.cat-bg) { position: relative; z-index: 2; }
     .cat-title { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 1rem; text-shadow: 0 2px 8px rgba(0,0,0,0.75); }
@@ -246,8 +249,9 @@
 
     .tpl-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; margin-bottom: 8px; }
     .tpl-row:active { transform: scale(0.98); }
-    .tpl-img { width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border); }
-    .tpl-img svg { width: 100%; height: 100%; display: block; }
+    .tpl-img { position: relative; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border); background-size: cover; background-position: center; }
+    .tpl-img svg { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
+    .tpl-img img.asset-photo { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; display: block; }
 
     label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
@@ -587,45 +591,26 @@
         <circle cx="222" cy="76" r="56" fill="#f59e0b" fill-opacity="0.18"/>
         <circle cx="222" cy="76" r="42" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="14 9" opacity="0.72"/>
         <circle cx="222" cy="76" r="22" fill="#fbbf24" fill-opacity="0.55"/>
-        <path d="M28 134 C88 76, 134 150, 212 96 C248 72, 274 62, 298 68" fill="none" stroke="#fde68a" stroke-width="7" stroke-linecap="round" opacity="0.78"/>
-        <path d="M40 152 C102 104, 152 162, 232 114" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" opacity="0.52"/>
       </svg>`,
       strength: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <ellipse cx="160" cy="96" rx="116" ry="52" fill="#ff5722" fill-opacity="0.14"/>
         <g transform="rotate(-12 160 88)">
           <rect x="74" y="80" width="172" height="16" rx="7" fill="#ff8a65"/>
           <rect x="48" y="48" width="22" height="80" rx="8" fill="#ff5722"/>
-          <rect x="74" y="58" width="16" height="60" rx="6" fill="#ffab91"/>
           <rect x="250" y="48" width="22" height="80" rx="8" fill="#ff5722"/>
-          <rect x="230" y="58" width="16" height="60" rx="6" fill="#ffab91"/>
-          <rect x="34" y="68" width="10" height="40" rx="4" fill="#d84315"/>
-          <rect x="276" y="68" width="10" height="40" rx="4" fill="#d84315"/>
         </g>
       </svg>`,
       running: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <path d="M18 168 L138 66 L192 66 L306 168 Z" fill="#0ea5e9" fill-opacity="0.14"/>
         <line x1="164" y1="68" x2="164" y2="166" stroke="#38bdf8" stroke-width="5" stroke-dasharray="14 11" opacity="0.72"/>
-        <path d="M72 166 L150 68 M252 166 L178 68" stroke="#7dd3fc" stroke-width="3" opacity="0.45"/>
-        <g stroke="#bae6fd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.92">
-          <circle cx="222" cy="44" r="10" fill="#38bdf8" stroke="none"/>
-          <path d="M196 76 L216 64 L232 78 L250 72"/>
-          <path d="M216 64 L208 94 L228 112 L222 132"/>
-          <path d="M208 94 L188 110 L176 124"/>
-        </g>
-        <path d="M132 52 L168 52 M122 68 L156 68 M136 84 L162 84" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" opacity="0.58"/>
       </svg>`,
       hiit: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <circle cx="212" cy="86" r="64" fill="#fb7185" fill-opacity="0.16"/>
         <polygon points="208,16 266,16 226,76 268,76 182,162 204,96 164,96" fill="#fb7185" opacity="0.88"/>
-        <polygon points="212,26 248,26 218,74 246,74 196,132 210,88 182,88" fill="#ffe4e6" opacity="0.42"/>
-        <polyline points="20,104 62,104 78,66 98,130 116,84 134,104 162,104" fill="none" stroke="#fda4af" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.78"/>
       </svg>`,
       cooldown: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <circle cx="218" cy="86" r="66" fill="#10b981" fill-opacity="0.14"/>
         <circle cx="218" cy="86" r="46" fill="none" stroke="#34d399" stroke-width="4" opacity="0.55"/>
-        <circle cx="218" cy="86" r="24" fill="#6ee7b7" fill-opacity="0.35"/>
-        <path d="M24 128 Q94 68 164 116 T300 94" fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linecap="round" opacity="0.78"/>
-        <path d="M24 148 Q104 100 184 136 T300 118" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
       </svg>`
     };
 
@@ -654,13 +639,39 @@
       return CAT_BG[catId] || CAT_BG.strength;
     }
 
+    function getCatAsset(catId) {
+      return CAT_ASSETS[catId] || CAT_ASSETS.strength;
+    }
+
     function getCatSvg(catId) {
       return CAT_SVG[catId] || CAT_SVG.strength;
     }
 
     function applyHeroBackground(catId = 'strength') {
-      heroBg.style.background = getCatBg(catId);
+      const assetUrl = getCatAsset(catId);
+      const fallbackBg = getCatBg(catId);
+      heroBg.style.background = fallbackBg;
       heroArt.innerHTML = getCatSvg(catId);
+
+      const probe = new Image();
+      probe.onload = () => {
+        if (activeCatId === catId) {
+          heroBg.style.backgroundImage = `url('${assetUrl}'), ${fallbackBg}`;
+          heroArt.innerHTML = '';
+        }
+      };
+      probe.onerror = () => {
+        if (activeCatId === catId) {
+          heroBg.style.background = fallbackBg;
+          heroArt.innerHTML = getCatSvg(catId);
+        }
+      };
+      probe.src = assetUrl;
+    }
+
+    function renderThumbHtml(catId) {
+      const assetUrl = getCatAsset(catId);
+      return `<div class="tpl-img" style="background:${getCatBg(catId)}">${getCatSvg(catId)}<img class="asset-photo" src="${assetUrl}" alt="${catId}" loading="lazy" onerror="this.remove()" /></div>`;
     }
 
     function getPhaseColorHex(phaseKey) {
@@ -854,7 +865,7 @@
     function renderCats() {
       const names = I18N[lang].cats;
       catGrid.innerHTML = CATS.map(c =>
-        `<div class="cat-card" style="background:${getCatBg(c.id)}" onclick="openSub('${c.id}')">
+        `<div class="cat-card" style="background-image:url('${getCatAsset(c.id)}'), ${getCatBg(c.id)}" onclick="openSub('${c.id}')">
           <div class="cat-bg">${getCatSvg(c.id)}</div>
           <div class="cat-title">${names[c.id][0]}</div>
           <div class="cat-sub">${names[c.id][1]}</div>
@@ -867,7 +878,7 @@
       subHeading.textContent = I18N[lang].cats[id][0];
       subItems.innerHTML = c.items.map(it =>
         `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.id}")'>
-          <div class="tpl-img" style="background:${getCatBg(c.id)}">${getCatSvg(c.id)}</div>
+          ${renderThumbHtml(c.id)}
           <div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div>
           <span>▶</span>
         </div>`
@@ -884,7 +895,7 @@
       searchOut.innerHTML = hit.length ? hit.map(x => {
         const cid = x.catId || activeCatId;
         return `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${cid}")'>
-          <div class="tpl-img" style="background:${getCatBg(cid)}">${getCatSvg(cid)}</div>
+          ${renderThumbHtml(cid)}
           <div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div>
           <span>▶</span>
         </div>`;
