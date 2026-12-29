@@ -41,8 +41,6 @@ public class TimerForegroundService extends Service {
     public static final String EXTRA_NEXT_COLOR_HEX = "nextColorHex";
     public static final String EXTRA_CMD = "cmd";
 
-    private static final long SYNC_GUARD_MS = 1500L;
-
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String phase = "WORK";
     private String nextPhase = "REST";
@@ -50,8 +48,9 @@ public class TimerForegroundService extends Service {
     private int round = 1;
     private int totalRounds = 4;
     private boolean running = false;
+    private boolean awaitingPausedSync = false;
+    private boolean awaitingRunningSync = false;
     private long targetEndElapsedMs = 0L;
-    private long ignoreSyncUntilMs = 0L;
     private String colorHex = "#E53935";
     private String nextColorHex = "#8EF03C";
 
@@ -89,8 +88,9 @@ public class TimerForegroundService extends Service {
 
         if (ACTION_STOP.equals(action)) {
             running = false;
+            awaitingPausedSync = false;
+            awaitingRunningSync = false;
             targetEndElapsedMs = 0L;
-            ignoreSyncUntilMs = 0L;
             handler.removeCallbacks(ticker);
             sendControlBroadcast("stop");
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -102,7 +102,8 @@ public class TimerForegroundService extends Service {
             if (running) {
                 pauseFromNotification(now);
             } else {
-                ignoreSyncUntilMs = now + SYNC_GUARD_MS;
+                awaitingPausedSync = true;
+                awaitingRunningSync = false;
                 sendControlBroadcast("pause");
                 updateNotification();
             }
@@ -113,7 +114,8 @@ public class TimerForegroundService extends Service {
             if (!running && remainingSec > 0) {
                 resumeFromNotification(now);
             } else {
-                ignoreSyncUntilMs = now + SYNC_GUARD_MS;
+                awaitingRunningSync = true;
+                awaitingPausedSync = false;
                 sendControlBroadcast("resume");
                 updateNotification();
             }
@@ -135,9 +137,20 @@ public class TimerForegroundService extends Service {
 
         boolean incomingRunning = intent.getBooleanExtra(EXTRA_RUNNING, false);
 
-        if (now < ignoreSyncUntilMs && incomingRunning != running) {
-            startForeground(NOTIF_ID, buildNotification());
-            return START_STICKY;
+        if (awaitingPausedSync) {
+            if (incomingRunning) {
+                startForeground(NOTIF_ID, buildNotification());
+                return START_STICKY;
+            }
+            awaitingPausedSync = false;
+        }
+
+        if (awaitingRunningSync) {
+            if (!incomingRunning) {
+                startForeground(NOTIF_ID, buildNotification());
+                return START_STICKY;
+            }
+            awaitingRunningSync = false;
         }
 
         phase = safeString(intent.getStringExtra(EXTRA_PHASE), "WORK");
@@ -167,8 +180,9 @@ public class TimerForegroundService extends Service {
             remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
         }
         running = false;
+        awaitingPausedSync = true;
+        awaitingRunningSync = false;
         targetEndElapsedMs = 0L;
-        ignoreSyncUntilMs = now + SYNC_GUARD_MS;
         handler.removeCallbacks(ticker);
         sendControlBroadcast("pause");
         updateNotification();
@@ -176,7 +190,8 @@ public class TimerForegroundService extends Service {
 
     private void resumeFromNotification(long now) {
         running = true;
-        ignoreSyncUntilMs = now + SYNC_GUARD_MS;
+        awaitingRunningSync = true;
+        awaitingPausedSync = false;
         targetEndElapsedMs = now + (remainingSec * 1000L);
         handler.removeCallbacks(ticker);
         handler.post(ticker);
