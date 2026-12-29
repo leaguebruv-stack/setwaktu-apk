@@ -542,6 +542,60 @@
     function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 2200); }
     function fmt(s) { return fmtSel.value === 'sec' ? `${s}s` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
+    function getPhaseColorHex(phaseKey) {
+      if (phaseKey === 'PREP') return '#F59E0B';
+      if (phaseKey === 'REST') return '#10B981';
+      return '#E53935';
+    }
+
+    function syncNativeTimerService() {
+      const bridge = window.SetWaktuNative;
+      if (!bridge || typeof bridge.syncTimer !== 'function') return;
+
+      const cur = queue[qi];
+      if (!cur) return;
+
+      const nxt = queue[qi + 1];
+      const payload = {
+        phase: t(cur.k),
+        nextPhase: nxt ? `${t('nextPrefix')}: ${t(nxt.k)}` : t('doneLabel'),
+        remainingSec: Math.max(0, Number(rem) || 0),
+        round: cur.r,
+        totalRounds: cur.tot,
+        running: Boolean(running),
+        colorHex: getPhaseColorHex(cur.k),
+        nextColorHex: nxt ? getPhaseColorHex(nxt.k) : '#10B981'
+      };
+
+      try {
+        bridge.syncTimer(JSON.stringify(payload));
+      } catch (e) {
+        console.warn('Native timer sync error:', e);
+      }
+    }
+
+    function stopNativeTimerService() {
+      const bridge = window.SetWaktuNative;
+      if (bridge && typeof bridge.stopTimer === 'function') {
+        try {
+          bridge.stopTimer();
+        } catch (e) {
+          console.warn('Native timer stop error:', e);
+        }
+      }
+    }
+
+    window.onNativeTimerControl = function (cmd) {
+      if (cmd === 'toggle') {
+        toggleInterval();
+      } else if (cmd === 'stop') {
+        running = false;
+        clearInterval(ivId);
+        stopNativeTimerService();
+        renderInterval();
+      }
+    };
+
     function playBeep(freq = 880, durationMs = 140, volume = 0.25) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -679,6 +733,7 @@
       tot = queue.reduce((a,b) => a+b.s, 0);
       qi = 0; rem = queue[0]?.s ?? 0; running = autoPlay;
       if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0].k); } }
+      syncNativeTimerService();
     }
 
     function startItem(item, img) { activeItem = { ...item }; activeImg = img; openTab('interval'); buildQueue(true, false); renderInterval(); }
@@ -698,9 +753,11 @@
           running = false; clearInterval(ivId);
           playBeep(987, 160, 0.3);
           setTimeout(() => playBeep(1318, 280, 0.3), 180);
+          stopNativeTimerService();
           logSession();
         }
         renderInterval();
+        syncNativeTimerService();
       }, 1000);
     }
 
@@ -713,8 +770,18 @@
         runIntervalLoop();
       }
       renderInterval();
+      syncNativeTimerService();
     }
-    function stepPhase(d) { const n = qi + d; if (n >= 0 && n < queue.length) { qi = n; rem = queue[qi].s; playBeep(880, 120, 0.22); speakPhase(queue[qi].k); renderInterval(); } }
+    function stepPhase(d) {
+      const n = qi + d;
+      if (n >= 0 && n < queue.length) {
+        qi = n; rem = queue[qi].s;
+        playBeep(880, 120, 0.22);
+        speakPhase(queue[qi].k);
+        renderInterval();
+        syncNativeTimerService();
+      }
+    }
 
     function renderInterval() {
       const cur = queue[qi]; if (!cur) return;
@@ -803,6 +870,8 @@
     }
 
     async function pushPhaseNotification(cur) {
+      if (window.SetWaktuNative && typeof window.SetWaktuNative.syncTimer === 'function') return;
+
       const chk = document.getElementById('notifChk');
       const enabled = chk ? chk.checked : localStorage.getItem(NOTIF_PREF_KEY) === '1';
       if (!enabled) return;
