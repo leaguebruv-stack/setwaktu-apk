@@ -1,19 +1,13 @@
 package id.setwaktu.app;
 
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.media.session.MediaController;
-import android.media.session.MediaSession;
-import android.media.session.MediaSessionManager;
-import android.media.session.PlaybackState;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -22,7 +16,6 @@ import com.getcapacitor.BridgeActivity;
 
 import org.json.JSONObject;
 
-import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
@@ -167,47 +160,6 @@ public class MainActivity extends BridgeActivity {
             });
         }
 
-        @JavascriptInterface
-        public boolean hasMediaAccess() {
-            String enabled = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
-            if (enabled == null) return false;
-            ComponentName component = new ComponentName(MainActivity.this, MediaSessionNotificationListener.class);
-            return enabled.contains(component.flattenToString());
-        }
 
-        @JavascriptInterface
-        public void openMediaAccessSettings() {
-            try {
-                Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(intent);
-            } catch (Exception ignored) {}
-        }
-
-        @JavascriptInterface
-        public boolean controlMedia(String command) {
-            if (!hasMediaAccess()) return false;
-            try {
-                MediaSessionManager manager = (MediaSessionManager) getSystemService(Context.MEDIA_SESSION_SERVICE);
-                if (manager == null) return false;
-                List<MediaController> sessions = manager.getActiveSessions(new ComponentName(MainActivity.this, MediaSessionNotificationListener.class));
-                if (sessions == null || sessions.isEmpty()) return false;
-                MediaController chosen = null;
-                for (MediaController controller : sessions) {
-                    PlaybackState state = controller.getPlaybackState();
-                    if (state != null && state.getState() == PlaybackState.STATE_PLAYING) { chosen = controller; break; }
-                    if (chosen == null && state != null) chosen = controller;
-                }
-                if (chosen == null) return false;
-                MediaController.TransportControls controls = chosen.getTransportControls();
-                PlaybackState state = chosen.getPlaybackState();
-                if ("previous".equals(command)) controls.skipToPrevious();
-                else if ("next".equals(command)) controls.skipToNext();
-                else if ("toggle".equals(command)) {
-                    if (state != null && state.getState() == PlaybackState.STATE_PLAYING) controls.pause(); else controls.play();
-                } else return false;
-                return true;
-            } catch (RuntimeException e) { return false; }
-        }
     }
 }

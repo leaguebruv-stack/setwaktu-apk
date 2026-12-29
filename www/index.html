@@ -1098,29 +1098,12 @@
     }
 
     function mediaCmd(cmd) {
-      const nativeBridge = window.SetWaktuNative;
-      if (nativeBridge?.controlMedia) {
-        try {
-          if (!nativeBridge.hasMediaAccess()) {
-            showToast(t('mediaPermission'));
-            nativeBridge.openMediaAccessSettings();
-            return;
-          }
-          const ok = nativeBridge.controlMedia(cmd);
-          if (!ok) showToast(t('mediaUnavailable'));
-          else if (cmd === 'toggle') mBtn.textContent = mBtn.textContent === '▶' ? '❚❚' : '▶';
-          return;
-        } catch (e) { console.warn('Android media control error:', e); showToast(t('mediaUnavailable')); return; }
-      }
-      if ('mediaSession' in navigator) {
-        const action = cmd === 'toggle' ? (mBtn.textContent === '▶' ? 'play' : 'pause') : cmd;
-        try {
-          const handler = navigator.mediaSession;
-          if (action === 'play') handler.playbackState = 'playing';
-          else if (action === 'pause') handler.playbackState = 'paused';
-          showToast(lang === 'id' ? 'Kontrol media browser tidak tersedia untuk pemutar HP.' : 'Browser media controls cannot control phone players.');
-        } catch (_) {}
-      }
+      // Android notification-listener media control is temporarily disabled
+      // for the Play Protect investigation. Browser media-session behavior is
+      // intentionally not used to control other apps on the device.
+      showToast(lang === 'id'
+        ? 'Kontrol musik perangkat sementara dinonaktifkan.'
+        : 'Device music controls are temporarily disabled.');
     }
 
     function getLocalNotifPlugin() {
