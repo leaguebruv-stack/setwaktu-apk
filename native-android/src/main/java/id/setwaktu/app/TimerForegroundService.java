@@ -76,6 +76,7 @@ public class TimerForegroundService extends Service {
         String action = intent.getAction();
         if (ACTION_STOP.equals(action)) {
             running = false;
+            targetEndMs = 0L;
             handler.removeCallbacks(ticker);
             sendControlBroadcast("stop");
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -84,13 +85,19 @@ public class TimerForegroundService extends Service {
         }
 
         if (ACTION_TOGGLE.equals(action)) {
-            running = !running;
             if (running) {
+                if (targetEndMs > 0L) {
+                    long diffMs = targetEndMs - System.currentTimeMillis();
+                    remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
+                }
+                running = false;
+                targetEndMs = 0L;
+                handler.removeCallbacks(ticker);
+            } else {
+                running = true;
                 targetEndMs = System.currentTimeMillis() + (remainingSec * 1000L);
                 handler.removeCallbacks(ticker);
                 handler.post(ticker);
-            } else {
-                handler.removeCallbacks(ticker);
             }
             sendControlBroadcast("toggle");
             updateNotification();
@@ -110,6 +117,8 @@ public class TimerForegroundService extends Service {
         if (running && remainingSec > 0) {
             targetEndMs = System.currentTimeMillis() + (remainingSec * 1000L);
             handler.post(ticker);
+        } else {
+            targetEndMs = 0L;
         }
 
         startForeground(NOTIF_ID, buildNotification());
@@ -134,8 +143,8 @@ public class TimerForegroundService extends Service {
         String pkg = getPackageName();
         RemoteViews views = new RemoteViews(pkg, R.layout.notif_timer_plus);
 
-        int bgColor = Color.parseColor(colorHex);
-        int nextBg = Color.parseColor(nextColorHex);
+        int bgColor = parseColorSafe(colorHex, Color.parseColor("#E53935"));
+        int nextBg = parseColorSafe(nextColorHex, Color.parseColor("#8EF03C"));
 
         views.setInt(R.id.notif_root, "setBackgroundColor", bgColor);
         views.setTextViewText(R.id.notif_brand, "SetWaktu");
@@ -181,6 +190,7 @@ public class TimerForegroundService extends Service {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setCategory(NotificationCompat.CATEGORY_WORKOUT);
 
@@ -197,6 +207,7 @@ public class TimerForegroundService extends Service {
                         NotificationManager.IMPORTANCE_LOW
                 );
                 ch.setDescription("Notifikasi ongoing fase latihan SetWaktu");
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
                 ch.setShowBadge(false);
                 nm.createNotificationChannel(ch);
             }
@@ -218,6 +229,15 @@ public class TimerForegroundService extends Service {
             if (hex != null && !hex.trim().isEmpty()) {
                 Color.parseColor(hex.trim());
                 return hex.trim();
+            }
+        } catch (IllegalArgumentException ignored) {}
+        return fallback;
+    }
+
+    private static int parseColorSafe(String hex, int fallback) {
+        try {
+            if (hex != null && !hex.trim().isEmpty()) {
+                return Color.parseColor(hex.trim());
             }
         } catch (IllegalArgumentException ignored) {}
         return fallback;
