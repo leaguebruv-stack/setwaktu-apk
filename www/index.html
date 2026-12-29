@@ -309,7 +309,7 @@
   </style>
 </head>
 <body data-mode="dark">
-  <div id="splash">
+  <div id="splash" onclick="hideSplashNow()">
     <div class="splash-row">
       <svg width="78" height="78" viewBox="0 0 512 512">
         <rect x="24" y="24" width="464" height="464" rx="116" fill="#11151c" stroke="#ff5722" stroke-width="24"/>
@@ -705,6 +705,40 @@
       { id: 'cooldown', items: [{ name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 }] }
     ];
 
+    function safeStorageGet(key, fallback = null) {
+      try {
+        const v = localStorage.getItem(key);
+        return v === null ? fallback : v;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (_) {}
+    }
+
+    function safeJsonParse(raw, fallback) {
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function hideSplashNow() {
+      const el = document.getElementById('splash');
+      if (!el) return;
+      el.classList.add('hide');
+      setTimeout(() => el.classList.add('hidden'), 500);
+    }
+
+    window.addEventListener('error', () => hideSplashNow());
+    window.addEventListener('unhandledrejection', () => hideSplashNow());
+
     let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeCatId = 'strength';
     let baselineItem = { r: activeItem.r, p: activeItem.p, w: activeItem.w, re: activeItem.re };
     let activeCustomId = null;
@@ -712,11 +746,11 @@
     let nativeControlLockUntil = 0;
     let lastNativeCmd = '';
     let userPaused = true;
-    let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
-    let legacyCustoms = JSON.parse(localStorage.getItem('sw_custom') || '[]');
-    let customPresets = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null');
+    let history = safeJsonParse(safeStorageGet('sw_hist', '[]'), []);
+    let legacyCustoms = safeJsonParse(safeStorageGet('sw_custom', '[]'), []);
+    let customPresets = safeJsonParse(safeStorageGet(CUSTOM_KEY, 'null'), null);
     if (!Array.isArray(customPresets)) {
-      customPresets = (legacyCustoms || []).map((x, idx) => ({
+      customPresets = (Array.isArray(legacyCustoms) ? legacyCustoms : []).map((x, idx) => ({
         id: x.id || `legacy_${Date.now()}_${idx}`,
         name: x.name || 'Latihan Kustom',
         catId: x.catId || 'strength',
@@ -761,7 +795,7 @@
     }
 
     function persistCustoms() {
-      localStorage.setItem(CUSTOM_KEY, JSON.stringify(customPresets));
+      safeStorageSet(CUSTOM_KEY, JSON.stringify(customPresets));
       renderCustomPresets();
     }
 
@@ -925,7 +959,7 @@
 
     function isNotifEnabled() {
       const chk = document.getElementById('notifChk');
-      return chk ? chk.checked : localStorage.getItem(NOTIF_PREF_KEY) === '1';
+      return chk ? chk.checked : safeStorageGet(NOTIF_PREF_KEY) === '1';
     }
 
     function syncNativeTimerService(force = false) {
@@ -1058,7 +1092,7 @@
     }
 
     function onVoiceToggle(checked) {
-      localStorage.setItem('sw_voice', checked ? '1' : '0');
+      safeStorageSet('sw_voice', checked ? '1' : '0');
       if (checked) {
         speakPhase('TEST', true);
         showToast(lang === 'id' ? 'Suara pembawa fase aktif' : 'Voice coach enabled');
@@ -1077,7 +1111,7 @@
       document.documentElement.style.setProperty('--accent-soft', `color-mix(in srgb, ${acc} 20%, transparent)`);
       document.documentElement.style.setProperty('--text', txt);
       btnDark.classList.remove('active'); btnLight.classList.remove('active'); btnCustomColor.classList.add('active');
-      localStorage.setItem('sw_colors', JSON.stringify({ bg, acc, txt }));
+      safeStorageSet('sw_colors', JSON.stringify({ bg, acc, txt }));
     }
 
     function setMode(m) {
@@ -1086,15 +1120,20 @@
       btnDark.classList.toggle('active', m === 'dark');
       btnLight.classList.toggle('active', m === 'light');
       btnCustomColor.classList.remove('active');
-      localStorage.removeItem('sw_colors');
+      try { localStorage.removeItem('sw_colors'); } catch (_) {}
     }
 
-    function setLang(l) {
-      lang = l; document.documentElement.lang = l;
+    function applyLangTexts(l) {
+      lang = l;
+      document.documentElement.lang = l;
       const d = I18N[l];
       document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
       searchBox.placeholder = d.searchPh;
       trackSub.textContent = d.trackSub;
+    }
+
+    function setLang(l) {
+      applyLangTexts(l);
       renderCats(); renderCustomPresets(); renderHistory(); buildQueue(running, true); renderInterval(); renderSearch();
     }
 
@@ -1273,7 +1312,7 @@
       const chk = document.getElementById('notifChk');
       if (!chk) return;
 
-      const saved = localStorage.getItem(NOTIF_PREF_KEY);
+      const saved = safeStorageGet(NOTIF_PREF_KEY);
       const plugin = getLocalNotifPlugin();
 
       if (plugin?.checkPermissions) {
@@ -1292,7 +1331,7 @@
     async function onDeviceNotifToggle(enabled) {
       const chk = document.getElementById('notifChk');
       if (!enabled) {
-        localStorage.setItem(NOTIF_PREF_KEY, '0');
+        safeStorageSet(NOTIF_PREF_KEY, '0');
         stopNativeTimerService();
         showToast(lang === 'id' ? 'Notifikasi perangkat dimatikan' : 'Device notifications off');
         return;
@@ -1311,7 +1350,7 @@
           }
           const res = await plugin.requestPermissions();
           const granted = res?.display === 'granted';
-          localStorage.setItem(NOTIF_PREF_KEY, granted ? '1' : '0');
+          safeStorageSet(NOTIF_PREF_KEY, granted ? '1' : '0');
           if (chk) chk.checked = granted;
           if (granted) syncNativeTimerService(true);
           showToast(granted
@@ -1326,7 +1365,7 @@
       if ('Notification' in window) {
         const p = await Notification.requestPermission();
         const granted = p === 'granted';
-        localStorage.setItem(NOTIF_PREF_KEY, granted ? '1' : '0');
+        safeStorageSet(NOTIF_PREF_KEY, granted ? '1' : '0');
         if (chk) chk.checked = granted;
         if (granted) syncNativeTimerService(true);
         showToast(`Notifikasi: ${p}`);
@@ -1396,7 +1435,7 @@
       else window.open(latestApkUrl, '_blank', 'noopener');
     }
 
-    function logSession() { history.unshift({ name: activeItem.name, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
+    function logSession() { history.unshift({ name: activeItem.name, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); safeStorageSet('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
     function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${h.name}</strong><span>${h.date}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
 
     let swMs = 0, swRun = false, swId = null, laps = [];
@@ -1410,14 +1449,38 @@
 
     async function openCoffee() { const b = window.Capacitor?.Plugins?.Browser; if (b?.open) await b.open({ url: COFFEE_URL }); else window.open(COFFEE_URL, '_blank', 'noopener'); }
     async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: COFFEE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.' }); else { navigator.clipboard?.writeText(COFFEE_URL); showToast('Tautan disalin'); } }
-    function submitFeedback() { const msg = fbInput.value.trim(); if (!msg) return; const arr = JSON.parse(localStorage.getItem('sw_fb') || '[]'); arr.unshift({ msg, at: new Date().toISOString() }); localStorage.setItem('sw_fb', JSON.stringify(arr)); fbInput.value = ''; fbArea.classList.add('hidden'); showToast('Masukan tersimpan'); }
+    function submitFeedback() { const msg = fbInput.value.trim(); if (!msg) return; const arr = safeJsonParse(safeStorageGet('sw_fb', '[]'), []); arr.unshift({ msg, at: new Date().toISOString() }); safeStorageSet('sw_fb', JSON.stringify(arr)); fbInput.value = ''; fbArea.classList.add('hidden'); showToast('Masukan tersimpan'); }
 
-    const savedVoice = localStorage.getItem('sw_voice');
-    if (savedVoice !== null) voiceChk.checked = savedVoice === '1';
-    const savedColors = JSON.parse(localStorage.getItem('sw_colors') || 'null');
-    if (savedColors) { colBg.value = savedColors.bg; colAccent.value = savedColors.acc; colText.value = savedColors.txt; applyCustomColors(); }
-    buildQueue(false, true); setLang('id'); syncNotifToggleUI();
-    setTimeout(() => splash.classList.add('hide'), 1950);
+    (function initApp() {
+      const hardTimeout = setTimeout(hideSplashNow, 3000);
+      try {
+        const savedVoice = safeStorageGet('sw_voice');
+        if (savedVoice !== null) voiceChk.checked = savedVoice === '1';
+
+        const savedColors = safeJsonParse(safeStorageGet('sw_colors', 'null'), null);
+        if (savedColors?.bg && savedColors?.acc && savedColors?.txt) {
+          colBg.value = savedColors.bg;
+          colAccent.value = savedColors.acc;
+          colText.value = savedColors.txt;
+          applyCustomColors();
+        }
+
+        applyLangTexts('id');
+        renderCats();
+        renderCustomPresets();
+        renderHistory();
+        buildQueue(false, true);
+        renderInterval();
+        Promise.resolve(syncNotifToggleUI()).catch(() => {});
+      } catch (err) {
+        console.error('Init error:', err);
+      } finally {
+        setTimeout(() => {
+          clearTimeout(hardTimeout);
+          hideSplashNow();
+        }, 1950);
+      }
+    })();
   </script>
 </body>
 </html>
