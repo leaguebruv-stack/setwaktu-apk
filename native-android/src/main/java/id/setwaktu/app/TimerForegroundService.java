@@ -12,10 +12,13 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.widget.RemoteViews;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+
+import java.util.Locale;
 
 public class TimerForegroundService extends Service {
     public static final String CHANNEL_ID = "setwaktu_timer_plus";
@@ -23,6 +26,8 @@ public class TimerForegroundService extends Service {
 
     public static final String ACTION_SYNC = "id.setwaktu.app.action.SYNC";
     public static final String ACTION_TOGGLE = "id.setwaktu.app.action.TOGGLE";
+    public static final String ACTION_PAUSE = "id.setwaktu.app.action.PAUSE";
+    public static final String ACTION_RESUME = "id.setwaktu.app.action.RESUME";
     public static final String ACTION_STOP = "id.setwaktu.app.action.STOP";
     public static final String ACTION_CONTROL_EVENT = "id.setwaktu.app.action.CONTROL_EVENT";
 
@@ -36,6 +41,8 @@ public class TimerForegroundService extends Service {
     public static final String EXTRA_NEXT_COLOR_HEX = "nextColorHex";
     public static final String EXTRA_CMD = "cmd";
 
+    private static final long SYNC_GUARD_MS = 1500L;
+
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String phase = "WORK";
     private String nextPhase = "REST";
@@ -43,20 +50,24 @@ public class TimerForegroundService extends Service {
     private int round = 1;
     private int totalRounds = 4;
     private boolean running = false;
-    private long targetEndMs = 0L;
+    private long targetEndElapsedMs = 0L;
+    private long ignoreSyncUntilMs = 0L;
     private String colorHex = "#E53935";
     private String nextColorHex = "#8EF03C";
 
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
-            if (running) {
-                long diffMs = targetEndMs - System.currentTimeMillis();
-                remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
-                updateNotification();
-                if (remainingSec > 0) {
-                    handler.postDelayed(this, 500L);
-                }
+            if (!running) {
+                return;
+            }
+            long diffMs = targetEndElapsedMs - SystemClock.elapsedRealtime();
+            remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
+            updateNotification();
+            if (remainingSec > 0) {
+                handler.postDelayed(this, 500L);
+            } else {
+                targetEndElapsedMs = 0L;
             }
         }
     };
@@ -74,9 +85,12 @@ public class TimerForegroundService extends Service {
         }
 
         String action = intent.getAction();
+        long now = SystemClock.elapsedRealtime();
+
         if (ACTION_STOP.equals(action)) {
             running = false;
-            targetEndMs = 0L;
+            targetEndElapsedMs = 0L;
+            ignoreSyncUntilMs = 0L;
             handler.removeCallbacks(ticker);
             sendControlBroadcast("stop");
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -84,23 +98,45 @@ public class TimerForegroundService extends Service {
             return START_NOT_STICKY;
         }
 
+        if (ACTION_PAUSE.equals(action)) {
+            if (running) {
+                pauseFromNotification(now);
+            } else {
+                ignoreSyncUntilMs = now + SYNC_GUARD_MS;
+                sendControlBroadcast("pause");
+                updateNotification();
+            }
+            return START_STICKY;
+        }
+
+        if (ACTION_RESUME.equals(action)) {
+            if (!running && remainingSec > 0) {
+                resumeFromNotification(now);
+            } else {
+                ignoreSyncUntilMs = now + SYNC_GUARD_MS;
+                sendControlBroadcast("resume");
+                updateNotification();
+            }
+            return START_STICKY;
+        }
+
         if (ACTION_TOGGLE.equals(action)) {
             if (running) {
-                if (targetEndMs > 0L) {
-                    long diffMs = targetEndMs - System.currentTimeMillis();
-                    remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
-                }
-                running = false;
-                targetEndMs = 0L;
-                handler.removeCallbacks(ticker);
-            } else {
-                running = true;
-                targetEndMs = System.currentTimeMillis() + (remainingSec * 1000L);
-                handler.removeCallbacks(ticker);
-                handler.post(ticker);
+                pauseFromNotification(now);
+            } else if (remainingSec > 0) {
+                resumeFromNotification(now);
             }
-            sendControlBroadcast("toggle");
-            updateNotification();
+            return START_STICKY;
+        }
+
+        if (action != null && !ACTION_SYNC.equals(action)) {
+            return START_STICKY;
+        }
+
+        boolean incomingRunning = intent.getBooleanExtra(EXTRA_RUNNING, false);
+
+        if (now < ignoreSyncUntilMs && incomingRunning != running) {
+            startForeground(NOTIF_ID, buildNotification());
             return START_STICKY;
         }
 
@@ -109,20 +145,43 @@ public class TimerForegroundService extends Service {
         remainingSec = Math.max(0, intent.getIntExtra(EXTRA_REMAINING_SEC, 0));
         round = Math.max(1, intent.getIntExtra(EXTRA_ROUND, 1));
         totalRounds = Math.max(1, intent.getIntExtra(EXTRA_TOTAL_ROUNDS, 1));
-        running = intent.getBooleanExtra(EXTRA_RUNNING, false);
+        running = incomingRunning;
         colorHex = safeColor(intent.getStringExtra(EXTRA_COLOR_HEX), "#E53935");
         nextColorHex = safeColor(intent.getStringExtra(EXTRA_NEXT_COLOR_HEX), "#8EF03C");
 
         handler.removeCallbacks(ticker);
         if (running && remainingSec > 0) {
-            targetEndMs = System.currentTimeMillis() + (remainingSec * 1000L);
+            targetEndElapsedMs = now + (remainingSec * 1000L);
             handler.post(ticker);
         } else {
-            targetEndMs = 0L;
+            targetEndElapsedMs = 0L;
         }
 
         startForeground(NOTIF_ID, buildNotification());
         return START_STICKY;
+    }
+
+    private void pauseFromNotification(long now) {
+        if (targetEndElapsedMs > 0L) {
+            long diffMs = targetEndElapsedMs - now;
+            remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
+        }
+        running = false;
+        targetEndElapsedMs = 0L;
+        ignoreSyncUntilMs = now + SYNC_GUARD_MS;
+        handler.removeCallbacks(ticker);
+        sendControlBroadcast("pause");
+        updateNotification();
+    }
+
+    private void resumeFromNotification(long now) {
+        running = true;
+        ignoreSyncUntilMs = now + SYNC_GUARD_MS;
+        targetEndElapsedMs = now + (remainingSec * 1000L);
+        handler.removeCallbacks(ticker);
+        handler.post(ticker);
+        sendControlBroadcast("resume");
+        updateNotification();
     }
 
     private void sendControlBroadcast(String cmd) {
@@ -165,10 +224,11 @@ public class TimerForegroundService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        Intent toggleIntent = new Intent(this, TimerForegroundService.class);
-        toggleIntent.setAction(ACTION_TOGGLE);
-        PendingIntent togglePi = PendingIntent.getService(
-                this, 11, toggleIntent,
+        Intent controlIntent = new Intent(this, TimerForegroundService.class);
+        controlIntent.setAction(running ? ACTION_PAUSE : ACTION_RESUME);
+        int controlReqCode = running ? 11 : 13;
+        PendingIntent controlPi = PendingIntent.getService(
+                this, controlReqCode, controlIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
@@ -179,7 +239,7 @@ public class TimerForegroundService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        views.setOnClickPendingIntent(R.id.notif_btn_toggle, togglePi);
+        views.setOnClickPendingIntent(R.id.notif_btn_toggle, controlPi);
         views.setOnClickPendingIntent(R.id.notif_btn_stop, stopPi);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
@@ -217,7 +277,7 @@ public class TimerForegroundService extends Service {
     private static String formatMmSs(int totalSec) {
         int m = totalSec / 60;
         int s = totalSec % 60;
-        return String.format("%02d:%02d", m, s);
+        return String.format(Locale.US, "%02d:%02d", m, s);
     }
 
     private static String safeString(String v, String fallback) {
