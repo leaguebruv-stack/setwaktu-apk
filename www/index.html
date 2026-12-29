@@ -627,11 +627,18 @@
     let nativeControlLockUntil = 0;
     let lastNativeCmd = '';
     let userPaused = true;
-    let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
-    let customList = JSON.parse(localStorage.getItem('sw_custom') || '[]');
+    function readStoredArray(key) {
+      try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; }
+      catch (e) { console.warn(`Stored data ${key} is invalid; using an empty list.`, e); return []; }
+    }
+    let history = readStoredArray('sw_hist');
+    let customList = readStoredArray('sw_custom');
     let swAudioCtx = null;
 
     const t = (k) => I18N[lang][k] ?? k;
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+    }
     function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 2200); }
     function fmt(s) { return fmtSel.value === 'sec' ? `${s}s` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
@@ -794,24 +801,18 @@
     }
 
     function speakPhase(phaseKey, forceTest = false) {
-      const enabled = voiceChk.checked;
-      if (!enabled) {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        return;
-      }
-      if ('speechSynthesis' in window) {
-        const phrases = lang === 'id'
-          ? { PREP: 'Persiapan dimulai', WORK: 'Mulai kerja', REST: 'Waktu istirahat', TEST: 'Suara pembawa fase aktif' }
-          : { PREP: 'Preparation starts', WORK: 'Work starts', REST: 'Rest time', TEST: 'Voice phase coach active' };
-        const text = forceTest ? phrases.TEST : (phrases[phaseKey] || phaseKey);
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang === 'id' ? 'id-ID' : 'en-US';
-        u.rate = 1.02;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      } else if (forceTest) {
-        playBeep(1046, 150, 0.24);
-      }
+      try {
+        const enabled = voiceChk.checked;
+        if (!enabled) { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); return; }
+        if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+          const phrases = lang === 'id'
+            ? { PREP: 'Persiapan dimulai', WORK: 'Mulai kerja', REST: 'Waktu istirahat', TEST: 'Suara pembawa fase aktif' }
+            : { PREP: 'Preparation starts', WORK: 'Work starts', REST: 'Rest time', TEST: 'Voice phase coach active' };
+          const utterance = new SpeechSynthesisUtterance(forceTest ? phrases.TEST : (phrases[phaseKey] || phaseKey));
+          utterance.lang = lang === 'id' ? 'id-ID' : 'en-US'; utterance.rate = 1.02;
+          window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance);
+        } else if (forceTest) playBeep(1046, 150, 0.24);
+      } catch (e) { console.warn('Voice guidance unavailable:', e); }
     }
 
     function onVoiceToggle(checked) {
@@ -852,7 +853,7 @@
       document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
       searchBox.placeholder = d.searchPh;
       trackSub.textContent = d.trackSub;
-      renderCats(); renderHistory(); buildQueue(running, true); renderInterval(); renderSearch();
+      renderCats(); renderHistory(); renderInterval(); renderSearch();
     }
 
     function openTab(name) {
@@ -877,9 +878,9 @@
       const c = CATS.find(x => x.id === id);
       subHeading.textContent = I18N[lang].cats[id][0];
       subItems.innerHTML = c.items.map(it =>
-        `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.id}")'>
+        `<div class="tpl-row" onclick="startItem(JSON.parse(decodeURIComponent('${encodeURIComponent(JSON.stringify(it))}')), '${c.id}')">
           ${renderThumbHtml(c.id)}
-          <div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div>
+          <div style="flex:1;"><strong>${escapeHtml(it.name)}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div>
           <span>▶</span>
         </div>`
       ).join('');
@@ -894,16 +895,16 @@
       searchOut.classList.remove('hidden');
       searchOut.innerHTML = hit.length ? hit.map(x => {
         const cid = x.catId || activeCatId;
-        return `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${cid}")'>
+        return `<div class="tpl-row" onclick="startItem(JSON.parse(decodeURIComponent('${encodeURIComponent(JSON.stringify(x))}')), '${cid}')">
           ${renderThumbHtml(cid)}
-          <div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div>
+          <div style="flex:1;"><strong>${escapeHtml(x.name)}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div>
           <span>▶</span>
         </div>`;
       }).join('') : `<div class="card">${t('noMatch')}</div>`;
     }
 
     function runCustom() {
-      const item = { name: cName.value.trim() || 'Latihan Kustom', r: +cR.value||1, p: +cP.value||0, w: +cW.value||30, re: +cRe.value||0 };
+      const item = { name: (cName.value.trim() || 'Latihan Kustom').slice(0, 48), r: Math.min(100, Math.max(1, Math.floor(+cR.value || 1))), p: Math.min(3600, Math.max(0, Math.floor(+cP.value || 0))), w: Math.min(3600, Math.max(5, Math.floor(+cW.value || 30))), re: Math.min(3600, Math.max(0, Math.floor(+cRe.value || 0))) };
       customList.unshift({...item, catId: activeCatId}); localStorage.setItem('sw_custom', JSON.stringify(customList));
       startItem(item, activeCatId);
     }
@@ -1143,16 +1144,40 @@
     }
 
     function logSession() { history.unshift({ name: activeTitle.textContent, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
-    function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${h.name}</strong><span>${h.date}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
+    function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${escapeHtml(h.name)}</strong><span>${escapeHtml(h.date)}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
 
-    let swMs = 0, swRun = false, swId = null, laps = [];
-    function toggleSw() { swRun = !swRun; swStartBtn.textContent = swRun ? t('pause') : t('start'); if (swRun) swId = setInterval(() => { swMs += 100; swDisplay.textContent = `${String(Math.floor(swMs/60000)).padStart(2,'0')}:${String(Math.floor((swMs%60000)/1000)).padStart(2,'0')}.${Math.floor((swMs%1000)/100)}`; }, 100); else clearInterval(swId); }
+    let swMs = 0, swRun = false, swId = null, laps = [], swStartedAt = 0;
+    function renderStopwatch() {
+      const tenths = Math.floor(swMs / 100);
+      swDisplay.textContent = `${String(Math.floor(tenths / 600)).padStart(2,'0')}:${String(Math.floor((tenths % 600) / 10)).padStart(2,'0')}.${tenths % 10}`;
+    }
+    function toggleSw() {
+      if (!swRun) {
+        swRun = true; swStartedAt = performance.now() - swMs;
+        swId = setInterval(() => { swMs = performance.now() - swStartedAt; renderStopwatch(); }, 50);
+      } else {
+        swRun = false; swMs = performance.now() - swStartedAt; clearInterval(swId); renderStopwatch();
+      }
+      swStartBtn.textContent = swRun ? t('pause') : t('start');
+    }
     function lapSw() { laps.unshift(`${t('lap')} #${laps.length+1} — ${swDisplay.textContent}`); lapList.innerHTML = laps.map(x => `<div class="card" style="margin-bottom:6px;">${x}</div>`).join(''); }
-    function resetSw() { swRun = false; clearInterval(swId); swMs = 0; laps = []; swStartBtn.textContent = t('start'); swDisplay.textContent = '00:00.0'; lapList.innerHTML = ''; }
+    function resetSw() { swRun = false; clearInterval(swId); swMs = 0; swStartedAt = 0; laps = []; swStartBtn.textContent = t('start'); renderStopwatch(); lapList.innerHTML = ''; }
 
-    let stRem = 300, stRun = false, stId = null;
-    function toggleSimpleTimer() { if (!stRun && stRem === 300) stRem = Math.max(1, (+stMin.value||0)*60 + (+stSec.value||0)); stRun = !stRun; stBtn.textContent = stRun ? t('pause') : t('start'); if (stRun) stId = setInterval(() => { if (stRem > 0) { stRem--; stDisplay.textContent = fmt(stRem); } else { stRun = false; stBtn.textContent = t('start'); clearInterval(stId); playBeep(1174, 240, 0.3); } }, 1000); else clearInterval(stId); }
-    function resetSimpleTimer() { stRun = false; clearInterval(stId); stBtn.textContent = t('start'); stRem = (+stMin.value||0)*60 + (+stSec.value||0); stDisplay.textContent = fmt(stRem); }
+    let stRem = 300, stRun = false, stId = null, stDeadline = 0, stHasStarted = false;
+    function toggleSimpleTimer() {
+      if (!stRun) {
+        if (!stHasStarted) { stRem = Math.max(1, (+stMin.value||0)*60 + (+stSec.value||0)); stHasStarted = true; }
+        stDeadline = Date.now() + stRem * 1000; stRun = true;
+        stId = setInterval(() => {
+          stRem = Math.max(0, Math.ceil((stDeadline - Date.now()) / 1000)); stDisplay.textContent = fmt(stRem);
+          if (stRem <= 0) { stRun = false; stHasStarted = false; clearInterval(stId); stBtn.textContent = t('start'); playBeep(1174, 240, 0.3); }
+        }, 200);
+      } else {
+        stRem = Math.max(0, Math.ceil((stDeadline - Date.now()) / 1000)); stRun = false; clearInterval(stId); stDisplay.textContent = fmt(stRem);
+      }
+      stBtn.textContent = stRun ? t('pause') : t('start');
+    }
+    function resetSimpleTimer() { stRun = false; stHasStarted = false; stDeadline = 0; clearInterval(stId); stBtn.textContent = t('start'); stRem = Math.max(0, (+stMin.value||0)*60 + (+stSec.value||0)); stDisplay.textContent = fmt(stRem); }
 
     async function openCoffee() { const b = window.Capacitor?.Plugins?.Browser; if (b?.open) await b.open({ url: COFFEE_URL }); else window.open(COFFEE_URL, '_blank', 'noopener'); }
     async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: COFFEE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.' }); else { navigator.clipboard?.writeText(COFFEE_URL); showToast('Tautan disalin'); } }
