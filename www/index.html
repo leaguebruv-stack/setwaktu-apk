@@ -222,7 +222,10 @@
       background-size: cover; background-position: center; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
     }
     .cat-card:active { transform: scale(0.97); }
-    .cat-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.86) 100%); }
+    .cat-card::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(9,11,14,0.06) 0%, rgba(9,11,14,0.32) 55%, rgba(9,11,14,0.86) 100%);
+    }
     .cat-card > * { position: relative; z-index: 1; }
     .cat-title { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 1rem; }
     .cat-sub { font-size: 0.74rem; opacity: 0.9; }
@@ -548,11 +551,11 @@
     };
 
     const CAT_ART = {
-      warmup: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23291d12'/%3E%3Cstop offset='100%25' stop-color='%230e1218'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Ccircle cx='490' cy='80' r='130' fill='%23f59e0b' fill-opacity='0.18'/%3E%3Cpath d='M60 250 Q210 110 350 210 T560 120' fill='none' stroke='%23f59e0b' stroke-width='8' stroke-linecap='round' opacity='0.55'/%3E%3C/svg%3E\")",
-      strength: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232c140e'/%3E%3Cstop offset='100%25' stop-color='%230d1016'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Crect x='390' y='-30' width='240' height='240' rx='48' fill='%23ff5722' fill-opacity='0.18' transform='rotate(18 480 80)'/%3E%3Cpath d='M70 235 L230 95 L340 185 L520 65' fill='none' stroke='%23ff5722' stroke-width='10' stroke-linecap='round' opacity='0.55'/%3E%3C/svg%3E\")",
-      running: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310262a'/%3E%3Cstop offset='100%25' stop-color='%230c1017'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Cpath d='M0 220 L600 120 M0 255 L600 155 M0 290 L600 190' stroke='%2338bdf8' stroke-width='4' opacity='0.24'/%3E%3C/svg%3E\")",
-      hiit: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232e1018'/%3E%3Cstop offset='100%25' stop-color='%230e1016'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Cpolygon points='430,20 530,20 465,155 545,155 390,305 435,180 365,180' fill='%23fb7185' fill-opacity='0.22'/%3E%3C/svg%3E\")",
-      cooldown: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f261e'/%3E%3Cstop offset='100%25' stop-color='%230d1216'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Ccircle cx='470' cy='220' r='145' fill='%2310b981' fill-opacity='0.18'/%3E%3C/svg%3E\")"
+      warmup: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23452708'/%3E%3Cstop offset='100%25' stop-color='%23121620'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Ccircle cx='470' cy='115' r='92' fill='none' stroke='%23fbbf24' stroke-width='16' opacity='0.55'/%3E%3Ccircle cx='470' cy='115' r='44' fill='%23f59e0b' opacity='0.35'/%3E%3Cpath d='M55 245 C175 135, 285 265, 420 145' fill='none' stroke='%23fde68a' stroke-width='10' stroke-linecap='round' opacity='0.65'/%3E%3C/svg%3E\")",
+      strength: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23541c0d'/%3E%3Cstop offset='100%25' stop-color='%2310131a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Crect x='135' y='138' width='330' height='24' rx='10' fill='%23ff784e' opacity='0.75'/%3E%3Crect x='110' y='92' width='34' height='116' rx='10' fill='%23ff5722' opacity='0.9'/%3E%3Crect x='152' y='108' width='24' height='84' rx='7' fill='%23ff9e80' opacity='0.8'/%3E%3Crect x='456' y='92' width='34' height='116' rx='10' fill='%23ff5722' opacity='0.9'/%3E%3Crect x='424' y='108' width='24' height='84' rx='7' fill='%23ff9e80' opacity='0.8'/%3E%3C/svg%3E\")",
+      running: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230c3b47'/%3E%3Cstop offset='100%25' stop-color='%230d121a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Cpath d='M0 295 L235 120 L365 120 L600 295' fill='%23162230' opacity='0.85'/%3E%3Cline x1='300' y1='120' x2='300' y2='300' stroke='%2338bdf8' stroke-width='8' stroke-dasharray='26 20' opacity='0.8'/%3E%3Ccircle cx='465' cy='92' r='48' fill='%2338bdf8' opacity='0.28'/%3E%3C/svg%3E\")",
+      hiit: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23571127'/%3E%3Cstop offset='100%25' stop-color='%2310121a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Cpolygon points='340,26 490,26 392,152 505,152 275,302 335,176 235,176' fill='%23fb7185' opacity='0.78'/%3E%3C/svg%3E\")",
+      cooldown: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d3f2f'/%3E%3Cstop offset='100%25' stop-color='%230e1419'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Ccircle cx='455' cy='155' r='115' fill='%2310b981' opacity='0.24'/%3E%3Cpath d='M95 215 Q245 95 395 195 T555 150' fill='none' stroke='%236ee7b7' stroke-width='12' stroke-linecap='round' opacity='0.7'/%3E%3C/svg%3E\")"
     };
 
     const CATS = [
@@ -566,6 +569,7 @@
     let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeImg = '', activeCatId = 'strength';
     let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null, latestApkUrl = '';
     let nativeControlLockUntil = 0;
+    let userPaused = false;
     let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
     let customList = JSON.parse(localStorage.getItem('sw_custom') || '[]');
     let swAudioCtx = null;
@@ -595,22 +599,23 @@
       return '#E53935';
     }
 
-    function syncNativeTimerService() {
+    function syncNativeTimerService(force = false) {
       const bridge = window.SetWaktuNative;
       if (!bridge || typeof bridge.syncTimer !== 'function') return;
-      if (Date.now() < nativeControlLockUntil) return;
+      if (!force && Date.now() < nativeControlLockUntil) return;
 
       const cur = queue[qi];
       if (!cur) return;
 
       const nxt = queue[qi + 1];
+      const effectiveRunning = userPaused ? false : Boolean(running);
       const payload = {
         phase: t(cur.k),
         nextPhase: nxt ? `${t('nextPrefix')}: ${t(nxt.k)}` : t('doneLabel'),
         remainingSec: Math.max(0, Number(rem) || 0),
         round: cur.r,
         totalRounds: cur.tot,
-        running: Boolean(running),
+        running: effectiveRunning,
         colorHex: getPhaseColorHex(cur.k),
         nextColorHex: nxt ? getPhaseColorHex(nxt.k) : '#10B981'
       };
@@ -623,6 +628,7 @@
     }
 
     function stopNativeTimerService() {
+      userPaused = false;
       const bridge = window.SetWaktuNative;
       if (bridge && typeof bridge.stopTimer === 'function') {
         try {
@@ -636,12 +642,41 @@
     window.onNativeTimerControl = function (cmd) {
       const now = Date.now();
       if (now < nativeControlLockUntil) return;
-      nativeControlLockUntil = now + 260;
+      nativeControlLockUntil = now + 450;
 
-      if (cmd === 'toggle') {
-        toggleInterval();
+      if (cmd === 'pause') {
+        userPaused = true;
+        running = false;
+        clearInterval(ivId);
+        renderInterval();
+        syncNativeTimerService(true);
+      } else if (cmd === 'resume') {
+        userPaused = false;
+        running = true;
+        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
+        playBeep(784, 90, 0.2);
+        speakPhase(queue[qi]?.k || 'WORK');
+        runIntervalLoop();
+        renderInterval();
+        syncNativeTimerService(true);
+      } else if (cmd === 'toggle') {
+        if (running || !userPaused) {
+          userPaused = true;
+          running = false;
+          clearInterval(ivId);
+        } else {
+          userPaused = false;
+          running = true;
+          if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
+          playBeep(784, 90, 0.2);
+          speakPhase(queue[qi]?.k || 'WORK');
+          runIntervalLoop();
+        }
+        renderInterval();
+        syncNativeTimerService(true);
       } else if (cmd === 'stop') {
         running = false;
+        userPaused = false;
         clearInterval(ivId);
         stopNativeTimerService();
         renderInterval();
@@ -787,9 +822,9 @@
         if (activeItem.re > 0 && r < activeItem.r) queue.push({ k:'REST', s:activeItem.re, r, tot:activeItem.r });
       }
       tot = queue.reduce((a,b) => a+b.s, 0);
-      qi = 0; rem = queue[0]?.s ?? 0; running = autoPlay;
+      qi = 0; rem = queue[0]?.s ?? 0; running = autoPlay; userPaused = !autoPlay;
       if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0].k); } }
-      syncNativeTimerService();
+      syncNativeTimerService(true);
     }
 
     function startItem(item, img = '', catId = 'strength') {
@@ -804,7 +839,7 @@
     function runIntervalLoop() {
       clearInterval(ivId);
       ivId = setInterval(() => {
-        if (!running || !queue.length) return;
+        if (!running || userPaused || !queue.length) return;
         if (rem > 1) {
           rem--; tot = Math.max(0, tot-1);
           if (rem <= 3) playBeep(880, 110, 0.22);
@@ -813,27 +848,30 @@
           playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
           speakPhase(queue[qi].k); navigator.vibrate?.(160); pushPhaseNotification(queue[qi]);
         } else {
-          running = false; clearInterval(ivId);
+          running = false; userPaused = false; clearInterval(ivId);
           playBeep(987, 160, 0.3);
           setTimeout(() => playBeep(1318, 280, 0.3), 180);
           stopNativeTimerService();
           logSession();
         }
         renderInterval();
-        syncNativeTimerService();
+        syncNativeTimerService(false);
       }, 1000);
     }
 
     function toggleInterval() {
       running = !running;
+      userPaused = !running;
       if (running) {
         if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
         playBeep(784, 90, 0.2);
         speakPhase(queue[qi]?.k || 'WORK');
         runIntervalLoop();
+      } else {
+        clearInterval(ivId);
       }
       renderInterval();
-      syncNativeTimerService();
+      syncNativeTimerService(true);
     }
     function stepPhase(d) {
       const n = qi + d;
@@ -842,7 +880,7 @@
         playBeep(880, 120, 0.22);
         speakPhase(queue[qi].k);
         renderInterval();
-        syncNativeTimerService();
+        syncNativeTimerService(true);
       }
     }
 
@@ -850,7 +888,7 @@
       const cur = queue[qi]; if (!cur) return;
       const col = cur.k === 'PREP' ? 'var(--prep)' : cur.k === 'REST' ? 'var(--rest)' : 'var(--work)';
       phasePill.textContent = t(cur.k); phasePill.style.borderColor = col; barFill.style.background = col; playRing.style.borderColor = col;
-      playRing.textContent = running ? '❚❚' : '▶';
+      playRing.textContent = (running && !userPaused) ? '❚❚' : '▶';
       heroClock.textContent = fmt(rem);
       heroClock.classList.add('pulse');
       setTimeout(() => heroClock.classList.remove('pulse'), 140);
