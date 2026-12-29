@@ -1,47 +1,48 @@
-# SetWaktu — Audit & Incremental Improvements
+# SetWaktu — Repository Audit (Play Store preparation)
 
-## Ringkasan
+This repository is prepared for a Google Play distribution workflow. The app's existing interface and workout features are retained.
 
-Source yang diaudit adalah repository ZIP yang dikirim pengguna, dengan versi aplikasi `1.0.1`. Identitas visual, layout, navigasi, daftar template, dan alur utama aplikasi dipertahankan. Perubahan dibuat secara terbatas pada bagian yang memiliki risiko bug atau ketahanan rendah.
+## Changes in this revision
 
-## Perbaikan yang diterapkan
+1. Removed the native APK self-updater plugin and its registration.
+2. Removed `REQUEST_INSTALL_PACKAGES`, the APK installer `FileProvider`, and its file-path resource.
+3. Removed the in-app APK download/install UI and remote `version.json` lookup. Updates are intended to be delivered by Google Play.
+4. Removed the stale version manifest that referenced `app-debug.apk`.
+5. Updated GitHub Actions to build and upload a signed Release APK for device testing and a signed Release AAB for Play Console Internal Testing.
+6. CI sets Android `versionCode` to 2 and `versionName` to `1.0.2`.
 
-1. **Pergantian bahasa tidak lagi membangun ulang antrean interval.** Sebelumnya `setLang()` memanggil `buildQueue(running, true)`, yang mengatur ulang indeks fase dan sisa waktu. Mengubah bahasa saat sesi berlangsung dapat mengembalikan timer ke awal. Kini hanya teks UI yang dirender ulang.
-2. **Timer biasa menggunakan deadline waktu.** Penghitungan tidak lagi mengandalkan pengurangan satu detik per callback, sehingga lebih tahan terhadap callback WebView yang terlambat. Pause/resume juga mempertahankan sisa waktu, termasuk ketika sisa waktunya tepat 05:00.
-3. **Stopwatch menggunakan jam monotonik (`performance.now()`).** Ini mengurangi akumulasi drift dari interval callback.
-4. **Voice guidance dibuat non-blocking.** Error dari Speech Synthesis ditangani dan tidak seharusnya menghentikan alur UI/timer.
-5. **Validasi data latihan kustom.** Nama dibatasi panjangnya dan durasi/putaran diberi batas aman.
-6. **Data riwayat ditampilkan dengan escaping HTML.** Mengurangi risiko markup dari nama latihan tersimpan ditafsirkan sebagai HTML.
-7. **Pemulihan data lokal.** Riwayat dan template kustom yang JSON-nya rusak tidak lagi langsung menggagalkan inisialisasi halaman.
-8. **APK updater lebih defensif.** Memeriksa URL HTTPS dari GitHub, mencegah unduhan ganda, memakai tujuan unduhan app-specific yang sesuai, memeriksa status unduhan, memastikan file APK ada, dan mengembalikan error jika unduhan gagal.
+## Features retained
 
-## Temuan yang belum diubah (perlu tahap berikutnya)
+- Interval workout timer and workout templates
+- Custom presets and workout history
+- Stopwatch and standard timer
+- Voice guidance and device notifications
+- Notification Listener-based media controls
+- Existing app package ID: `id.setwaktu.app`
 
-### Prioritas tinggi — interval saat aplikasi di latar belakang
+## Items requiring review before production
 
-`TimerForegroundService` saat ini hanya menghitung mundur fase yang sedang aktif. Ketika mencapai nol, ticker berhenti dan service tidak memajukan antrean ke fase berikutnya. Perpindahan fase masih bergantung pada JavaScript di WebView. Jika Android menangguhkan WebView saat layar mati/aplikasi di latar belakang, transisi fase dan sesi lengkap belum dijamin berjalan.
+- `TimerForegroundService` is currently declared with `foregroundServiceType="mediaPlayback"`. Its actual purpose is a workout timer, so the service type and current Google Play foreground-service requirements need a deliberate review. This was not changed in this patch to avoid introducing an untested Android service behavior change.
+- Notification Listener is a sensitive special access. Keep it only because media controls are an intended feature; clearly explain its purpose to users and let users enable it voluntarily. Its presence does not establish the cause of the Play Protect warning.
+- These source changes do not guarantee Play Protect approval. The exact detection reason is not shown in the supplied screenshot. Review the detailed Play Protect report or submit the app for Google's review if the warning persists.
 
-**Rekomendasi:** pindahkan kepemilikan antrean fase (PREP/WORK/REST, putaran, pause/resume, dan penyelesaian sesi) ke satu state machine native. WebView menjadi UI/controller, bukan satu-satunya mesin waktu. Ini perlu dirancang dan diuji terpisah agar tidak mengubah perilaku timer yang sekarang sudah bekerja saat aplikasi terbuka.
+## GitHub Actions secrets
 
-### Prioritas menengah — akurasi interval saat WebView sibuk
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS` (expected: `setwaktu`)
+- `ANDROID_KEY_PASSWORD`
 
-Interval utama masih memakai `setInterval(..., 1000)` dan mengurangi sisa waktu satu detik per callback. Callback yang terlambat dapat membuat hitungan tertinggal. Ini tidak saya ubah dalam patch konservatif ini karena mesin interval adalah bagian yang sebelumnya dilaporkan stabil; perubahan timing perlu uji regresi khusus.
+The keystore itself is not included in this ZIP. Keep the original JKS backed up securely.
 
-### Prioritas menengah — validasi sesi dan pengujian perangkat
+## Release sequence
 
-Belum ada unit test untuk kombinasi PREP/WORK/REST, putaran satu/lebih, jeda, lanjut, skip fase, dan layar mati. Perlu uji manual pada beberapa versi Android dan perangkat dengan kebijakan battery optimization berbeda.
+1. Confirm `versionCode 2` is greater than the highest version code already uploaded to Play Console. If not, increase it before building.
+2. Run the GitHub Actions workflow.
+3. Review the `setwaktu-release-aab` artifact and upload it to Internal Testing.
+4. Test installation, updates, timer behavior, media controls, notifications, and background behavior on physical devices.
+5. Resolve any Play Console policy or Play Protect warning before production rollout.
 
-### Catatan build
+## Verification limits
 
-ZIP ini tidak menyertakan folder `android/` atau Gradle wrapper; workflow GitHub Actions membuat platform Android saat pipeline berjalan. Karena itu build Gradle dan instalasi APK tidak dapat dikonfirmasi hanya dari pemeriksaan source lokal.
-
-## Pemeriksaan yang dilakukan
-
-- JavaScript inline: `node --check` lulus.
-- File XML: parsing lulus.
-- File JSON: parsing lulus.
-- Build Gradle dan pengujian perangkat fisik: belum dilakukan.
-
-## Batas perubahan
-
-Tidak ada redesign UI, perubahan navigasi, penghapusan fitur, atau perubahan versi aplikasi pada manifest. Perubahan mesin interval utama dan service native sengaja ditunda sampai ada rencana migrasi state machine serta pengujian regresi yang memadai.
+Source-level XML, JSON, and JavaScript syntax checks were performed while preparing this archive. A Gradle build, physical-device test, Play Console review, and Play Protect re-scan have not been performed here.
