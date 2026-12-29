@@ -32,7 +32,12 @@ public class TimerForegroundService extends Service {
     public static final String ACTION_CONTROL_EVENT = "id.setwaktu.app.action.CONTROL_EVENT";
 
     public static final String EXTRA_PHASE = "phase";
+    public static final String EXTRA_PHASE_KEY = "phaseKey";
+    public static final String EXTRA_QUEUE_INDEX = "queueIndex";
+    public static final String EXTRA_TOTAL_REMAINING_SEC = "totalRemainingSec";
     public static final String EXTRA_NEXT_PHASE = "nextPhase";
+    public static final String STATE_PREFS = "setwaktu_native_timer_state";
+    public static final String STATE_JSON = "state_json";
     public static final String EXTRA_REMAINING_SEC = "remainingSec";
     public static final String EXTRA_ROUND = "round";
     public static final String EXTRA_TOTAL_ROUNDS = "totalRounds";
@@ -43,7 +48,11 @@ public class TimerForegroundService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private String phase = "WORK";
+    private String phaseKey = "WORK";
     private String nextPhase = "REST";
+    private int queueIndex = 0;
+    private int totalRemainingSec = 45;
+    private boolean active = false;
     private int remainingSec = 45;
     private int round = 1;
     private int totalRounds = 4;
@@ -62,6 +71,8 @@ public class TimerForegroundService extends Service {
             }
             long diffMs = targetEndElapsedMs - SystemClock.elapsedRealtime();
             remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
+            totalRemainingSec = remainingSec;
+            persistState();
             updateNotification();
             if (remainingSec > 0) {
                 handler.postDelayed(this, 500L);
@@ -91,6 +102,8 @@ public class TimerForegroundService extends Service {
             awaitingPausedSync = false;
             awaitingRunningSync = false;
             targetEndElapsedMs = 0L;
+            active = false;
+            persistState();
             handler.removeCallbacks(ticker);
             sendControlBroadcast("stop");
             stopForeground(STOP_FOREGROUND_REMOVE);
@@ -154,8 +167,12 @@ public class TimerForegroundService extends Service {
         }
 
         phase = safeString(intent.getStringExtra(EXTRA_PHASE), "WORK");
+        phaseKey = safeString(intent.getStringExtra(EXTRA_PHASE_KEY), "WORK");
+        queueIndex = Math.max(0, intent.getIntExtra(EXTRA_QUEUE_INDEX, 0));
+        totalRemainingSec = Math.max(0, intent.getIntExtra(EXTRA_TOTAL_REMAINING_SEC, 0));
         nextPhase = safeString(intent.getStringExtra(EXTRA_NEXT_PHASE), "REST");
         remainingSec = Math.max(0, intent.getIntExtra(EXTRA_REMAINING_SEC, 0));
+        active = true;
         round = Math.max(1, intent.getIntExtra(EXTRA_ROUND, 1));
         totalRounds = Math.max(1, intent.getIntExtra(EXTRA_TOTAL_ROUNDS, 1));
         running = incomingRunning;
@@ -170,6 +187,7 @@ public class TimerForegroundService extends Service {
             targetEndElapsedMs = 0L;
         }
 
+        persistState();
         startForeground(NOTIF_ID, buildNotification());
         return START_STICKY;
     }
@@ -180,10 +198,12 @@ public class TimerForegroundService extends Service {
             remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
         }
         running = false;
+        totalRemainingSec = remainingSec;
         awaitingPausedSync = true;
         awaitingRunningSync = false;
         targetEndElapsedMs = 0L;
         handler.removeCallbacks(ticker);
+        persistState();
         sendControlBroadcast("pause");
         updateNotification();
     }
@@ -195,8 +215,25 @@ public class TimerForegroundService extends Service {
         targetEndElapsedMs = now + (remainingSec * 1000L);
         handler.removeCallbacks(ticker);
         handler.post(ticker);
+        persistState();
         sendControlBroadcast("resume");
         updateNotification();
+    }
+
+    private void persistState() {
+        try {
+            org.json.JSONObject state = new org.json.JSONObject();
+            state.put("active", active);
+            state.put("phase", phase);
+            state.put("phaseKey", phaseKey);
+            state.put("queueIndex", queueIndex);
+            state.put("remainingSec", remainingSec);
+            state.put("totalRemainingSec", totalRemainingSec);
+            state.put("round", round);
+            state.put("totalRounds", totalRounds);
+            state.put("running", running);
+            getSharedPreferences(STATE_PREFS, MODE_PRIVATE).edit().putString(STATE_JSON, state.toString()).apply();
+        } catch (Exception ignored) {}
     }
 
     private void sendControlBroadcast(String cmd) {

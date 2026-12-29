@@ -373,7 +373,7 @@
               <button class="mini-btn" onclick="quickAdjust('re', 5)">+5d R</button>
               <button class="mini-btn" onclick="openTab('templates')" data-i18n="changeTemplate"></button>
             </div>
-            <button class="cta" onclick="logSession()" data-i18n="saveSession"></button>
+            <button class="cta" onclick="saveCustomPreset()" data-i18n="savePreset"></button>
           </div>
         </div>
       </section>
@@ -401,6 +401,10 @@
             <div><label data-i18n="restSec"></label><input id="cRe" type="number" value="60" min="0" /></div>
           </div>
           <button class="cta" style="margin-top:10px;" onclick="runCustom()" data-i18n="startNow"></button>
+        </div>
+        <div class="card" style="margin-top:10px;">
+          <div class="row-between"><strong class="sport-font" data-i18n="savedPresets"></strong></div>
+          <div id="customPresetList" style="margin-top:8px;"></div>
         </div>
       </section>
 
@@ -527,7 +531,7 @@
 
     const I18N = {
       id: {
-        rounds: 'Putaran', totalTime: 'Total Waktu', changeTemplate: 'Ganti', editBtn: 'Edit', saveSession: 'Simpan ke Riwayat',
+        rounds: 'Putaran', totalTime: 'Total Waktu', changeTemplate: 'Ganti', editBtn: 'Edit', savePreset: 'Simpan Preset Kustom',
         searchPh: 'Cari template (Upper, Lower, 5K, HIIT...)', templates: 'Template Olahraga', customBtn: '+ Kustom',
         customTitle: 'Template Kustom (Diulang Tiap Putaran)', nameLbl: 'Nama Latihan', prepSec: 'Persiapan (detik)', workSec: 'Kerja (detik)', restSec: 'Istirahat (detik)',
         startNow: 'Mulai Sekarang', stopwatch: 'STOPWATCH', start: 'Mulai', pause: 'Jeda', lap: 'Lap', reset: 'Reset',
@@ -543,12 +547,13 @@
         coffeeCopy: 'Gratis tanpa iklan mengganggu. Dukung pengembangan SetWaktu lewat secangkir kopi.',
         coffeeBtn: 'Traktir Kopi', shareBtn: 'Bagikan', feedbackBtn: 'Masukan', sendBtn: 'Kirim',
         editTitle: 'Edit Template Aktif', applyBtn: 'Terapkan & Mulai',
-        trackSub: 'Sinkron dengan pemutar musik aktif di HP',
+        trackSub: 'Izinkan akses notifikasi untuk mengontrol musik HP',
+        savedPresets: 'Preset Tersimpan', noPresets: 'Belum ada preset tersimpan.', presetSaved: 'Preset kustom tersimpan', presetUpdated: 'Preset kustom diperbarui', presetDeleted: 'Preset dihapus', mediaPermission: 'Izinkan akses notifikasi untuk mengontrol musik perangkat.', mediaUnavailable: 'Tidak ada pemutar musik aktif.',
         navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navSet: 'Pengaturan',
         cats: { warmup: ['Pemanasan', 'Mobilitas'], strength: ['Kekuatan', 'Upper & Lower'], running: ['Lari', 'Interval & MAF'], hiit: ['HIIT', 'Sirkuit'], cooldown: ['Pendinginan', 'Pemulihan'] }
       },
       en: {
-        rounds: 'Rounds', totalTime: 'Total Time', changeTemplate: 'Switch', editBtn: 'Edit', saveSession: 'Save to History',
+        rounds: 'Rounds', totalTime: 'Total Time', changeTemplate: 'Switch', editBtn: 'Edit', savePreset: 'Save Custom Preset',
         searchPh: 'Search templates...', templates: 'Workout Templates', customBtn: '+ Custom',
         customTitle: 'Custom Template (Repeated Every Round)', nameLbl: 'Workout Name', prepSec: 'Preparation (sec)', workSec: 'Work (sec)', restSec: 'Rest (sec)',
         startNow: 'Start Now', stopwatch: 'STOPWATCH', start: 'Start', pause: 'Pause', lap: 'Lap', reset: 'Reset',
@@ -564,7 +569,8 @@
         coffeeCopy: 'Free with zero intrusive ads. Support SetWaktu with a coffee.',
         coffeeBtn: 'Buy a Coffee', shareBtn: 'Share App', feedbackBtn: 'Feedback', sendBtn: 'Send',
         editTitle: 'Edit Active Template', applyBtn: 'Apply & Start',
-        trackSub: 'Synced with active phone media player',
+        trackSub: 'Allow notification access to control phone music',
+        savedPresets: 'Saved Presets', noPresets: 'No saved presets yet.', presetSaved: 'Custom preset saved', presetUpdated: 'Custom preset updated', presetDeleted: 'Preset deleted', mediaPermission: 'Allow notification access to control device music.', mediaUnavailable: 'No active media player found.',
         navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navSet: 'Settings',
         cats: { warmup: ['Warm Up', 'Mobility'], strength: ['Strength', 'Upper & Lower'], running: ['Running', 'Interval & MAF'], hiit: ['HIIT', 'Circuit'], cooldown: ['Cool Down', 'Recovery'] }
       }
@@ -627,18 +633,11 @@
     let nativeControlLockUntil = 0;
     let lastNativeCmd = '';
     let userPaused = true;
-    function readStoredArray(key) {
-      try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; }
-      catch (e) { console.warn(`Stored data ${key} is invalid; using an empty list.`, e); return []; }
-    }
-    let history = readStoredArray('sw_hist');
-    let customList = readStoredArray('sw_custom');
+    let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
+    let customList = JSON.parse(localStorage.getItem('sw_custom') || '[]');
     let swAudioCtx = null;
 
     const t = (k) => I18N[lang][k] ?? k;
-    function escapeHtml(value) {
-      return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
-    }
     function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 2200); }
     function fmt(s) { return fmtSel.value === 'sec' ? `${s}s` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
@@ -706,6 +705,9 @@
       const effectiveRunning = userPaused ? false : Boolean(running);
       const payload = {
         phase: t(cur.k),
+        phaseKey: cur.k,
+        queueIndex: qi,
+        totalRemainingSec: Math.max(0, Number(tot) || 0),
         nextPhase: nxt ? `${t('nextPrefix')}: ${t(nxt.k)}` : t('doneLabel'),
         remainingSec: Math.max(0, Number(rem) || 0),
         round: cur.r,
@@ -779,6 +781,40 @@
       }
     };
 
+
+    function restoreNativeTimerState() {
+      const bridge = window.SetWaktuNative;
+      if (!bridge?.getTimerState) return;
+      try {
+        const raw = bridge.getTimerState();
+        if (!raw) return;
+        const state = JSON.parse(raw);
+        if (!state.active || !queue.length) return;
+        const index = Number(state.queueIndex);
+        if (Number.isInteger(index) && index >= 0 && index < queue.length) qi = index;
+        rem = Math.max(0, Math.min(queue[qi].s, Number(state.remainingSec) || 0));
+        const nativeWasRunning = Boolean(state.running);
+        if (nativeWasRunning && rem <= 0 && qi < queue.length - 1) {
+          qi++;
+          rem = queue[qi].s;
+        }
+        running = nativeWasRunning && rem > 0;
+        userPaused = !running;
+        tot = rem + queue.slice(qi + 1).reduce((sum, phase) => sum + phase.s, 0);
+        clearInterval(ivId);
+        if (running) runIntervalLoop();
+        renderInterval();
+        syncNativeTimerService(true);
+      } catch (e) { console.warn('Native timer restore failed:', e); }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        restoreNativeTimerState();
+        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume().catch(() => {});
+      }
+    });
+
     function playBeep(freq = 880, durationMs = 140, volume = 0.25) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -801,18 +837,29 @@
     }
 
     function speakPhase(phaseKey, forceTest = false) {
-      try {
-        const enabled = voiceChk.checked;
-        if (!enabled) { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); return; }
-        if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
-          const phrases = lang === 'id'
-            ? { PREP: 'Persiapan dimulai', WORK: 'Mulai kerja', REST: 'Waktu istirahat', TEST: 'Suara pembawa fase aktif' }
-            : { PREP: 'Preparation starts', WORK: 'Work starts', REST: 'Rest time', TEST: 'Voice phase coach active' };
-          const utterance = new SpeechSynthesisUtterance(forceTest ? phrases.TEST : (phrases[phaseKey] || phaseKey));
-          utterance.lang = lang === 'id' ? 'id-ID' : 'en-US'; utterance.rate = 1.02;
-          window.speechSynthesis.cancel(); window.speechSynthesis.speak(utterance);
-        } else if (forceTest) playBeep(1046, 150, 0.24);
-      } catch (e) { console.warn('Voice guidance unavailable:', e); }
+      const enabled = voiceChk.checked;
+      const nativeBridge = window.SetWaktuNative;
+      if (!enabled) {
+        if (nativeBridge?.stopSpeech) nativeBridge.stopSpeech();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        return;
+      }
+      const phrases = lang === 'id'
+        ? { PREP: 'Persiapan dimulai', WORK: 'Mulai kerja', REST: 'Waktu istirahat', TEST: 'Suara pembawa fase aktif' }
+        : { PREP: 'Preparation starts', WORK: 'Work starts', REST: 'Rest time', TEST: 'Voice phase coach active' };
+      const text = forceTest ? phrases.TEST : (phrases[phaseKey] || phaseKey);
+      // Android WebView speechSynthesis is inconsistent across devices. Prefer Android TextToSpeech.
+      if (nativeBridge?.speakText) {
+        try { nativeBridge.speakText(text, lang === 'id' ? 'id-ID' : 'en-US'); return; }
+        catch (e) { console.warn('Native TTS unavailable, using Web Speech:', e); }
+      }
+      if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang === 'id' ? 'id-ID' : 'en-US';
+        u.rate = 1.02;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      } else if (forceTest) playBeep(1046, 150, 0.24);
     }
 
     function onVoiceToggle(checked) {
@@ -853,7 +900,7 @@
       document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
       searchBox.placeholder = d.searchPh;
       trackSub.textContent = d.trackSub;
-      renderCats(); renderHistory(); renderInterval(); renderSearch();
+      renderCats(); renderHistory(); renderInterval(); renderSearch(); renderSavedPresets(); syncNativeTimerService(true);
     }
 
     function openTab(name) {
@@ -878,9 +925,9 @@
       const c = CATS.find(x => x.id === id);
       subHeading.textContent = I18N[lang].cats[id][0];
       subItems.innerHTML = c.items.map(it =>
-        `<div class="tpl-row" onclick="startItem(JSON.parse(decodeURIComponent('${encodeURIComponent(JSON.stringify(it))}')), '${c.id}')">
+        `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.id}")'>
           ${renderThumbHtml(c.id)}
-          <div style="flex:1;"><strong>${escapeHtml(it.name)}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div>
+          <div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div>
           <span>▶</span>
         </div>`
       ).join('');
@@ -891,21 +938,72 @@
       const q = searchBox.value.trim().toLowerCase();
       if (!q) { searchOut.classList.add('hidden'); return; }
       const all = [...CATS.flatMap(c => c.items.map(i => ({...i, catId: c.id}))), ...customList];
-      const hit = all.filter(x => x.name.toLowerCase().includes(q));
+      const hit = all.filter(x => String(x.name || '').toLowerCase().includes(q));
       searchOut.classList.remove('hidden');
       searchOut.innerHTML = hit.length ? hit.map(x => {
         const cid = x.catId || activeCatId;
-        return `<div class="tpl-row" onclick="startItem(JSON.parse(decodeURIComponent('${encodeURIComponent(JSON.stringify(x))}')), '${cid}')">
+        return `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${cid}")'>
           ${renderThumbHtml(cid)}
-          <div style="flex:1;"><strong>${escapeHtml(x.name)}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div>
+          <div style="flex:1;"><strong>${escapeHtml(x.name)}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • P ${x.p}d • W ${x.w}d • R ${x.re}d</div></div>
           <span>▶</span>
         </div>`;
       }).join('') : `<div class="card">${t('noMatch')}</div>`;
     }
 
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function saveCustomPreset() {
+      const item = {
+        name: String(activeItem.name || '').trim().slice(0, 48) || (lang === 'id' ? 'Latihan Kustom' : 'Custom Workout'),
+        r: Math.max(1, Math.min(99, Number(activeItem.r) || 1)),
+        p: Math.max(0, Math.min(3600, Number(activeItem.p) || 0)),
+        w: Math.max(5, Math.min(3600, Number(activeItem.w) || 5)),
+        re: Math.max(0, Math.min(3600, Number(activeItem.re) || 0)),
+        catId: activeCatId || 'strength'
+      };
+      const existingIndex = customList.findIndex(x =>
+        String(x.name || '').trim().toLowerCase() === item.name.toLowerCase()
+      );
+      if (existingIndex >= 0) customList[existingIndex] = item;
+      else customList.unshift(item);
+      customList = customList.slice(0, 100);
+      localStorage.setItem('sw_custom', JSON.stringify(customList));
+      renderSavedPresets();
+      renderSearch();
+      showToast(existingIndex >= 0 ? t('presetUpdated') : t('presetSaved'));
+    }
+
+    function renderSavedPresets() {
+      const host = document.getElementById('customPresetList');
+      if (!host) return;
+      if (!customList.length) { host.innerHTML = `<div style="color:var(--muted);font-size:.8rem;">${t('noPresets')}</div>`; return; }
+      host.innerHTML = customList.map((item, index) => `
+        <div class="set-item" style="gap:8px;align-items:center;">
+          <div style="min-width:0;flex:1;"><strong>${escapeHtml(item.name)}</strong><div style="font-size:.72rem;color:var(--muted);">${item.r}R • P ${item.p}s • W ${item.w}s • R ${item.re}s</div></div>
+          <button class="mini-btn" onclick="loadCustomPreset(${index})">▶</button>
+          <button class="mini-btn" aria-label="Delete preset" onclick="deleteCustomPreset(${index})">✕</button>
+        </div>`).join('');
+    }
+
+    function loadCustomPreset(index) {
+      const item = customList[index];
+      if (!item) return;
+      startItem(item, item.catId || 'strength');
+    }
+
+    function deleteCustomPreset(index) {
+      if (!customList[index]) return;
+      customList.splice(index, 1);
+      localStorage.setItem('sw_custom', JSON.stringify(customList));
+      renderSavedPresets();
+      renderSearch();
+      showToast(t('presetDeleted'));
+    }
+
     function runCustom() {
-      const item = { name: (cName.value.trim() || 'Latihan Kustom').slice(0, 48), r: Math.min(100, Math.max(1, Math.floor(+cR.value || 1))), p: Math.min(3600, Math.max(0, Math.floor(+cP.value || 0))), w: Math.min(3600, Math.max(5, Math.floor(+cW.value || 30))), re: Math.min(3600, Math.max(0, Math.floor(+cRe.value || 0))) };
-      customList.unshift({...item, catId: activeCatId}); localStorage.setItem('sw_custom', JSON.stringify(customList));
+      const item = { name: cName.value.trim() || (lang === 'id' ? 'Latihan Kustom' : 'Custom Workout'), r: +cR.value||1, p: +cP.value||0, w: +cW.value||30, re: +cRe.value||0 };
       startItem(item, activeCatId);
     }
 
@@ -1006,9 +1104,28 @@
     }
 
     function mediaCmd(cmd) {
+      const nativeBridge = window.SetWaktuNative;
+      if (nativeBridge?.controlMedia) {
+        try {
+          if (!nativeBridge.hasMediaAccess()) {
+            showToast(t('mediaPermission'));
+            nativeBridge.openMediaAccessSettings();
+            return;
+          }
+          const ok = nativeBridge.controlMedia(cmd);
+          if (!ok) showToast(t('mediaUnavailable'));
+          else if (cmd === 'toggle') mBtn.textContent = mBtn.textContent === '▶' ? '❚❚' : '▶';
+          return;
+        } catch (e) { console.warn('Android media control error:', e); showToast(t('mediaUnavailable')); return; }
+      }
       if ('mediaSession' in navigator) {
-        if (cmd === 'toggle') { mBtn.textContent = mBtn.textContent === '▶' ? '❚❚' : '▶'; navigator.mediaSession.playbackState = mBtn.textContent === '❚❚' ? 'playing' : 'paused'; }
-        showToast(`Media: ${cmd}`);
+        const action = cmd === 'toggle' ? (mBtn.textContent === '▶' ? 'play' : 'pause') : cmd;
+        try {
+          const handler = navigator.mediaSession;
+          if (action === 'play') handler.playbackState = 'playing';
+          else if (action === 'pause') handler.playbackState = 'paused';
+          showToast(lang === 'id' ? 'Kontrol media browser tidak tersedia untuk pemutar HP.' : 'Browser media controls cannot control phone players.');
+        } catch (_) {}
       }
     }
 
@@ -1144,40 +1261,16 @@
     }
 
     function logSession() { history.unshift({ name: activeTitle.textContent, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
-    function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${escapeHtml(h.name)}</strong><span>${escapeHtml(h.date)}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
+    function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${h.name}</strong><span>${h.date}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
 
-    let swMs = 0, swRun = false, swId = null, laps = [], swStartedAt = 0;
-    function renderStopwatch() {
-      const tenths = Math.floor(swMs / 100);
-      swDisplay.textContent = `${String(Math.floor(tenths / 600)).padStart(2,'0')}:${String(Math.floor((tenths % 600) / 10)).padStart(2,'0')}.${tenths % 10}`;
-    }
-    function toggleSw() {
-      if (!swRun) {
-        swRun = true; swStartedAt = performance.now() - swMs;
-        swId = setInterval(() => { swMs = performance.now() - swStartedAt; renderStopwatch(); }, 50);
-      } else {
-        swRun = false; swMs = performance.now() - swStartedAt; clearInterval(swId); renderStopwatch();
-      }
-      swStartBtn.textContent = swRun ? t('pause') : t('start');
-    }
+    let swMs = 0, swRun = false, swId = null, laps = [];
+    function toggleSw() { swRun = !swRun; swStartBtn.textContent = swRun ? t('pause') : t('start'); if (swRun) swId = setInterval(() => { swMs += 100; swDisplay.textContent = `${String(Math.floor(swMs/60000)).padStart(2,'0')}:${String(Math.floor((swMs%60000)/1000)).padStart(2,'0')}.${Math.floor((swMs%1000)/100)}`; }, 100); else clearInterval(swId); }
     function lapSw() { laps.unshift(`${t('lap')} #${laps.length+1} — ${swDisplay.textContent}`); lapList.innerHTML = laps.map(x => `<div class="card" style="margin-bottom:6px;">${x}</div>`).join(''); }
-    function resetSw() { swRun = false; clearInterval(swId); swMs = 0; swStartedAt = 0; laps = []; swStartBtn.textContent = t('start'); renderStopwatch(); lapList.innerHTML = ''; }
+    function resetSw() { swRun = false; clearInterval(swId); swMs = 0; laps = []; swStartBtn.textContent = t('start'); swDisplay.textContent = '00:00.0'; lapList.innerHTML = ''; }
 
-    let stRem = 300, stRun = false, stId = null, stDeadline = 0, stHasStarted = false;
-    function toggleSimpleTimer() {
-      if (!stRun) {
-        if (!stHasStarted) { stRem = Math.max(1, (+stMin.value||0)*60 + (+stSec.value||0)); stHasStarted = true; }
-        stDeadline = Date.now() + stRem * 1000; stRun = true;
-        stId = setInterval(() => {
-          stRem = Math.max(0, Math.ceil((stDeadline - Date.now()) / 1000)); stDisplay.textContent = fmt(stRem);
-          if (stRem <= 0) { stRun = false; stHasStarted = false; clearInterval(stId); stBtn.textContent = t('start'); playBeep(1174, 240, 0.3); }
-        }, 200);
-      } else {
-        stRem = Math.max(0, Math.ceil((stDeadline - Date.now()) / 1000)); stRun = false; clearInterval(stId); stDisplay.textContent = fmt(stRem);
-      }
-      stBtn.textContent = stRun ? t('pause') : t('start');
-    }
-    function resetSimpleTimer() { stRun = false; stHasStarted = false; stDeadline = 0; clearInterval(stId); stBtn.textContent = t('start'); stRem = Math.max(0, (+stMin.value||0)*60 + (+stSec.value||0)); stDisplay.textContent = fmt(stRem); }
+    let stRem = 300, stRun = false, stId = null;
+    function toggleSimpleTimer() { if (!stRun && stRem === 300) stRem = Math.max(1, (+stMin.value||0)*60 + (+stSec.value||0)); stRun = !stRun; stBtn.textContent = stRun ? t('pause') : t('start'); if (stRun) stId = setInterval(() => { if (stRem > 0) { stRem--; stDisplay.textContent = fmt(stRem); } else { stRun = false; stBtn.textContent = t('start'); clearInterval(stId); playBeep(1174, 240, 0.3); } }, 1000); else clearInterval(stId); }
+    function resetSimpleTimer() { stRun = false; clearInterval(stId); stBtn.textContent = t('start'); stRem = (+stMin.value||0)*60 + (+stSec.value||0); stDisplay.textContent = fmt(stRem); }
 
     async function openCoffee() { const b = window.Capacitor?.Plugins?.Browser; if (b?.open) await b.open({ url: COFFEE_URL }); else window.open(COFFEE_URL, '_blank', 'noopener'); }
     async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: COFFEE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.' }); else { navigator.clipboard?.writeText(COFFEE_URL); showToast('Tautan disalin'); } }
@@ -1187,7 +1280,7 @@
     if (savedVoice !== null) voiceChk.checked = savedVoice === '1';
     const savedColors = JSON.parse(localStorage.getItem('sw_colors') || 'null');
     if (savedColors) { colBg.value = savedColors.bg; colAccent.value = savedColors.acc; colText.value = savedColors.txt; applyCustomColors(); }
-    buildQueue(false, true); setLang('id'); syncNotifToggleUI();
+    buildQueue(false, true); setLang('id'); renderSavedPresets(); syncNotifToggleUI();
     setTimeout(() => splash.classList.add('hide'), 1950);
   </script>
 </body>
