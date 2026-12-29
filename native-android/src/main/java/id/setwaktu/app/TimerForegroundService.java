@@ -174,7 +174,7 @@ public class TimerForegroundService extends Service {
         views.setOnClickPendingIntent(R.id.notif_btn_stop, stopPi);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setSmallIcon(R.mipmap.ic_launcher)
                 .setCustomContentView(views)
                 .setCustomBigContentView(views)
                 .setContentIntent(openPi)
