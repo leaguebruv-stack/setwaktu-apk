@@ -278,7 +278,7 @@
     <main class="body-area">
       <!-- INTERVAL -->
       <section id="tab-interval" class="tab-panel active-grid">
-        <div class="hero-box" id="heroBg" style="background-image:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=60');">
+        <div class="hero-box" id="heroBg">
           <div class="phase-pill" id="phasePill">PERSIAPAN</div>
           <div class="hero-clock" id="heroClock">00:05</div>
           <div class="hero-next" id="heroNext">Berikutnya: Kerja • 00:45</div>
@@ -452,7 +452,7 @@
         <button class="nav-item" id="nav-templates" onclick="openTab('templates')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="navTemplates"></span></button>
         <button class="nav-item" id="nav-stopwatch" onclick="openTab('stopwatch')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="navSw"></span></button>
         <button class="nav-item" id="nav-timer" onclick="openTab('timer')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg><span data-i18n="navTimer"></span></button>
-        <button class="nav-item" id="nav-settings" onclick="openTab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="navSet"></span></button>
+        <button class="nav-item" id="nav-settings" onclick="openTab('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-i18n="navSet"></span></button>
       </div>
     </nav>
   </div>
@@ -524,15 +524,23 @@
       }
     };
 
+    const CAT_ART = {
+      warmup: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23291d12'/%3E%3Cstop offset='100%25' stop-color='%230e1218'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Ccircle cx='490' cy='80' r='130' fill='%23f59e0b' fill-opacity='0.18'/%3E%3Cpath d='M60 250 Q210 110 350 210 T560 120' fill='none' stroke='%23f59e0b' stroke-width='8' stroke-linecap='round' opacity='0.55'/%3E%3C/svg%3E\")",
+      strength: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232c140e'/%3E%3Cstop offset='100%25' stop-color='%230d1016'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Crect x='390' y='-30' width='240' height='240' rx='48' fill='%23ff5722' fill-opacity='0.18' transform='rotate(18 480 80)'/%3E%3Cpath d='M70 235 L230 95 L340 185 L520 65' fill='none' stroke='%23ff5722' stroke-width='10' stroke-linecap='round' opacity='0.55'/%3E%3C/svg%3E\")",
+      running: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310262a'/%3E%3Cstop offset='100%25' stop-color='%230c1017'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Cpath d='M0 220 L600 120 M0 255 L600 155 M0 290 L600 190' stroke='%2338bdf8' stroke-width='4' opacity='0.24'/%3E%3C/svg%3E\")",
+      hiit: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232e1018'/%3E%3Cstop offset='100%25' stop-color='%230e1016'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Cpolygon points='430,20 530,20 465,155 545,155 390,305 435,180 365,180' fill='%23fb7185' fill-opacity='0.22'/%3E%3C/svg%3E\")",
+      cooldown: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f261e'/%3E%3Cstop offset='100%25' stop-color='%230d1216'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Ccircle cx='470' cy='220' r='145' fill='%2310b981' fill-opacity='0.18'/%3E%3C/svg%3E\")"
+    };
+
     const CATS = [
-      { id: 'warmup', img: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=60', items: [{ name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20 }, { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15 }] },
-      { id: 'strength', img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=60', items: [{ name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90 }, { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105 }] },
-      { id: 'running', img: 'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=900&q=60', items: [{ name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60 }, { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45 }] },
-      { id: 'hiit', img: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=60', items: [{ name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10 }, { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30 }] },
-      { id: 'cooldown', img: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=60', items: [{ name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 }] }
+      { id: 'warmup', img: '', items: [{ name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20 }, { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15 }] },
+      { id: 'strength', img: '', items: [{ name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90 }, { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105 }] },
+      { id: 'running', img: '', items: [{ name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60 }, { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45 }] },
+      { id: 'hiit', img: '', items: [{ name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10 }, { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30 }] },
+      { id: 'cooldown', img: '', items: [{ name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 }] }
     ];
 
-    let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeImg = CATS[1].img;
+    let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeImg = '', activeCatId = 'strength';
     let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null, latestApkUrl = '';
     let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
     let customList = JSON.parse(localStorage.getItem('sw_custom') || '[]');
@@ -541,6 +549,21 @@
     const t = (k) => I18N[lang][k] ?? k;
     function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 2200); }
     function fmt(s) { return fmtSel.value === 'sec' ? `${s}s` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+    function getCatArt(catId) {
+      return CAT_ART[catId] || CAT_ART.strength;
+    }
+
+    function applyHeroBackground(imgUrl, catId = 'strength') {
+      const fallback = getCatArt(catId);
+      heroBg.style.backgroundImage = fallback;
+      if (!imgUrl) return;
+      const probe = new Image();
+      probe.onload = () => {
+        heroBg.style.backgroundImage = `url('${imgUrl}')`;
+      };
+      probe.src = imgUrl;
+    }
 
     function getPhaseColorHex(phaseKey) {
       if (phaseKey === 'PREP') return '#F59E0B';
@@ -688,42 +711,46 @@
 
     function renderCats() {
       const names = I18N[lang].cats;
-      catGrid.innerHTML = CATS.map(c => `<div class="cat-card" style="background-image:url('${c.img}')" onclick="openSub('${c.id}')"><div class="cat-title">${names[c.id][0]}</div><div class="cat-sub">${names[c.id][1]}</div></div>`).join('');
+      catGrid.innerHTML = CATS.map(c => `<div class="cat-card" style="background-image:${getCatArt(c.id)}" onclick="openSub('${c.id}')"><div class="cat-title">${names[c.id][0]}</div><div class="cat-sub">${names[c.id][1]}</div></div>`).join('');
     }
 
     function openSub(id) {
-      const c = CATS.find(x => x.id === id); activeImg = c.img; subHeading.textContent = I18N[lang].cats[id][0];
-      subItems.innerHTML = c.items.map(it => `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.img}")'><img class="tpl-img" src="${c.img}" alt="${it.name}" /><div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div><span>▶</span></div>`).join('');
+      const c = CATS.find(x => x.id === id);
+      activeImg = c.img || '';
+      activeCatId = c.id;
+      subHeading.textContent = I18N[lang].cats[id][0];
+      const thumbArt = getCatArt(c.id);
+      subItems.innerHTML = c.items.map(it => `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.img || ''}", "${c.id}")'><div class="tpl-img" style="background:${thumbArt};background-size:cover;"></div><div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div><span>▶</span></div>`).join('');
       subPanel.classList.remove('hidden');
     }
 
     function renderSearch() {
       const q = searchBox.value.trim().toLowerCase();
       if (!q) { searchOut.classList.add('hidden'); return; }
-      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, img: c.img}))), ...customList];
+      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, img: c.img || '', catId: c.id}))), ...customList];
       const hit = all.filter(x => x.name.toLowerCase().includes(q));
       searchOut.classList.remove('hidden');
-      searchOut.innerHTML = hit.length ? hit.map(x => `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${x.img || activeImg}")'><div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div><span>▶</span></div>`).join('') : `<div class="card">${t('noMatch')}</div>`;
+      searchOut.innerHTML = hit.length ? hit.map(x => `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${x.img || activeImg}", "${x.catId || activeCatId}")'><div class="tpl-img" style="background:${getCatArt(x.catId || activeCatId)};background-size:cover;"></div><div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div><span>▶</span></div>`).join('') : `<div class="card">${t('noMatch')}</div>`;
     }
 
     function runCustom() {
       const item = { name: cName.value.trim() || 'Latihan Kustom', r: +cR.value||1, p: +cP.value||0, w: +cW.value||30, re: +cRe.value||0 };
-      customList.unshift({...item, img: activeImg}); localStorage.setItem('sw_custom', JSON.stringify(customList));
-      startItem(item, activeImg);
+      customList.unshift({...item, img: activeImg, catId: activeCatId}); localStorage.setItem('sw_custom', JSON.stringify(customList));
+      startItem(item, activeImg, activeCatId);
     }
 
     function openEditModal() { eR.value = activeItem.r; eP.value = activeItem.p; eW.value = activeItem.w; eRe.value = activeItem.re; editModal.classList.remove('hidden'); }
     function closeEditModal() { editModal.classList.add('hidden'); }
     function applyEditModal() {
       activeItem = { ...activeItem, r: Math.max(1, +eR.value||1), p: Math.max(0, +eP.value||0), w: Math.max(5, +eW.value||10), re: Math.max(0, +eRe.value||0) };
-      closeEditModal(); startItem(activeItem, activeImg);
+      closeEditModal(); startItem(activeItem, activeImg, activeCatId);
     }
     function quickAdjust(field, delta) { activeItem[field] = field === 'r' ? Math.max(1, activeItem.r + delta) : Math.max(0, activeItem[field] + delta); buildQueue(running, false); renderInterval(); }
 
     function buildQueue(autoPlay = true, silent = false) {
       activeTitle.textContent = activeItem.name;
       activeSpec.textContent = `${activeItem.r} Putaran • P ${activeItem.p}d • W ${activeItem.w}d • R ${activeItem.re}d`;
-      heroBg.style.backgroundImage = `url('${activeImg}')`;
+      applyHeroBackground(activeImg, activeCatId);
       queue = [];
       for (let r = 1; r <= activeItem.r; r++) {
         if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r, tot:activeItem.r });
@@ -736,7 +763,14 @@
       syncNativeTimerService();
     }
 
-    function startItem(item, img) { activeItem = { ...item }; activeImg = img; openTab('interval'); buildQueue(true, false); renderInterval(); }
+    function startItem(item, img = '', catId = 'strength') {
+      activeItem = { ...item };
+      activeImg = img || '';
+      activeCatId = catId || 'strength';
+      openTab('interval');
+      buildQueue(true, false);
+      renderInterval();
+    }
 
     function runIntervalLoop() {
       clearInterval(ivId);
