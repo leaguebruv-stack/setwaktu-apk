@@ -741,7 +741,7 @@
     let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeCatId = 'strength';
     let baselineItem = { r: activeItem.r, p: activeItem.p, w: activeItem.w, re: activeItem.re };
     let activeCustomId = null;
-    let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null, latestApkUrl = '';
+    let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null, latestApkUrl = '', targetPhaseEndMs = 0;
     let nativeControlLockUntil = 0;
     let lastNativeCmd = '';
     let userPaused = true;
@@ -1205,23 +1205,41 @@
 
     function buildQueue(autoPlay = true, silent = false) {
       clearInterval(ivId);
+      ivId = null;
+      targetPhaseEndMs = 0;
+
       activeTitle.textContent = activeItem.name;
       activeSpec.textContent = `${activeItem.r} Putaran • P ${activeItem.p}d • W ${activeItem.w}d • R ${activeItem.re}d`;
       syncModifiedBadge();
       applyHeroBackground(activeCatId);
+
+      const rounds = Math.max(1, Number(activeItem.r) || 1);
+      const prep = Math.max(0, Number(activeItem.p) || 0);
+      const work = Math.max(1, Number(activeItem.w) || 10);
+      const rest = Math.max(0, Number(activeItem.re) || 0);
+
       queue = [];
-      for (let r = 1; r <= activeItem.r; r++) {
-        if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r, tot:activeItem.r });
-        queue.push({ k:'WORK', s:activeItem.w, r, tot:activeItem.r });
-        if (activeItem.re > 0 && r < activeItem.r) queue.push({ k:'REST', s:activeItem.re, r, tot:activeItem.r });
+      for (let r = 1; r <= rounds; r++) {
+        if (prep > 0) queue.push({ k: 'PREP', s: prep, r, tot: rounds });
+        queue.push({ k: 'WORK', s: work, r, tot: rounds });
+        if (rest > 0 && r < rounds) queue.push({ k: 'REST', s: rest, r, tot: rounds });
       }
-      tot = queue.reduce((a,b) => a+b.s, 0);
-      qi = 0; rem = queue[0]?.s ?? 0; running = Boolean(autoPlay && queue.length); userPaused = !running;
+
+      tot = queue.reduce((a, b) => a + b.s, 0);
+      qi = 0;
+      rem = queue[0]?.s ?? 0;
+      running = Boolean(autoPlay && queue.length);
+      userPaused = !running;
+
       if (running) {
+        targetPhaseEndMs = Date.now() + rem * 1000;
         runIntervalLoop();
-        if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0].k); }
+        if (!silent && queue[0]) {
+          try { playBeep(880, 140, 0.25); } catch (_) {}
+          try { speakPhase(queue[0].k); } catch (_) {}
+        }
       }
-      syncNativeTimerService(true);
+      try { syncNativeTimerService(true); } catch (_) {}
     }
 
     function startItem(item, catId = 'strength', isCustom = false) {
@@ -1236,67 +1254,131 @@
 
     function runIntervalLoop() {
       clearInterval(ivId);
-      if (!queue.length) return;
+      ivId = null;
+      if (!Array.isArray(queue) || !queue.length) return;
+
       ivId = setInterval(() => {
         if (!running || userPaused || !queue.length) return;
-        if (rem > 1) {
-          rem--; tot = Math.max(0, tot-1);
-          if (rem <= 3 && !document.hidden) playBeep(880, 110, 0.22);
-        } else if (qi < queue.length - 1) {
-          qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
-          playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
-          speakPhase(queue[qi].k); navigator.vibrate?.(160); pushPhaseNotification(queue[qi]);
-        } else {
-          running = false; userPaused = true; clearInterval(ivId);
-          playBeep(987, 160, 0.3);
-          setTimeout(() => playBeep(1318, 280, 0.3), 180);
-          stopNativeTimerService();
-          logSession();
+
+        if (!targetPhaseEndMs) {
+          targetPhaseEndMs = Date.now() + Math.max(1, rem) * 1000;
         }
-        renderInterval();
-        syncNativeTimerService(false);
-      }, 1000);
+
+        const remainingSec = Math.ceil((targetPhaseEndMs - Date.now()) / 1000);
+        if (remainingSec > 0) {
+          const delta = Math.max(0, rem - remainingSec);
+          rem = remainingSec;
+          tot = Math.max(0, tot - delta);
+          if (rem <= 3 && delta > 0 && !document.hidden) {
+            try { playBeep(880, 110, 0.22); } catch (_) {}
+          }
+          renderInterval();
+          try { syncNativeTimerService(false); } catch (_) {}
+          return;
+        }
+
+        tot = Math.max(0, tot - rem);
+        if (qi < queue.length - 1) {
+          qi += 1;
+          rem = queue[qi].s;
+          targetPhaseEndMs = Date.now() + rem * 1000;
+          try { playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3); } catch (_) {}
+          try { speakPhase(queue[qi].k); } catch (_) {}
+          try { navigator.vibrate?.(160); } catch (_) {}
+          try { pushPhaseNotification(queue[qi]); } catch (_) {}
+          renderInterval();
+          try { syncNativeTimerService(false); } catch (_) {}
+        } else {
+          rem = 0;
+          targetPhaseEndMs = 0;
+          running = false;
+          userPaused = true;
+          clearInterval(ivId);
+          ivId = null;
+          try {
+            playBeep(987, 160, 0.3);
+            setTimeout(() => playBeep(1318, 280, 0.3), 180);
+          } catch (_) {}
+          try { stopNativeTimerService(); } catch (_) {}
+          try { logSession(); } catch (_) {}
+          renderInterval();
+        }
+      }, 250);
     }
 
     function toggleInterval() {
-      if (!queue.length) buildQueue(false, true);
-      if (!queue.length) return;
-      const nextRun = !(running && !userPaused);
-      running = nextRun;
-      userPaused = !nextRun;
-      if (nextRun) {
-        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
-        playBeep(784, 90, 0.2);
-        speakPhase(queue[qi]?.k || 'WORK');
-        runIntervalLoop();
-      } else {
-        clearInterval(ivId);
+      try {
+        if (!Array.isArray(queue) || !queue.length) {
+          buildQueue(false, true);
+        }
+        if (!queue.length) {
+          showToast('Antrean Interval kosong');
+          return;
+        }
+
+        qi = Math.max(0, Math.min(qi, queue.length - 1));
+        if (typeof rem !== 'number' || Number.isNaN(rem) || rem <= 0) {
+          rem = queue[qi].s || 1;
+        }
+
+        const isPlaying = running && !userPaused;
+        if (isPlaying) {
+          if (targetPhaseEndMs) {
+            rem = Math.max(0, Math.ceil((targetPhaseEndMs - Date.now()) / 1000));
+          }
+          running = false;
+          userPaused = true;
+          targetPhaseEndMs = 0;
+          clearInterval(ivId);
+          ivId = null;
+        } else {
+          running = true;
+          userPaused = false;
+          targetPhaseEndMs = Date.now() + rem * 1000;
+          runIntervalLoop();
+          try {
+            if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
+            playBeep(784, 90, 0.2);
+          } catch (_) {}
+          try { speakPhase(queue[qi]?.k || 'WORK'); } catch (_) {}
+        }
+
+        renderInterval();
+        try { syncNativeTimerService(true); } catch (_) {}
+      } catch (err) {
+        console.error('toggleInterval error:', err);
+        showToast('Error play Interval');
       }
-      renderInterval();
-      syncNativeTimerService(true);
     }
 
     function stepPhase(d) {
       const n = qi + d;
       if (n >= 0 && n < queue.length) {
-        qi = n; rem = queue[qi].s;
-        playBeep(880, 120, 0.22);
-        speakPhase(queue[qi].k);
+        qi = n;
+        rem = queue[qi].s;
+        targetPhaseEndMs = (running && !userPaused) ? (Date.now() + rem * 1000) : 0;
+        try { playBeep(880, 120, 0.22); } catch (_) {}
+        try { speakPhase(queue[qi].k); } catch (_) {}
         renderInterval();
-        syncNativeTimerService(true);
+        try { syncNativeTimerService(true); } catch (_) {}
       }
     }
 
     function renderInterval() {
-      const cur = queue[qi]; if (!cur) return;
+      const cur = queue[qi];
+      if (!cur) return;
       const col = cur.k === 'PREP' ? 'var(--prep)' : cur.k === 'REST' ? 'var(--rest)' : 'var(--work)';
-      phasePill.textContent = t(cur.k); phasePill.style.borderColor = col; barFill.style.background = col; playRing.style.borderColor = col;
+      phasePill.textContent = t(cur.k);
+      phasePill.style.borderColor = col;
+      barFill.style.background = col;
+      playRing.style.borderColor = col;
       playRing.textContent = (running && !userPaused) ? '❚❚' : '▶';
       heroClock.textContent = fmt(rem);
-      barFill.style.width = `${Math.max(4, (rem/cur.s)*100)}%`;
-      const nxt = queue[qi+1];
+      barFill.style.width = `${Math.max(4, Math.min(100, (rem / Math.max(1, cur.s)) * 100))}%`;
+      const nxt = queue[qi + 1];
       heroNext.textContent = nxt ? `${t('nextPrefix')}: ${t(nxt.k)} • ${fmt(nxt.s)}` : `${t('nextPrefix')}: ${t('doneLabel')}`;
-      metaRound.textContent = `${cur.r} / ${cur.tot}`; metaTotal.textContent = fmt(tot);
+      metaRound.textContent = `${cur.r} / ${cur.tot}`;
+      metaTotal.textContent = fmt(tot);
     }
 
     function mediaCmd(cmd) {
