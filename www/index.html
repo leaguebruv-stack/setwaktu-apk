@@ -284,6 +284,27 @@
     .nav-item svg { width: 22px; height: 22px; }
     .nav-item.active { color: var(--accent); background: var(--accent-soft); }
 
+    .mod-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-left: 6px; padding: 2px 7px; border-radius: 999px;
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 0.3px;
+      color: var(--prep); background: color-mix(in srgb, var(--prep) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--prep) 45%, transparent);
+      vertical-align: middle;
+    }
+    .custom-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 800;
+      color: var(--accent); background: var(--accent-soft);
+    }
+    .row-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .danger-btn {
+      padding: 7px 9px; border-radius: 10px;
+      border: 1px solid color-mix(in srgb, #ef4444 45%, var(--border));
+      background: color-mix(in srgb, #ef4444 14%, transparent);
+      color: #fca5a5; font-weight: 700; font-size: 0.74rem; cursor: pointer;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -345,10 +366,13 @@
           <div class="title-banner">
             <div class="row-between">
               <div style="min-width:0;flex:1;">
-                <h2 id="activeTitle">Upper Body Strength</h2>
+                <h2 id="activeTitle">Upper Body Strength <span class="mod-badge hidden" id="modBadge">* Custom</span></h2>
                 <p id="activeSpec">4 Putaran • P 5d • W 45d • R 90d</p>
               </div>
-              <button class="mini-btn" onclick="openEditModal()" data-i18n="editBtn"></button>
+              <div style="display:flex;gap:5px;">
+                <button class="mini-btn hidden" id="resetDefaultBtn" onclick="resetActiveToDefault()" data-i18n="resetDefault"></button>
+                <button class="mini-btn" onclick="openEditModal()" data-i18n="editBtn"></button>
+              </div>
             </div>
           </div>
 
@@ -373,7 +397,7 @@
               <button class="mini-btn" onclick="quickAdjust('re', 5)">+5d R</button>
               <button class="mini-btn" onclick="openTab('templates')" data-i18n="changeTemplate"></button>
             </div>
-            <button class="cta" onclick="logSession()" data-i18n="saveSession"></button>
+            <button class="cta" onclick="openSaveCustomModal()" data-i18n="saveCustomBtn"></button>
           </div>
         </div>
       </section>
@@ -390,6 +414,13 @@
         <div id="subPanel" class="hidden" style="margin-top:12px;">
           <div class="row-between" style="margin-bottom:6px;"><strong class="sport-font" id="subHeading"></strong><button class="mini-btn" onclick="subPanel.classList.add('hidden')">✕</button></div>
           <div id="subItems"></div>
+        </div>
+        <div id="customSavedSection" class="hidden" style="margin-top:12px;">
+          <div class="row-between" style="margin-bottom:6px;">
+            <strong class="sport-font" data-i18n="savedCustoms"></strong>
+            <span style="font-size:0.74rem;color:var(--muted);" id="customCount">0</span>
+          </div>
+          <div id="customSavedList"></div>
         </div>
         <div class="card hidden" id="customBox" style="margin-top:12px;">
           <strong class="sport-font" data-i18n="customTitle"></strong>
@@ -470,6 +501,19 @@
         </div>
 
         <div class="card" style="margin-top:10px;">
+          <strong class="sport-font" data-i18n="backupTitle"></strong>
+          <div style="font-size:0.74rem;color:var(--muted);margin:4px 0 8px;" data-i18n="backupDesc"></div>
+          <div class="grid-2">
+            <button class="mini-btn" onclick="exportCustomPresets()">📋 <span data-i18n="exportJson"></span></button>
+            <button class="mini-btn" onclick="importBox.classList.toggle('hidden')">📥 <span data-i18n="importJson"></span></button>
+          </div>
+          <div id="importBox" class="hidden" style="margin-top:8px;">
+            <textarea rows="3" id="importJsonInput" placeholder='[{"name":"...","r":4,"p":5,"w":45,"re":60}]'></textarea>
+            <button class="cta" style="margin-top:6px;" onclick="importCustomPresets()" data-i18n="applyImport"></button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px;">
           <div class="row-between">
             <div><strong data-i18n="updateTitle"></strong><div style="font-size:0.75rem;color:var(--muted);" id="updateStatus">v1.0.1</div></div>
             <button class="mini-btn" onclick="checkAppUpdate()" data-i18n="checkUpdate"></button>
@@ -517,6 +561,34 @@
     </div>
   </div>
 
+  <!-- MODAL SIMPAN KUSTOM -->
+  <div class="modal-backdrop hidden" id="saveCustomModal" onclick="if(event.target===this)closeSaveCustomModal()">
+    <div class="modal-sheet">
+      <div class="row-between" style="margin-bottom:10px;">
+        <strong class="sport-font" data-i18n="saveCustomTitle"></strong>
+        <button class="mini-btn" onclick="closeSaveCustomModal()">✕</button>
+      </div>
+      <div style="margin-bottom:8px;">
+        <label data-i18n="nameLbl"></label>
+        <input id="scName" type="text" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label data-i18n="categoryLbl"></label>
+        <select id="scCat">
+          <option value="warmup">Pemanasan</option>
+          <option value="strength">Kekuatan</option>
+          <option value="running">Lari</option>
+          <option value="hiit">HIIT</option>
+          <option value="cooldown">Pendinginan</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <button class="seg-btn" id="overwriteCustomBtn" onclick="saveCustomPreset(true)" data-i18n="overwritePreset"></button>
+        <button class="cta" onclick="saveCustomPreset(false)" data-i18n="saveAndStart"></button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -524,10 +596,16 @@
     const VERSION_MANIFEST_URL = 'https://raw.githubusercontent.com/leaguebruv-stack/setwaktu-apk/main/version.json';
     const COFFEE_URL = 'https://saweria.co/';
     const NOTIF_PREF_KEY = 'sw_device_notif_enabled';
+    const CUSTOM_KEY = 'sw_custom_v2';
 
     const I18N = {
       id: {
         rounds: 'Putaran', totalTime: 'Total Waktu', changeTemplate: 'Ganti', editBtn: 'Edit', saveSession: 'Simpan ke Riwayat',
+        saveCustomBtn: 'Simpan Kustom', saveCustomTitle: 'Simpan Preset Kustom', categoryLbl: 'Kategori',
+        overwritePreset: 'Timpa Preset Ini', saveAndStart: 'Simpan & Mulai', resetDefault: 'Reset',
+        savedCustoms: 'Kustom Tersimpan', backupTitle: 'Backup Preset Kustom',
+        backupDesc: 'Salin atau tempel JSON untuk memindahkan preset kustom.',
+        exportJson: 'Salin JSON', importJson: 'Impor JSON', applyImport: 'Terapkan Impor',
         searchPh: 'Cari template (Upper, Lower, 5K, HIIT...)', templates: 'Template Olahraga', customBtn: '+ Kustom',
         customTitle: 'Template Kustom (Diulang Tiap Putaran)', nameLbl: 'Nama Latihan', prepSec: 'Persiapan (detik)', workSec: 'Kerja (detik)', restSec: 'Istirahat (detik)',
         startNow: 'Mulai Sekarang', stopwatch: 'STOPWATCH', start: 'Mulai', pause: 'Jeda', lap: 'Lap', reset: 'Reset',
@@ -549,6 +627,11 @@
       },
       en: {
         rounds: 'Rounds', totalTime: 'Total Time', changeTemplate: 'Switch', editBtn: 'Edit', saveSession: 'Save to History',
+        saveCustomBtn: 'Save Custom', saveCustomTitle: 'Save Custom Preset', categoryLbl: 'Category',
+        overwritePreset: 'Overwrite Preset', saveAndStart: 'Save & Start', resetDefault: 'Reset',
+        savedCustoms: 'Saved Customs', backupTitle: 'Custom Preset Backup',
+        backupDesc: 'Copy or paste JSON to back up custom presets.',
+        exportJson: 'Copy JSON', importJson: 'Import JSON', applyImport: 'Apply Import',
         searchPh: 'Search templates...', templates: 'Workout Templates', customBtn: '+ Custom',
         customTitle: 'Custom Template (Repeated Every Round)', nameLbl: 'Workout Name', prepSec: 'Preparation (sec)', workSec: 'Work (sec)', restSec: 'Rest (sec)',
         startNow: 'Start Now', stopwatch: 'STOPWATCH', start: 'Start', pause: 'Pause', lap: 'Lap', reset: 'Reset',
@@ -623,29 +706,32 @@
     ];
 
     let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeCatId = 'strength';
+    let baselineItem = { r: activeItem.r, p: activeItem.p, w: activeItem.w, re: activeItem.re };
+    let activeCustomId = null;
     let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null, latestApkUrl = '';
     let nativeControlLockUntil = 0;
     let lastNativeCmd = '';
     let userPaused = true;
     let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
-    let customList = JSON.parse(localStorage.getItem('sw_custom') || '[]');
+    let legacyCustoms = JSON.parse(localStorage.getItem('sw_custom') || '[]');
+    let customPresets = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null');
+    if (!Array.isArray(customPresets)) {
+      customPresets = (legacyCustoms || []).map((x, idx) => ({
+        id: x.id || `legacy_${Date.now()}_${idx}`,
+        name: x.name || 'Latihan Kustom',
+        catId: x.catId || 'strength',
+        r: +x.r || 4, p: +x.p || 5, w: +x.w || 45, re: +x.re || 60
+      }));
+    }
     let swAudioCtx = null;
 
     const t = (k) => I18N[lang][k] ?? k;
     function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 2200); }
     function fmt(s) { return fmtSel.value === 'sec' ? `${s}s` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
-    function getCatBg(catId) {
-      return CAT_BG[catId] || CAT_BG.strength;
-    }
-
-    function getCatAsset(catId) {
-      return CAT_ASSETS[catId] || CAT_ASSETS.strength;
-    }
-
-    function getCatSvg(catId) {
-      return CAT_SVG[catId] || CAT_SVG.strength;
-    }
+    function getCatBg(catId) { return CAT_BG[catId] || CAT_BG.strength; }
+    function getCatAsset(catId) { return CAT_ASSETS[catId] || CAT_ASSETS.strength; }
+    function getCatSvg(catId) { return CAT_SVG[catId] || CAT_SVG.strength; }
 
     function applyHeroBackground(catId = 'strength') {
       const assetUrl = getCatAsset(catId);
@@ -672,6 +758,163 @@
     function renderThumbHtml(catId) {
       const assetUrl = getCatAsset(catId);
       return `<div class="tpl-img" style="background:${getCatBg(catId)}">${getCatSvg(catId)}<img class="asset-photo" src="${assetUrl}" alt="${catId}" loading="lazy" onerror="this.remove()" /></div>`;
+    }
+
+    function persistCustoms() {
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(customPresets));
+      renderCustomPresets();
+    }
+
+    function isActiveModified() {
+      return (
+        activeItem.r !== baselineItem.r ||
+        activeItem.p !== baselineItem.p ||
+        activeItem.w !== baselineItem.w ||
+        activeItem.re !== baselineItem.re
+      );
+    }
+
+    function syncModifiedBadge() {
+      const dirty = isActiveModified();
+      modBadge.classList.toggle('hidden', !dirty && !activeCustomId);
+      modBadge.textContent = dirty ? '* Custom' : 'Custom';
+      resetDefaultBtn.classList.toggle('hidden', !dirty);
+    }
+
+    function resetActiveToDefault() {
+      activeItem = { ...activeItem, ...baselineItem };
+      buildQueue(running, true);
+      renderInterval();
+      showToast(lang === 'id' ? 'Dikembalikan ke bawaan' : 'Reset to default');
+    }
+
+    function openSaveCustomModal() {
+      const suffix = lang === 'id' ? 'Kustom' : 'Custom';
+      const baseName = activeItem.name.replace(/\s*\((Kustom|Custom)\)$/i, '');
+      scName.value = activeCustomId ? activeItem.name : `${baseName} (${suffix})`;
+      scCat.value = activeCatId || 'strength';
+      overwriteCustomBtn.classList.toggle('hidden', !activeCustomId);
+      saveCustomModal.classList.remove('hidden');
+    }
+
+    function closeSaveCustomModal() {
+      saveCustomModal.classList.add('hidden');
+    }
+
+    function saveCustomPreset(overwriteExisting = false) {
+      const name = scName.value.trim() || (lang === 'id' ? 'Latihan Kustom' : 'Custom Workout');
+      const catId = scCat.value || activeCatId || 'strength';
+      const entry = {
+        id: overwriteExisting && activeCustomId ? activeCustomId : `sw_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        catId,
+        r: Math.max(1, +activeItem.r || 1),
+        p: Math.max(0, +activeItem.p || 0),
+        w: Math.max(5, +activeItem.w || 10),
+        re: Math.max(0, +activeItem.re || 0)
+      };
+
+      if (overwriteExisting && activeCustomId) {
+        const idx = customPresets.findIndex(x => x.id === activeCustomId);
+        if (idx >= 0) customPresets[idx] = entry;
+        else customPresets.unshift(entry);
+      } else {
+        customPresets.unshift(entry);
+      }
+
+      activeCustomId = entry.id;
+      activeCatId = catId;
+      activeItem = { ...entry };
+      baselineItem = { r: entry.r, p: entry.p, w: entry.w, re: entry.re };
+      persistCustoms();
+      closeSaveCustomModal();
+      buildQueue(true, false);
+      renderInterval();
+      showToast(lang === 'id' ? 'Preset kustom tersimpan' : 'Custom preset saved');
+    }
+
+    function duplicateCustomPreset(id) {
+      const src = customPresets.find(x => x.id === id);
+      if (!src) return;
+      const copy = { ...src, id: `sw_${Date.now()}`, name: `${src.name} (Copy)` };
+      customPresets.unshift(copy);
+      persistCustoms();
+      showToast(lang === 'id' ? 'Preset diduplikasi' : 'Preset duplicated');
+    }
+
+    function deleteCustomPreset(id) {
+      const idx = customPresets.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      customPresets.splice(idx, 1);
+      if (activeCustomId === id) activeCustomId = null;
+      persistCustoms();
+      showToast(lang === 'id' ? 'Preset dihapus' : 'Deleted');
+    }
+
+    function renderCustomPresets() {
+      const hasItems = customPresets.length > 0;
+      customSavedSection.classList.toggle('hidden', !hasItems);
+      customCount.textContent = String(customPresets.length);
+      if (!hasItems) { customSavedList.innerHTML = ''; return; }
+
+      customSavedList.innerHTML = customPresets.map(p => `
+        <div class="card" style="margin-bottom:8px;">
+          <div class="row-between" onclick='startCustomPreset("${p.id}")' style="cursor:pointer;">
+            <div style="min-width:0;flex:1;">
+              <strong>${p.name}</strong> <span class="custom-chip">${I18N[lang].cats[p.catId]?.[0] || p.catId}</span>
+              <div style="font-size:0.75rem;color:var(--muted);">${p.r}R • P ${p.p}d • W ${p.w}d • R ${p.re}d</div>
+            </div>
+            <span>▶</span>
+          </div>
+          <div class="row-actions">
+            <button class="mini-btn" onclick="duplicateCustomPreset('${p.id}')">Duplicate</button>
+            <button class="danger-btn" onclick="deleteCustomPreset('${p.id}')">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function startCustomPreset(id) {
+      const p = customPresets.find(x => x.id === id);
+      if (!p) return;
+      activeCustomId = p.id;
+      baselineItem = { r: p.r, p: p.p, w: p.w, re: p.re };
+      startItem({ name: p.name, r: p.r, p: p.p, w: p.w, re: p.re }, p.catId, true);
+    }
+
+    async function exportCustomPresets() {
+      const raw = JSON.stringify(customPresets, null, 2);
+      try {
+        await navigator.clipboard?.writeText(raw);
+        showToast(lang === 'id' ? 'JSON kustom disalin' : 'Custom JSON copied');
+      } catch (_) {
+        showToast(raw.slice(0, 60));
+      }
+    }
+
+    function importCustomPresets() {
+      try {
+        const parsed = JSON.parse(importJsonInput.value.trim());
+        if (!Array.isArray(parsed)) throw new Error('Invalid');
+        const clean = parsed
+          .filter(x => x && typeof x === 'object')
+          .map((x, i) => ({
+            id: String(x.id || `imp_${Date.now()}_${i}`),
+            name: String(x.name || 'Imported Preset'),
+            catId: CATS.some(c => c.id === x.catId) ? x.catId : 'strength',
+            r: Math.max(1, +x.r || 4),
+            p: Math.max(0, +x.p || 5),
+            w: Math.max(5, +x.w || 45),
+            re: Math.max(0, +x.re || 60)
+          }));
+        customPresets = [...clean, ...customPresets];
+        persistCustoms();
+        importJsonInput.value = '';
+        importBox.classList.add('hidden');
+        showToast(lang === 'id' ? `${clean.length} preset diimpor` : `${clean.length} imported`);
+      } catch (_) {
+        showToast(lang === 'id' ? 'Format JSON tidak valid' : 'Invalid JSON');
+      }
     }
 
     function getPhaseColorHex(phaseKey) {
@@ -852,7 +1095,7 @@
       document.querySelectorAll('[data-i18n]').forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
       searchBox.placeholder = d.searchPh;
       trackSub.textContent = d.trackSub;
-      renderCats(); renderHistory(); buildQueue(running, true); renderInterval(); renderSearch();
+      renderCats(); renderCustomPresets(); renderHistory(); buildQueue(running, true); renderInterval(); renderSearch();
     }
 
     function openTab(name) {
@@ -889,12 +1132,12 @@
     function renderSearch() {
       const q = searchBox.value.trim().toLowerCase();
       if (!q) { searchOut.classList.add('hidden'); return; }
-      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, catId: c.id}))), ...customList];
+      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, catId: c.id}))), ...customPresets];
       const hit = all.filter(x => x.name.toLowerCase().includes(q));
       searchOut.classList.remove('hidden');
       searchOut.innerHTML = hit.length ? hit.map(x => {
         const cid = x.catId || activeCatId;
-        return `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${cid}")'>
+        return `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${cid}", ${Boolean(x.id)})'>
           ${renderThumbHtml(cid)}
           <div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div>
           <span>▶</span>
@@ -904,21 +1147,30 @@
 
     function runCustom() {
       const item = { name: cName.value.trim() || 'Latihan Kustom', r: +cR.value||1, p: +cP.value||0, w: +cW.value||30, re: +cRe.value||0 };
-      customList.unshift({...item, catId: activeCatId}); localStorage.setItem('sw_custom', JSON.stringify(customList));
-      startItem(item, activeCatId);
+      const entry = { id: `sw_${Date.now()}`, ...item, catId: activeCatId };
+      customPresets.unshift(entry);
+      persistCustoms();
+      activeCustomId = entry.id;
+      baselineItem = { r: entry.r, p: entry.p, w: entry.w, re: entry.re };
+      startItem(entry, activeCatId, true);
     }
 
     function openEditModal() { eR.value = activeItem.r; eP.value = activeItem.p; eW.value = activeItem.w; eRe.value = activeItem.re; editModal.classList.remove('hidden'); }
     function closeEditModal() { editModal.classList.add('hidden'); }
     function applyEditModal() {
       activeItem = { ...activeItem, r: Math.max(1, +eR.value||1), p: Math.max(0, +eP.value||0), w: Math.max(5, +eW.value||10), re: Math.max(0, +eRe.value||0) };
-      closeEditModal(); startItem(activeItem, activeCatId);
+      closeEditModal(); buildQueue(true, false); renderInterval();
     }
-    function quickAdjust(field, delta) { activeItem[field] = field === 'r' ? Math.max(1, activeItem.r + delta) : Math.max(0, activeItem[field] + delta); buildQueue(running, false); renderInterval(); }
+    function quickAdjust(field, delta) {
+      activeItem[field] = field === 'r' ? Math.max(1, activeItem.r + delta) : Math.max(0, activeItem[field] + delta);
+      buildQueue(running, false);
+      renderInterval();
+    }
 
     function buildQueue(autoPlay = true, silent = false) {
       activeTitle.textContent = activeItem.name;
       activeSpec.textContent = `${activeItem.r} Putaran • P ${activeItem.p}d • W ${activeItem.w}d • R ${activeItem.re}d`;
+      syncModifiedBadge();
       applyHeroBackground(activeCatId);
       queue = [];
       for (let r = 1; r <= activeItem.r; r++) {
@@ -933,9 +1185,11 @@
       syncNativeTimerService(true);
     }
 
-    function startItem(item, catId = 'strength') {
+    function startItem(item, catId = 'strength', isCustom = false) {
       activeItem = { ...item };
       activeCatId = catId || 'strength';
+      activeCustomId = isCustom && item.id ? item.id : null;
+      baselineItem = { r: item.r, p: item.p, w: item.w, re: item.re };
       openTab('interval');
       buildQueue(true, false);
       renderInterval();
@@ -1142,7 +1396,7 @@
       else window.open(latestApkUrl, '_blank', 'noopener');
     }
 
-    function logSession() { history.unshift({ name: activeTitle.textContent, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
+    function logSession() { history.unshift({ name: activeItem.name, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
     function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${h.name}</strong><span>${h.date}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
 
     let swMs = 0, swRun = false, swId = null, laps = [];
