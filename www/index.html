@@ -20,7 +20,7 @@
       --prep: #f59e0b;
       --work: var(--accent);
       --rest: #10b981;
-      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.56) 0%, rgba(9,11,14,0.44) 42%, rgba(9,11,14,0.88) 82%, var(--bg) 100%);
+      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.10) 0%, rgba(9,11,14,0.22) 38%, rgba(9,11,14,0.78) 76%, var(--bg) 100%);
     }
 
     body[data-mode="light"] {
@@ -32,7 +32,7 @@
       --border: rgba(15,23,42,0.12);
       --accent: #ea4c1d;
       --accent-soft: rgba(234,76,29,0.15);
-      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.54) 0%, rgba(9,11,14,0.44) 44%, rgba(9,11,14,0.84) 84%, var(--bg) 100%);
+      --hero-fade: linear-gradient(180deg, rgba(9,11,14,0.10) 0%, rgba(9,11,14,0.24) 40%, rgba(9,11,14,0.78) 78%, var(--bg) 100%);
     }
 
     * {
@@ -141,13 +141,22 @@
       flex: 1 1 60%; min-height: 54dvh;
       margin: 0 -10px;
       padding: calc(54px + env(safe-area-inset-top)) 16px 14px;
-      background-size: cover; background-position: center 22%;
       overflow: hidden;
       display: flex; flex-direction: column; justify-content: flex-end;
       border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
+      background: linear-gradient(155deg, #5c2010 0%, #171216 58%, #090b0e 100%);
     }
-    .hero-box::after { content: ""; position: absolute; inset: 0; background: var(--hero-fade); z-index: 0; }
-    .hero-box > * { position: relative; z-index: 1; text-align: center; }
+    .hero-art {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding-top: calc(52px + env(safe-area-inset-top));
+    }
+    .hero-art svg {
+      width: min(86%, 340px); height: auto; max-height: 44%;
+      display: block;
+    }
+    .hero-box::after { content: ""; position: absolute; inset: 0; background: var(--hero-fade); z-index: 1; pointer-events: none; }
+    .hero-box > :not(.hero-art) { position: relative; z-index: 2; text-align: center; }
 
     .phase-pill {
       display: inline-block; align-self: center; padding: 4px 16px; border-radius: 999px;
@@ -218,21 +227,27 @@
     .search-input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
     .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .cat-card {
-      position: relative; height: 112px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
-      background-size: cover; background-position: center; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
+      position: relative; height: 118px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+      cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 11px; color: #fff;
     }
     .cat-card:active { transform: scale(0.97); }
-    .cat-card::after {
-      content: ""; position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(9,11,14,0.06) 0%, rgba(9,11,14,0.32) 55%, rgba(9,11,14,0.86) 100%);
+    .cat-bg {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: flex-end;
     }
-    .cat-card > * { position: relative; z-index: 1; }
-    .cat-title { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 1rem; }
-    .cat-sub { font-size: 0.74rem; opacity: 0.9; }
+    .cat-bg svg { width: 100%; height: 100%; display: block; }
+    .cat-card::after {
+      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(180deg, rgba(9,11,14,0.02) 0%, rgba(9,11,14,0.18) 52%, rgba(9,11,14,0.82) 100%);
+    }
+    .cat-card > :not(.cat-bg) { position: relative; z-index: 2; }
+    .cat-title { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 1rem; text-shadow: 0 2px 8px rgba(0,0,0,0.75); }
+    .cat-sub { font-size: 0.74rem; opacity: 0.92; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
 
     .tpl-row { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; margin-bottom: 8px; }
     .tpl-row:active { transform: scale(0.98); }
-    .tpl-img { width: 50px; height: 50px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+    .tpl-img { width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border); }
+    .tpl-img svg { width: 100%; height: 100%; display: block; }
 
     label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
@@ -305,6 +320,7 @@
       <!-- INTERVAL -->
       <section id="tab-interval" class="tab-panel active-grid">
         <div class="hero-box" id="heroBg">
+          <div class="hero-art" id="heroArt"></div>
           <div class="phase-pill" id="phasePill">PERSIAPAN</div>
           <div class="hero-clock" id="heroClock">00:05</div>
           <div class="hero-next" id="heroNext">Berikutnya: Kerja • 00:45</div>
@@ -550,26 +566,74 @@
       }
     };
 
-    const CAT_ART = {
-      warmup: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23452708'/%3E%3Cstop offset='100%25' stop-color='%23121620'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Ccircle cx='470' cy='115' r='92' fill='none' stroke='%23fbbf24' stroke-width='16' opacity='0.55'/%3E%3Ccircle cx='470' cy='115' r='44' fill='%23f59e0b' opacity='0.35'/%3E%3Cpath d='M55 245 C175 135, 285 265, 420 145' fill='none' stroke='%23fde68a' stroke-width='10' stroke-linecap='round' opacity='0.65'/%3E%3C/svg%3E\")",
-      strength: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23541c0d'/%3E%3Cstop offset='100%25' stop-color='%2310131a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Crect x='135' y='138' width='330' height='24' rx='10' fill='%23ff784e' opacity='0.75'/%3E%3Crect x='110' y='92' width='34' height='116' rx='10' fill='%23ff5722' opacity='0.9'/%3E%3Crect x='152' y='108' width='24' height='84' rx='7' fill='%23ff9e80' opacity='0.8'/%3E%3Crect x='456' y='92' width='34' height='116' rx='10' fill='%23ff5722' opacity='0.9'/%3E%3Crect x='424' y='108' width='24' height='84' rx='7' fill='%23ff9e80' opacity='0.8'/%3E%3C/svg%3E\")",
-      running: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230c3b47'/%3E%3Cstop offset='100%25' stop-color='%230d121a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Cpath d='M0 295 L235 120 L365 120 L600 295' fill='%23162230' opacity='0.85'/%3E%3Cline x1='300' y1='120' x2='300' y2='300' stroke='%2338bdf8' stroke-width='8' stroke-dasharray='26 20' opacity='0.8'/%3E%3Ccircle cx='465' cy='92' r='48' fill='%2338bdf8' opacity='0.28'/%3E%3C/svg%3E\")",
-      hiit: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23571127'/%3E%3Cstop offset='100%25' stop-color='%2310121a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Cpolygon points='340,26 490,26 392,152 505,152 275,302 335,176 235,176' fill='%23fb7185' opacity='0.78'/%3E%3C/svg%3E\")",
-      cooldown: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 320'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230d3f2f'/%3E%3Cstop offset='100%25' stop-color='%230e1419'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='320' fill='url(%23g)'/%3E%3Ccircle cx='455' cy='155' r='115' fill='%2310b981' opacity='0.24'/%3E%3Cpath d='M95 215 Q245 95 395 195 T555 150' fill='none' stroke='%236ee7b7' stroke-width='12' stroke-linecap='round' opacity='0.7'/%3E%3C/svg%3E\")"
+    const CAT_BG = {
+      warmup: 'linear-gradient(145deg, #6b3b09 0%, #26180c 58%, #0d1016 100%)',
+      strength: 'linear-gradient(145deg, #6e2310 0%, #26120e 58%, #0d1016 100%)',
+      running: 'linear-gradient(145deg, #0d5061 0%, #0e202b 58%, #0c1016 100%)',
+      hiit: 'linear-gradient(145deg, #6e1530 0%, #2a0f1a 58%, #0d1016 100%)',
+      cooldown: 'linear-gradient(145deg, #0f5640 0%, #0e241f 58%, #0c1116 100%)'
+    };
+
+    const CAT_SVG = {
+      warmup: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <circle cx="222" cy="76" r="56" fill="#f59e0b" fill-opacity="0.18"/>
+        <circle cx="222" cy="76" r="42" fill="none" stroke="#fbbf24" stroke-width="6" stroke-dasharray="14 9" opacity="0.72"/>
+        <circle cx="222" cy="76" r="22" fill="#fbbf24" fill-opacity="0.55"/>
+        <path d="M28 134 C88 76, 134 150, 212 96 C248 72, 274 62, 298 68" fill="none" stroke="#fde68a" stroke-width="7" stroke-linecap="round" opacity="0.78"/>
+        <path d="M40 152 C102 104, 152 162, 232 114" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" opacity="0.52"/>
+      </svg>`,
+      strength: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <ellipse cx="160" cy="96" rx="116" ry="52" fill="#ff5722" fill-opacity="0.14"/>
+        <g transform="rotate(-12 160 88)">
+          <rect x="74" y="80" width="172" height="16" rx="7" fill="#ff8a65"/>
+          <rect x="48" y="48" width="22" height="80" rx="8" fill="#ff5722"/>
+          <rect x="74" y="58" width="16" height="60" rx="6" fill="#ffab91"/>
+          <rect x="250" y="48" width="22" height="80" rx="8" fill="#ff5722"/>
+          <rect x="230" y="58" width="16" height="60" rx="6" fill="#ffab91"/>
+          <rect x="34" y="68" width="10" height="40" rx="4" fill="#d84315"/>
+          <rect x="276" y="68" width="10" height="40" rx="4" fill="#d84315"/>
+        </g>
+      </svg>`,
+      running: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <path d="M18 168 L138 66 L192 66 L306 168 Z" fill="#0ea5e9" fill-opacity="0.14"/>
+        <line x1="164" y1="68" x2="164" y2="166" stroke="#38bdf8" stroke-width="5" stroke-dasharray="14 11" opacity="0.72"/>
+        <path d="M72 166 L150 68 M252 166 L178 68" stroke="#7dd3fc" stroke-width="3" opacity="0.45"/>
+        <g stroke="#bae6fd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.92">
+          <circle cx="222" cy="44" r="10" fill="#38bdf8" stroke="none"/>
+          <path d="M196 76 L216 64 L232 78 L250 72"/>
+          <path d="M216 64 L208 94 L228 112 L222 132"/>
+          <path d="M208 94 L188 110 L176 124"/>
+        </g>
+        <path d="M132 52 L168 52 M122 68 L156 68 M136 84 L162 84" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" opacity="0.58"/>
+      </svg>`,
+      hiit: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <circle cx="212" cy="86" r="64" fill="#fb7185" fill-opacity="0.16"/>
+        <polygon points="208,16 266,16 226,76 268,76 182,162 204,96 164,96" fill="#fb7185" opacity="0.88"/>
+        <polygon points="212,26 248,26 218,74 246,74 196,132 210,88 182,88" fill="#ffe4e6" opacity="0.42"/>
+        <polyline points="20,104 62,104 78,66 98,130 116,84 134,104 162,104" fill="none" stroke="#fda4af" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.78"/>
+      </svg>`,
+      cooldown: `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <circle cx="218" cy="86" r="66" fill="#10b981" fill-opacity="0.14"/>
+        <circle cx="218" cy="86" r="46" fill="none" stroke="#34d399" stroke-width="4" opacity="0.55"/>
+        <circle cx="218" cy="86" r="24" fill="#6ee7b7" fill-opacity="0.35"/>
+        <path d="M24 128 Q94 68 164 116 T300 94" fill="none" stroke="#6ee7b7" stroke-width="7" stroke-linecap="round" opacity="0.78"/>
+        <path d="M24 148 Q104 100 184 136 T300 118" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+      </svg>`
     };
 
     const CATS = [
-      { id: 'warmup', img: '', items: [{ name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20 }, { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15 }] },
-      { id: 'strength', img: '', items: [{ name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90 }, { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105 }] },
-      { id: 'running', img: '', items: [{ name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60 }, { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45 }] },
-      { id: 'hiit', img: '', items: [{ name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10 }, { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30 }] },
-      { id: 'cooldown', img: '', items: [{ name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 }] }
+      { id: 'warmup', items: [{ name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20 }, { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15 }] },
+      { id: 'strength', items: [{ name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90 }, { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105 }] },
+      { id: 'running', items: [{ name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60 }, { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45 }] },
+      { id: 'hiit', items: [{ name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10 }, { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30 }] },
+      { id: 'cooldown', items: [{ name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 }] }
     ];
 
-    let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeImg = '', activeCatId = 'strength';
+    let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeCatId = 'strength';
     let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null, latestApkUrl = '';
     let nativeControlLockUntil = 0;
-    let userPaused = false;
+    let lastNativeCmd = '';
+    let userPaused = true;
     let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
     let customList = JSON.parse(localStorage.getItem('sw_custom') || '[]');
     let swAudioCtx = null;
@@ -578,19 +642,17 @@
     function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 2200); }
     function fmt(s) { return fmtSel.value === 'sec' ? `${s}s` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
-    function getCatArt(catId) {
-      return CAT_ART[catId] || CAT_ART.strength;
+    function getCatBg(catId) {
+      return CAT_BG[catId] || CAT_BG.strength;
     }
 
-    function applyHeroBackground(imgUrl, catId = 'strength') {
-      const fallback = getCatArt(catId);
-      heroBg.style.backgroundImage = fallback;
-      if (!imgUrl) return;
-      const probe = new Image();
-      probe.onload = () => {
-        heroBg.style.backgroundImage = `url('${imgUrl}')`;
-      };
-      probe.src = imgUrl;
+    function getCatSvg(catId) {
+      return CAT_SVG[catId] || CAT_SVG.strength;
+    }
+
+    function applyHeroBackground(catId = 'strength') {
+      heroBg.style.background = getCatBg(catId);
+      heroArt.innerHTML = getCatSvg(catId);
     }
 
     function getPhaseColorHex(phaseKey) {
@@ -602,6 +664,7 @@
     function syncNativeTimerService(force = false) {
       const bridge = window.SetWaktuNative;
       if (!bridge || typeof bridge.syncTimer !== 'function') return;
+      if (!force && document.hidden) return;
       if (!force && Date.now() < nativeControlLockUntil) return;
 
       const cur = queue[qi];
@@ -628,7 +691,7 @@
     }
 
     function stopNativeTimerService() {
-      userPaused = false;
+      userPaused = true;
       const bridge = window.SetWaktuNative;
       if (bridge && typeof bridge.stopTimer === 'function') {
         try {
@@ -641,8 +704,9 @@
 
     window.onNativeTimerControl = function (cmd) {
       const now = Date.now();
-      if (now < nativeControlLockUntil) return;
-      nativeControlLockUntil = now + 450;
+      if (cmd === lastNativeCmd && now < nativeControlLockUntil) return;
+      lastNativeCmd = cmd;
+      nativeControlLockUntil = now + 300;
 
       if (cmd === 'pause') {
         userPaused = true;
@@ -660,7 +724,7 @@
         renderInterval();
         syncNativeTimerService(true);
       } else if (cmd === 'toggle') {
-        if (running || !userPaused) {
+        if (running && !userPaused) {
           userPaused = true;
           running = false;
           clearInterval(ivId);
@@ -676,7 +740,7 @@
         syncNativeTimerService(true);
       } else if (cmd === 'stop') {
         running = false;
-        userPaused = false;
+        userPaused = true;
         clearInterval(ivId);
         stopNativeTimerService();
         renderInterval();
@@ -775,46 +839,63 @@
 
     function renderCats() {
       const names = I18N[lang].cats;
-      catGrid.innerHTML = CATS.map(c => `<div class="cat-card" style="background-image:${getCatArt(c.id)}" onclick="openSub('${c.id}')"><div class="cat-title">${names[c.id][0]}</div><div class="cat-sub">${names[c.id][1]}</div></div>`).join('');
+      catGrid.innerHTML = CATS.map(c =>
+        `<div class="cat-card" style="background:${getCatBg(c.id)}" onclick="openSub('${c.id}')">
+          <div class="cat-bg">${getCatSvg(c.id)}</div>
+          <div class="cat-title">${names[c.id][0]}</div>
+          <div class="cat-sub">${names[c.id][1]}</div>
+        </div>`
+      ).join('');
     }
 
     function openSub(id) {
       const c = CATS.find(x => x.id === id);
-      activeImg = c.img || '';
       activeCatId = c.id;
       subHeading.textContent = I18N[lang].cats[id][0];
-      const thumbArt = getCatArt(c.id);
-      subItems.innerHTML = c.items.map(it => `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.img || ''}", "${c.id}")'><div class="tpl-img" style="background:${thumbArt};background-size:cover;"></div><div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div><span>▶</span></div>`).join('');
+      subItems.innerHTML = c.items.map(it =>
+        `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.id}")'>
+          <div class="tpl-img" style="background:${getCatBg(c.id)}">${getCatSvg(c.id)}</div>
+          <div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}d • W ${it.w}d • R ${it.re}d</div></div>
+          <span>▶</span>
+        </div>`
+      ).join('');
       subPanel.classList.remove('hidden');
     }
 
     function renderSearch() {
       const q = searchBox.value.trim().toLowerCase();
       if (!q) { searchOut.classList.add('hidden'); return; }
-      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, img: c.img || '', catId: c.id}))), ...customList];
+      const all = [...CATS.flatMap(c => c.items.map(i => ({...i, catId: c.id}))), ...customList];
       const hit = all.filter(x => x.name.toLowerCase().includes(q));
       searchOut.classList.remove('hidden');
-      searchOut.innerHTML = hit.length ? hit.map(x => `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${x.img || activeImg}", "${x.catId || activeCatId}")'><div class="tpl-img" style="background:${getCatArt(x.catId || activeCatId)};background-size:cover;"></div><div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div><span>▶</span></div>`).join('') : `<div class="card">${t('noMatch')}</div>`;
+      searchOut.innerHTML = hit.length ? hit.map(x => {
+        const cid = x.catId || activeCatId;
+        return `<div class="tpl-row" onclick='startItem(${JSON.stringify(x)}, "${cid}")'>
+          <div class="tpl-img" style="background:${getCatBg(cid)}">${getCatSvg(cid)}</div>
+          <div style="flex:1;"><strong>${x.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${x.r}R • W ${x.w}d • R ${x.re}d</div></div>
+          <span>▶</span>
+        </div>`;
+      }).join('') : `<div class="card">${t('noMatch')}</div>`;
     }
 
     function runCustom() {
       const item = { name: cName.value.trim() || 'Latihan Kustom', r: +cR.value||1, p: +cP.value||0, w: +cW.value||30, re: +cRe.value||0 };
-      customList.unshift({...item, img: activeImg, catId: activeCatId}); localStorage.setItem('sw_custom', JSON.stringify(customList));
-      startItem(item, activeImg, activeCatId);
+      customList.unshift({...item, catId: activeCatId}); localStorage.setItem('sw_custom', JSON.stringify(customList));
+      startItem(item, activeCatId);
     }
 
     function openEditModal() { eR.value = activeItem.r; eP.value = activeItem.p; eW.value = activeItem.w; eRe.value = activeItem.re; editModal.classList.remove('hidden'); }
     function closeEditModal() { editModal.classList.add('hidden'); }
     function applyEditModal() {
       activeItem = { ...activeItem, r: Math.max(1, +eR.value||1), p: Math.max(0, +eP.value||0), w: Math.max(5, +eW.value||10), re: Math.max(0, +eRe.value||0) };
-      closeEditModal(); startItem(activeItem, activeImg, activeCatId);
+      closeEditModal(); startItem(activeItem, activeCatId);
     }
     function quickAdjust(field, delta) { activeItem[field] = field === 'r' ? Math.max(1, activeItem.r + delta) : Math.max(0, activeItem[field] + delta); buildQueue(running, false); renderInterval(); }
 
     function buildQueue(autoPlay = true, silent = false) {
       activeTitle.textContent = activeItem.name;
       activeSpec.textContent = `${activeItem.r} Putaran • P ${activeItem.p}d • W ${activeItem.w}d • R ${activeItem.re}d`;
-      applyHeroBackground(activeImg, activeCatId);
+      applyHeroBackground(activeCatId);
       queue = [];
       for (let r = 1; r <= activeItem.r; r++) {
         if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r, tot:activeItem.r });
@@ -824,12 +905,12 @@
       tot = queue.reduce((a,b) => a+b.s, 0);
       qi = 0; rem = queue[0]?.s ?? 0; running = autoPlay; userPaused = !autoPlay;
       if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0].k); } }
+      else { clearInterval(ivId); }
       syncNativeTimerService(true);
     }
 
-    function startItem(item, img = '', catId = 'strength') {
+    function startItem(item, catId = 'strength') {
       activeItem = { ...item };
-      activeImg = img || '';
       activeCatId = catId || 'strength';
       openTab('interval');
       buildQueue(true, false);
@@ -842,13 +923,13 @@
         if (!running || userPaused || !queue.length) return;
         if (rem > 1) {
           rem--; tot = Math.max(0, tot-1);
-          if (rem <= 3) playBeep(880, 110, 0.22);
+          if (rem <= 3 && !document.hidden) playBeep(880, 110, 0.22);
         } else if (qi < queue.length - 1) {
           qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
           playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
           speakPhase(queue[qi].k); navigator.vibrate?.(160); pushPhaseNotification(queue[qi]);
         } else {
-          running = false; userPaused = false; clearInterval(ivId);
+          running = false; userPaused = true; clearInterval(ivId);
           playBeep(987, 160, 0.3);
           setTimeout(() => playBeep(1318, 280, 0.3), 180);
           stopNativeTimerService();
@@ -873,6 +954,7 @@
       renderInterval();
       syncNativeTimerService(true);
     }
+
     function stepPhase(d) {
       const n = qi + d;
       if (n >= 0 && n < queue.length) {
