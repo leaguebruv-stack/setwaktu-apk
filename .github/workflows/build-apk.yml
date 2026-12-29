@@ -27,12 +27,6 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Generate Android icons
-        run: |
-          if [ -f "assets/icon.png" ]; then
-            npx @capacitor/assets generate --android --iconBackgroundColor '#11151c' --iconBackgroundColorDark '#11151c'
-          fi
-
       - name: Add Android platform if missing
         run: |
           if [ ! -d "android" ]; then
@@ -46,6 +40,13 @@ jobs:
         run: |
           if [ -d "native-android/src" ]; then
             cp -rf native-android/src/* android/app/src/
+          fi
+
+      - name: Generate Android icons
+        run: |
+          if [ -f "assets/icon.png" ]; then
+            npx @capacitor/assets generate --android --iconBackgroundColor '#11151c' --iconBackgroundColorDark '#11151c'
+            ls -la android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/mipmap-xxxhdpi || true
           fi
 
       - name: Inject FileProvider, service & install permission into AndroidManifest.xml
