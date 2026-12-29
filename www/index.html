@@ -146,7 +146,7 @@
       border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
       background-color: #171216;
       background-size: cover;
-      background-position: center center; transition: background-image 0.35s ease;
+      background-position: center 30%; transition: background-image 0.35s ease;
     }
     .hero-art {
       position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -282,7 +282,7 @@
       cursor: pointer; transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
     }
     .qa-btn:active { transform: scale(0.95); }
-    .qa-btn.is-on { border-color: var(--accent, #ff6b2b); background: rgba(255, 107, 43, 0.14); color: var(--accent, #ff6b2b); }
+    .qa-btn.is-on { border-color: var(--accent, #ff6b2b); background: var(--accent-soft); color: var(--accent, #ff6b2b); }
     .qa-btn .qa-ico { font-size: 0.95rem; line-height: 1; }
     .lock-overlay {
       position: fixed; inset: 0; z-index: 9000;
@@ -596,6 +596,10 @@
             </select>
           </div>
           <div class="set-item">
+            <div><strong data-i18n="halfwayTitle">Peringatan Setengah Jalan</strong><div style="font-size:0.72rem;color:var(--muted);" data-i18n="halfwayDesc">Beep &amp; suara saat fase Kerja mencapai 50%</div></div>
+            <input type="checkbox" id="halfwayChk" checked onchange="onHalfwayToggle(this.checked)" />
+          </div>
+          <div class="set-item">
             <div><strong data-i18n="hapticTitle">Getaran (Haptic)</strong><div style="font-size:0.72rem;color:var(--muted);" data-i18n="hapticDesc">Getar halus saat fase latihan berganti</div></div>
             <input type="checkbox" id="hapticChk" checked onchange="onHapticToggle(this.checked)" />
           </div>
@@ -684,7 +688,7 @@
         lockTitle: 'Layar Terkunci', lockDesc: 'Ketuk tombol di bawah untuk membuka kontrol timer.', unlockBtn: 'Buka Kunci',
         countdownTitle: 'Hitungan Mundur Akhir Fase', countdownDesc: 'Bunyi beep di detik terakhir sebelum ganti fase',
         cdOff: 'Mati', cd3: '3 detik', cd5: '5 detik',
-        hapticTitle: 'Getaran (Haptic)', hapticDesc: 'Getar halus saat fase latihan berganti',
+        halfwayTitle: 'Peringatan Setengah Jalan', halfwayDesc: 'Beep & suara saat fase Kerja mencapai 50%', halfwayCueText: 'Setengah jalan!', hapticTitle: 'Getaran (Haptic)', hapticDesc: 'Getar halus saat fase latihan berganti',
         wakeLockTitle: 'Layar Tetap Menyala', wakeLockDesc: 'Cegah layar redup atau mati saat interval aktif',
         backupTitle: 'Cadangkan Data Lokal', backupDesc: 'Ekspor atau impor preset & riwayat (JSON)',
         exportBtn: 'Ekspor', importBtn: 'Impor',
@@ -718,7 +722,7 @@
         lockTitle: 'Screen Locked', lockDesc: 'Tap the button below to unlock timer controls.', unlockBtn: 'Unlock',
         countdownTitle: 'End-of-Phase Countdown', countdownDesc: 'Beep during the final seconds before phase change',
         cdOff: 'Off', cd3: '3 sec', cd5: '5 sec',
-        hapticTitle: 'Vibration (Haptic)', hapticDesc: 'Gentle vibration when workout phases change',
+        halfwayTitle: 'Halfway Cue', halfwayDesc: 'Beep & voice cue when Work phase hits 50%', halfwayCueText: 'Halfway there!', hapticTitle: 'Vibration (Haptic)', hapticDesc: 'Gentle vibration when workout phases change',
         wakeLockTitle: 'Keep Screen On', wakeLockDesc: 'Prevent screen dimming while interval is active',
         backupTitle: 'Local Data Backup', backupDesc: 'Export or import presets & history (JSON)',
         exportBtn: 'Export', importBtn: 'Import',
@@ -1027,20 +1031,36 @@
       }
     }
 
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || '#ff5722').replace('#', '');
+      const n = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
     function applyCustomColors() {
       const bg = colBg.value, acc = colAccent.value, txt = colText.value;
-      document.documentElement.style.setProperty('--bg', bg);
-      document.documentElement.style.setProperty('--surface', `color-mix(in srgb, ${bg} 86%, ${txt} 14%)`);
-      document.documentElement.style.setProperty('--surface-2', `color-mix(in srgb, ${bg} 76%, ${txt} 24%)`);
-      document.documentElement.style.setProperty('--accent', acc);
-      document.documentElement.style.setProperty('--accent-soft', `color-mix(in srgb, ${acc} 20%, transparent)`);
-      document.documentElement.style.setProperty('--text', txt);
+      const surface = `color-mix(in srgb, ${bg} 86%, ${txt} 14%)`;
+      const surface2 = `color-mix(in srgb, ${bg} 76%, ${txt} 24%)`;
+      const accentSoft = hexToRgba(acc, 0.16);
+      const muted = hexToRgba(txt, 0.68);
+      const border = hexToRgba(txt, 0.14);
+      [document.documentElement, document.body].forEach(el => {
+        el.style.setProperty('--bg', bg);
+        el.style.setProperty('--surface', surface);
+        el.style.setProperty('--surface-2', surface2);
+        el.style.setProperty('--accent', acc);
+        el.style.setProperty('--accent-soft', accentSoft);
+        el.style.setProperty('--text', txt);
+        el.style.setProperty('--muted', muted);
+        el.style.setProperty('--border', border);
+      });
+      document.body.dataset.mode = 'custom';
       btnDark.classList.remove('active'); btnLight.classList.remove('active'); btnCustomColor.classList.add('active');
       localStorage.setItem('sw_colors', JSON.stringify({ bg, acc, txt }));
     }
 
     function setMode(m) {
-      ['--bg','--surface','--surface-2','--accent','--accent-soft','--text'].forEach(p => document.documentElement.style.removeProperty(p));
+      ['--bg','--surface','--surface-2','--accent','--accent-soft','--text','--muted','--border'].forEach(p => { document.documentElement.style.removeProperty(p); document.body.style.removeProperty(p); });
       document.body.dataset.mode = m;
       btnDark.classList.toggle('active', m === 'dark');
       btnLight.classList.toggle('active', m === 'light');
@@ -1246,6 +1266,17 @@
         if (!running || userPaused || !queue.length) return;
         if (rem > 1) {
           rem--; tot = Math.max(0, tot-1);
+          if (halfwayEnabled && queue[qi]?.k === 'WORK' && queue[qi].s >= 10 && rem === Math.floor(queue[qi].s / 2)) {
+            if (!quickMuted) {
+              playBeep(1046, 130, 0.25);
+              if (voiceChk.checked) {
+                const hwTxt = t('halfwayCueText');
+                if (window.SetWaktuNative?.speakText) try { window.SetWaktuNative.speakText(hwTxt, lang === 'en' ? 'en-US' : 'id-ID'); } catch (_) {}
+                else if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(hwTxt); u.lang = lang === 'en' ? 'en-US' : 'id-ID'; window.speechSynthesis.speak(u); }
+              }
+            }
+            triggerHaptic(90);
+          }
           if (countdownSec > 0 && rem <= countdownSec && !document.hidden && !quickMuted) playBeep(880, 110, 0.22);
         } else if (qi < queue.length - 1) {
           qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
@@ -1495,6 +1526,7 @@
     let quickMuted = localStorage.getItem('sw_muted') === '1';
     let touchLocked = false;
     let countdownSec = Number(localStorage.getItem('sw_cd') ?? 3);
+    let halfwayEnabled = localStorage.getItem('sw_halfway') !== '0';
     let hapticEnabled = localStorage.getItem('sw_haptic') !== '0';
     let wakeLockEnabled = localStorage.getItem('sw_wakelock') !== '0';
 
@@ -1541,6 +1573,10 @@
       countdownSec = Number(val) || 0;
       localStorage.setItem('sw_cd', String(countdownSec));
     }
+    function onHalfwayToggle(checked) {
+      halfwayEnabled = Boolean(checked);
+      localStorage.setItem('sw_halfway', halfwayEnabled ? '1' : '0');
+    }
     function onHapticToggle(checked) {
       hapticEnabled = Boolean(checked);
       localStorage.setItem('sw_haptic', hapticEnabled ? '1' : '0');
@@ -1555,7 +1591,7 @@
     function exportLocalData() {
       const payload = {
         app: 'SetWaktu',
-        version: '1.0.9',
+        version: '1.1.0',
         exportedAt: new Date().toISOString(),
         presets: JSON.parse(localStorage.getItem('sw_custom_presets') || '[]'),
         history: JSON.parse(localStorage.getItem('sw_hist') || '[]'),
@@ -1592,6 +1628,7 @@
 
     // Init v1.0.5 settings UI
     const cdEl = document.getElementById('countdownSel'); if (cdEl) cdEl.value = String(countdownSec);
+    const hwEl = document.getElementById('halfwayChk'); if (hwEl) hwEl.checked = halfwayEnabled;
     const hapEl = document.getElementById('hapticChk'); if (hapEl) hapEl.checked = hapticEnabled;
     const wlEl = document.getElementById('wakeLockChk'); if (wlEl) wlEl.checked = wakeLockEnabled;
     updateQuickMuteUI();
