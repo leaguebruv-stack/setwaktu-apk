@@ -1036,6 +1036,7 @@
 
     function runIntervalLoop() {
       clearInterval(ivId);
+      requestWakeLock();
       ivId = setInterval(() => {
         if (!running || userPaused || !queue.length) return;
         if (rem > 1) {
@@ -1046,7 +1047,7 @@
           playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
           speakPhase(queue[qi].k); navigator.vibrate?.(160); pushPhaseNotification(queue[qi]);
         } else {
-          running = false; userPaused = true; clearInterval(ivId);
+          running = false; userPaused = true; clearInterval(ivId); releaseWakeLock();
           playBeep(987, 160, 0.3);
           setTimeout(() => playBeep(1318, 280, 0.3), 180);
           stopNativeTimerService();
@@ -1067,6 +1068,7 @@
         runIntervalLoop();
       } else {
         clearInterval(ivId);
+        releaseWakeLock();
       }
       renderInterval();
       syncNativeTimerService(true);
@@ -1076,6 +1078,7 @@
       const n = qi + d;
       if (n >= 0 && n < queue.length) {
         qi = n; rem = queue[qi].s;
+        tot = rem + queue.slice(qi + 1).reduce((sum, phase) => sum + phase.s, 0);
         playBeep(880, 120, 0.22);
         speakPhase(queue[qi].k);
         renderInterval();
@@ -1202,20 +1205,70 @@
       }
     }
 
-    function logSession() { history.unshift({ name: activeTitle.textContent, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast('Tersimpan'); }
-    function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${h.name}</strong><span>${h.date}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
+    function logSession() { history.unshift({ name: activeTitle.textContent, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast(lang === 'id' ? 'Sesi tersimpan' : 'Session saved'); }
+    function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${escapeHtml(h.name)}</strong><span>${escapeHtml(h.date)}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
 
-    let swMs = 0, swRun = false, swId = null, laps = [];
-    function toggleSw() { swRun = !swRun; swStartBtn.textContent = swRun ? t('pause') : t('start'); if (swRun) swId = setInterval(() => { swMs += 100; swDisplay.textContent = `${String(Math.floor(swMs/60000)).padStart(2,'0')}:${String(Math.floor((swMs%60000)/1000)).padStart(2,'0')}.${Math.floor((swMs%1000)/100)}`; }, 100); else clearInterval(swId); }
-    function lapSw() { laps.unshift(`${t('lap')} #${laps.length+1} — ${swDisplay.textContent}`); lapList.innerHTML = laps.map(x => `<div class="card" style="margin-bottom:6px;">${x}</div>`).join(''); }
-    function resetSw() { swRun = false; clearInterval(swId); swMs = 0; laps = []; swStartBtn.textContent = t('start'); swDisplay.textContent = '00:00.0'; lapList.innerHTML = ''; }
+    let swMs = 0, swRun = false, swId = null, swStartTs = 0, laps = [];
+    function renderSw() { swDisplay.textContent = `${String(Math.floor(swMs/60000)).padStart(2,'0')}:${String(Math.floor((swMs%60000)/1000)).padStart(2,'0')}.${Math.floor((swMs%1000)/100)}`; }
+    function toggleSw() {
+      swRun = !swRun;
+      swStartBtn.textContent = swRun ? t('pause') : t('start');
+      if (swRun) {
+        swStartTs = Date.now() - swMs;
+        swId = setInterval(() => { swMs = Date.now() - swStartTs; renderSw(); }, 100);
+      } else {
+        swMs = Date.now() - swStartTs;
+        clearInterval(swId);
+        renderSw();
+      }
+    }
+    function lapSw() { laps.unshift(`${t('lap')} #${laps.length+1} — ${swDisplay.textContent}`); lapList.innerHTML = laps.map(x => `<div class="card" style="margin-bottom:6px;">${escapeHtml(x)}</div>`).join(''); }
+    function resetSw() { swRun = false; clearInterval(swId); swMs = 0; swStartTs = 0; laps = []; swStartBtn.textContent = t('start'); swDisplay.textContent = '00:00.0'; lapList.innerHTML = ''; }
 
-    let stRem = 300, stRun = false, stId = null;
-    function toggleSimpleTimer() { if (!stRun && stRem === 300) stRem = Math.max(1, (+stMin.value||0)*60 + (+stSec.value||0)); stRun = !stRun; stBtn.textContent = stRun ? t('pause') : t('start'); if (stRun) stId = setInterval(() => { if (stRem > 0) { stRem--; stDisplay.textContent = fmt(stRem); } else { stRun = false; stBtn.textContent = t('start'); clearInterval(stId); playBeep(1174, 240, 0.3); } }, 1000); else clearInterval(stId); }
-    function resetSimpleTimer() { stRun = false; clearInterval(stId); stBtn.textContent = t('start'); stRem = (+stMin.value||0)*60 + (+stSec.value||0); stDisplay.textContent = fmt(stRem); }
+    let stRem = 300, stRun = false, stId = null, stDirty = true;
+    function syncSimpleTimerInputs() {
+      if (stRun) return;
+      stRem = Math.max(1, (+stMin.value || 0) * 60 + (+stSec.value || 0));
+      stDisplay.textContent = fmt(stRem);
+      stDirty = false;
+    }
+    stMin?.addEventListener('input', () => { stDirty = true; if (!stRun) syncSimpleTimerInputs(); });
+    stSec?.addEventListener('input', () => { stDirty = true; if (!stRun) syncSimpleTimerInputs(); });
+    function toggleSimpleTimer() {
+      if (!stRun && (stDirty || stRem <= 0)) syncSimpleTimerInputs();
+      stRun = !stRun;
+      stBtn.textContent = stRun ? t('pause') : t('start');
+      if (stRun) {
+        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume().catch(() => {});
+        stId = setInterval(() => {
+          if (stRem > 0) { stRem--; stDisplay.textContent = fmt(stRem); }
+          else { stRun = false; stDirty = true; stBtn.textContent = t('start'); clearInterval(stId); playBeep(1174, 240, 0.3); navigator.vibrate?.(200); }
+        }, 1000);
+      } else {
+        clearInterval(stId);
+      }
+    }
+    function resetSimpleTimer() {
+      stRun = false; clearInterval(stId);
+      stBtn.textContent = t('start');
+      stRem = Math.max(1, (+stMin.value || 0) * 60 + (+stSec.value || 0));
+      stDirty = false;
+      stDisplay.textContent = fmt(stRem);
+    }
 
     async function openCoffee() { const b = window.Capacitor?.Plugins?.Browser; if (b?.open) await b.open({ url: COFFEE_URL }); else window.open(COFFEE_URL, '_blank', 'noopener'); }
     async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: COFFEE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.' }); else { navigator.clipboard?.writeText(COFFEE_URL); showToast('Tautan disalin'); } }
+    let wakeLockObj = null;
+    async function requestWakeLock() {
+      try { if ('wakeLock' in navigator && !wakeLockObj) wakeLockObj = await navigator.wakeLock.request('screen'); } catch (_) {}
+    }
+    function releaseWakeLock() {
+      try { if (wakeLockObj) { wakeLockObj.release(); wakeLockObj = null; } } catch (_) {}
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && running && !userPaused) requestWakeLock();
+      else if (document.hidden) releaseWakeLock();
+    });
     function submitFeedback() { const msg = fbInput.value.trim(); if (!msg) return; const arr = JSON.parse(localStorage.getItem('sw_fb') || '[]'); arr.unshift({ msg, at: new Date().toISOString() }); localStorage.setItem('sw_fb', JSON.stringify(arr)); fbInput.value = ''; fbArea.classList.add('hidden'); showToast('Masukan tersimpan'); }
 
     const savedVoice = localStorage.getItem('sw_voice');

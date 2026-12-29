@@ -69,9 +69,11 @@ public class TimerForegroundService extends Service {
             if (!running) {
                 return;
             }
+            int prevRem = remainingSec;
             long diffMs = targetEndElapsedMs - SystemClock.elapsedRealtime();
             remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
-            totalRemainingSec = remainingSec;
+            int delta = Math.max(0, prevRem - remainingSec);
+            totalRemainingSec = Math.max(remainingSec, totalRemainingSec - delta);
             persistState();
             updateNotification();
             if (remainingSec > 0) {
@@ -194,11 +196,13 @@ public class TimerForegroundService extends Service {
 
     private void pauseFromNotification(long now) {
         if (targetEndElapsedMs > 0L) {
+            int prevRem = remainingSec;
             long diffMs = targetEndElapsedMs - now;
             remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
+            int delta = Math.max(0, prevRem - remainingSec);
+            totalRemainingSec = Math.max(remainingSec, totalRemainingSec - delta);
         }
         running = false;
-        totalRemainingSec = remainingSec;
         awaitingPausedSync = true;
         awaitingRunningSync = false;
         targetEndElapsedMs = 0L;
