@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SetWaktu</string>
+    <string name="title_activity_main">SetWaktu</string>
+    <string name="package_name">id.setwaktu.app</string>
+    <string name="custom_url_scheme">id.setwaktu.app</string>
+</resources>
