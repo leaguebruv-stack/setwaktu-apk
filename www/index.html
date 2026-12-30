@@ -620,9 +620,11 @@
 
       <!-- TOOLS (STOPWATCH + TIMER) -->
       <section id="tab-tools" class="tab-panel scroll-tab hidden" style="padding-top:64px;">
-        <div class="tools-seg">
+        <div class="tools-seg" style="grid-template-columns:repeat(4,1fr);">
           <button id="segSwBtn" class="active" onclick="switchTool('sw')" data-i18n="navSw">Stopwatch</button>
           <button id="segTmBtn" onclick="switchTool('tm')" data-i18n="navTimer">Timer</button>
+          <button id="segEmomBtn" onclick="switchTool('emom')">EMOM</button>
+          <button id="segAmrapBtn" onclick="switchTool('amrap')">AMRAP</button>
         </div>
 
         <div id="toolSwPanel">
@@ -636,6 +638,42 @@
             <button class="mini-btn" style="margin-top:8px;width:100%;" onclick="resetSw()" data-i18n="reset"></button>
           </div>
           <div id="lapList" style="margin-top:10px;"></div>
+        </div>
+
+        
+        <div id="toolEmomPanel" class="hidden">
+          <div class="card" style="text-align:center;padding:22px 14px;">
+            <div class="sport-font" style="color:var(--muted);">EMOM (Every Minute On The Minute)</div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Menit <strong id="emomRound">1</strong> / <span id="emomTotalMin">10</span></div>
+            <div class="hero-clock" id="emomDisplay" style="color:var(--text);text-shadow:none;font-size:clamp(3.2rem,14vw,4.6rem);">01:00</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
+              <label style="font-size:0.78rem;color:var(--muted);">Durasi (menit):</label>
+              <input id="emomMinInput" type="number" min="1" max="60" value="10" style="width:68px;text-align:center;" onchange="resetEmom()" />
+            </div>
+            <div class="grid-2">
+              <button class="cta" id="emomStartBtn" onclick="toggleEmom()">Mulai</button>
+              <button class="seg-btn" onclick="resetEmom()">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="toolAmrapPanel" class="hidden">
+          <div class="card" style="text-align:center;padding:22px 14px;">
+            <div class="sport-font" style="color:var(--muted);">AMRAP (As Many Rounds As Possible)</div>
+            <div class="hero-clock" id="amrapDisplay" style="color:var(--text);text-shadow:none;font-size:clamp(3.2rem,14vw,4.6rem);">10:00</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
+              <label style="font-size:0.78rem;color:var(--muted);">Durasi (menit):</label>
+              <input id="amrapMinInput" type="number" min="1" max="90" value="10" style="width:68px;text-align:center;" onchange="resetAmrap()" />
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;">
+              <span style="font-size:0.86rem;color:var(--muted);">Putaran Selesai: <strong id="amrapRounds" style="color:var(--accent);font-size:1.2rem;">0</strong></span>
+              <button class="mini-btn" style="padding:6px 12px;" onclick="addAmrapRound()">+1 Round</button>
+            </div>
+            <div class="grid-2">
+              <button class="cta" id="amrapStartBtn" onclick="toggleAmrap()">Mulai</button>
+              <button class="seg-btn" onclick="resetAmrap()">Reset</button>
+            </div>
+          </div>
         </div>
 
         <div id="toolTmPanel" class="hidden">
@@ -667,10 +705,15 @@
           </div>
           <div class="goal-bar"><div class="goal-fill" id="weeklyGoalFill"></div></div>
         </div>
-        <div class="stats-row">
+        <div class="stats-row" style="grid-template-columns:repeat(4,1fr);gap:6px;">
           <div class="stat-box"><div class="stat-v" id="statSessions">0</div><div class="stat-l" data-i18n="statSessions">Sesi</div></div>
           <div class="stat-box"><div class="stat-v" id="statMinutes">0</div><div class="stat-l" data-i18n="statMinutes">Menit</div></div>
-          <div class="stat-box"><div class="stat-v" id="statDays">0</div><div class="stat-l" data-i18n="statDays">Hari Aktif</div></div>
+          <div class="stat-box"><div class="stat-v" id="statStreak">0</div><div class="stat-l">Streak 🔥</div></div>
+          <div class="stat-box"><div class="stat-v" id="statMonthMin">0</div><div class="stat-l">Bulan Ini</div></div>
+        </div>
+        <div class="card" id="catBreakdownCard" style="margin-bottom:10px;">
+          <div class="row-between" style="margin-bottom:6px;"><strong style="font-size:0.82rem;">Ringkasan Kategori</strong><span id="statDays" style="font-size:0.74rem;color:var(--muted);">0 Hari Aktif</span></div>
+          <div id="catBreakdownBox" style="display:flex;flex-direction:column;gap:6px;font-size:0.76rem;color:var(--muted);">Belum ada data kategori.</div>
         </div>
         <div class="card">
           <div class="row-between" style="margin-bottom:8px;">
@@ -717,6 +760,10 @@
           <div class="set-item">
             <div><strong data-i18n="voiceCue"></strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="voiceDesc"></div></div>
             <input type="checkbox" id="voiceChk" checked onchange="onVoiceToggle(this.checked)" />
+          </div>
+          <div class="set-item" style="padding-top:8px;">
+            <div><strong>Tes Suara & Audio Ducking</strong><div style="font-size:0.74rem;color:var(--muted);">Uji volume beep tanpa memutus musik latar</div></div>
+            <button class="mini-btn" onclick="quickTestSound()">▶ Test</button>
           </div>
           <div class="set-item">
             <div><strong data-i18n="notifSetting"></strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="notifDesc"></div></div>
@@ -794,6 +841,10 @@
         <div><label data-i18n="prepSec"></label><input id="eP" type="number" min="0" /></div>
         <div><label data-i18n="workSec"></label><input id="eW" type="number" min="5" /></div>
         <div><label data-i18n="restSec"></label><input id="eRe" type="number" min="0" /></div>
+        <div><label>Sets / Cycles</label><input id="eSets" type="number" min="1" value="1" /></div>
+        <div><label>Rest antar Set (d)</label><input id="eSetRest" type="number" min="0" value="0" /></div>
+        <div><label>Cool-Down (d)</label><input id="eCool" type="number" min="0" value="0" /></div>
+        <div><label>Label per Round</label><input id="eLabels" type="text" placeholder="Push-Up, Squat, Plank" /></div>
       </div>
       <button class="cta" style="margin-top:12px;" onclick="applyEditModal()" data-i18n="applyBtn"></button>
     </div>
@@ -1271,10 +1322,57 @@
       if (name === 'history') updateStatsUI();
     }
     function switchTool(mode) {
-      document.getElementById('toolSwPanel')?.classList.toggle('hidden', mode !== 'sw');
-      document.getElementById('toolTmPanel')?.classList.toggle('hidden', mode !== 'tm');
-      document.getElementById('segSwBtn')?.classList.toggle('active', mode === 'sw');
-      document.getElementById('segTmBtn')?.classList.toggle('active', mode === 'tm');
+      ['sw', 'tm', 'emom', 'amrap'].forEach(m => {
+        const pId = m === 'sw' ? 'toolSwPanel' : m === 'tm' ? 'toolTmPanel' : m === 'emom' ? 'toolEmomPanel' : 'toolAmrapPanel';
+        const bId = m === 'sw' ? 'segSwBtn' : m === 'tm' ? 'segTmBtn' : m === 'emom' ? 'segEmomBtn' : 'segAmrapBtn';
+        document.getElementById(pId)?.classList.toggle('hidden', mode !== m);
+        document.getElementById(bId)?.classList.toggle('active', mode === m);
+      });
+    }
+    // --- EMOM ---
+    let emomId = null, emomRunning = false, emomSec = 60, emomCurRound = 1, emomTotal = 10;
+    function updateEmomUI() {
+      const d = document.getElementById('emomDisplay'); if (d) d.textContent = fmt(emomSec);
+      const r = document.getElementById('emomRound'); if (r) r.textContent = String(emomCurRound);
+      const tot = document.getElementById('emomTotalMin'); if (tot) tot.textContent = String(emomTotal);
+      const b = document.getElementById('emomStartBtn'); if (b) b.textContent = emomRunning ? t('pause') : t('start');
+    }
+    function resetEmom() {
+      clearInterval(emomId); emomRunning = false;
+      emomTotal = Math.max(1, Math.min(60, +document.getElementById('emomMinInput')?.value || 10));
+      emomCurRound = 1; emomSec = 60; updateEmomUI();
+    }
+    function toggleEmom() {
+      if (emomRunning) { clearInterval(emomId); emomRunning = false; updateEmomUI(); return; }
+      emomRunning = true; updateEmomUI();
+      emomId = setInterval(() => {
+        if (emomSec > 1) { emomSec--; if (emomSec <= 3) playBeep(880, 100, 0.22); }
+        else if (emomCurRound < emomTotal) { emomCurRound++; emomSec = 60; playBeep(1040, 220, 0.28); }
+        else { clearInterval(emomId); emomRunning = false; emomSec = 0; playBeep(1200, 420, 0.3); showToast('EMOM Selesai!'); }
+        updateEmomUI();
+      }, 1000);
+    }
+    // --- AMRAP ---
+    let amrapId = null, amrapRunning = false, amrapSec = 600, amrapRoundsVal = 0;
+    function updateAmrapUI() {
+      const d = document.getElementById('amrapDisplay'); if (d) d.textContent = fmt(amrapSec);
+      const r = document.getElementById('amrapRounds'); if (r) r.textContent = String(amrapRoundsVal);
+      const b = document.getElementById('amrapStartBtn'); if (b) b.textContent = amrapRunning ? t('pause') : t('start');
+    }
+    function resetAmrap() {
+      clearInterval(amrapId); amrapRunning = false;
+      const mins = Math.max(1, Math.min(90, +document.getElementById('amrapMinInput')?.value || 10));
+      amrapSec = mins * 60; amrapRoundsVal = 0; updateAmrapUI();
+    }
+    function addAmrapRound() { amrapRoundsVal++; updateAmrapUI(); playBeep(740, 80, 0.16); }
+    function toggleAmrap() {
+      if (amrapRunning) { clearInterval(amrapId); amrapRunning = false; updateAmrapUI(); return; }
+      amrapRunning = true; updateAmrapUI();
+      amrapId = setInterval(() => {
+        if (amrapSec > 1) { amrapSec--; if (amrapSec <= 3) playBeep(880, 100, 0.22); }
+        else { clearInterval(amrapId); amrapRunning = false; amrapSec = 0; playBeep(1200, 420, 0.3); showToast(`AMRAP Selesai! (${amrapRoundsVal} Rounds)`); }
+        updateAmrapUI();
+      }, 1000);
     }
     function openCustomModal() { document.getElementById('customModal')?.classList.remove('hidden'); }
     function closeCustomModal() { document.getElementById('customModal')?.classList.add('hidden'); }
@@ -1285,19 +1383,70 @@
       } catch (_) {}
       try { navigator.vibrate?.(ms); } catch (_) {}
     }
+    function quickTestSound() {
+      playBeep(880, 160, 0.25);
+      showToast('🔊 Beep dites dengan audio ducking');
+    }
+    function shareSessionCard(name, sec, rounds) {
+      const c = document.createElement('canvas'); c.width = 720; c.height = 420;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0F131A'; ctx.fillRect(0, 0, 720, 420);
+      ctx.strokeStyle = '#FF5722'; ctx.lineWidth = 6; ctx.strokeRect(20, 20, 680, 380);
+      ctx.fillStyle = '#94A3B8'; ctx.font = 'bold 24px sans-serif'; ctx.fillText('SETWAKTU WORKOUT SUMMARY', 50, 78);
+      ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 42px sans-serif'; ctx.fillText(String(name || 'Workout').slice(0, 26), 50, 160);
+      ctx.fillStyle = '#FF5722'; ctx.font = 'bold 88px sans-serif'; ctx.fillText(fmt(sec || 0), 50, 280);
+      ctx.fillStyle = '#E2E8F0'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(`${rounds || 1} Putaran • Selesai!`, 50, 345);
+      c.toBlob(blob => {
+        if (!blob) return;
+        const f = new File([blob], 'setwaktu-summary.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) {
+          navigator.share({ files: [f], title: 'SetWaktu Workout', text: `Selesai ${name} • ${fmt(sec || 0)}` }).catch(() => {});
+        } else {
+          const url = URL.createObjectURL(blob); const a = document.createElement('a');
+          a.href = url; a.download = 'setwaktu-summary.png'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          showToast('Gambar ringkasan diunduh');
+        }
+      });
+    }
     function updateStatsUI() {
       const hist = Array.isArray(history) ? history : [];
       const sessEl = document.getElementById('statSessions');
       const minEl = document.getElementById('statMinutes');
       const dayEl = document.getElementById('statDays');
+      const streakEl = document.getElementById('statStreak');
+      const monthEl = document.getElementById('statMonthMin');
+      const catBox = document.getElementById('catBreakdownBox');
       if (sessEl) sessEl.textContent = String(hist.length);
       if (minEl) {
         const totalSec = hist.reduce((s, h) => s + (Number(h.sec) || 0), 0);
         minEl.textContent = String(Math.round(totalSec / 60));
       }
-      if (dayEl) {
-        const uniqueDays = new Set(hist.map(h => (h.at || '').slice(0, 10)).filter(Boolean));
-        dayEl.textContent = String(uniqueDays.size);
+      const uniqueDays = Array.from(new Set(hist.map(h => (h.at || '').slice(0, 10)).filter(Boolean))).sort().reverse();
+      if (dayEl) dayEl.textContent = `${uniqueDays.length} Hari Aktif`;
+      if (streakEl) {
+        let streak = 0; const d = new Date();
+        for (let i = 0; i < 365; i++) {
+          const iso = d.toISOString().slice(0, 10);
+          if (uniqueDays.includes(iso)) { streak++; d.setDate(d.getDate() - 1); }
+          else if (i === 0) { d.setDate(d.getDate() - 1); }
+          else break;
+        }
+        streakEl.textContent = String(streak);
+      }
+      if (monthEl) {
+        const ym = new Date().toISOString().slice(0, 7);
+        const mSec = hist.filter(h => (h.at || '').startsWith(ym)).reduce((s, h) => s + (Number(h.sec) || 0), 0);
+        monthEl.textContent = String(Math.round(mSec / 60));
+      }
+      if (catBox) {
+        if (!hist.length) { catBox.textContent = 'Belum ada data kategori.'; return; }
+        const counts = {};
+        hist.forEach(h => { const k = h.cat || 'strength'; counts[k] = (counts[k] || 0) + 1; });
+        const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        catBox.innerHTML = entries.map(([k, v]) => {
+          const pct = Math.round((v / hist.length) * 100);
+          return `<div><div class="row-between" style="margin-bottom:2px;"><span style="text-transform:uppercase;color:var(--text);font-weight:700;">${k}</span><span>${v} sesi (${pct}%)</span></div><div style="height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--accent);"></div></div></div>`;
+        }).join('');
       }
     }
     function clearHistory() {
@@ -1417,24 +1566,55 @@
       startItem(item, activeCatId);
     }
 
-    function openEditModal() { eR.value = activeItem.r; eP.value = activeItem.p; eW.value = activeItem.w; eRe.value = activeItem.re; editModal.classList.remove('hidden'); }
+    function openEditModal() {
+      eR.value = activeItem.r; eP.value = activeItem.p; eW.value = activeItem.w; eRe.value = activeItem.re;
+      document.getElementById('eSets').value = activeItem.sets || 1;
+      document.getElementById('eSetRest').value = activeItem.setRest || 0;
+      document.getElementById('eCool').value = activeItem.cool || 0;
+      document.getElementById('eLabels').value = activeItem.labels || '';
+      editModal.classList.remove('hidden');
+    }
     function closeEditModal() { editModal.classList.add('hidden'); }
     function applyEditModal() {
-      activeItem = { ...activeItem, r: Math.max(1, +eR.value||1), p: Math.max(0, +eP.value||0), w: Math.max(5, +eW.value||10), re: Math.max(0, +eRe.value||0) };
+      activeItem = {
+        ...activeItem,
+        r: Math.max(1, +eR.value||1),
+        p: Math.max(0, +eP.value||0),
+        w: Math.max(5, +eW.value||10),
+        re: Math.max(0, +eRe.value||0),
+        sets: Math.max(1, +document.getElementById('eSets').value||1),
+        setRest: Math.max(0, +document.getElementById('eSetRest').value||0),
+        cool: Math.max(0, +document.getElementById('eCool').value||0),
+        labels: (document.getElementById('eLabels').value || '').trim()
+      };
       closeEditModal(); startItem(activeItem, activeCatId);
     }
     function quickAdjust(field, delta) { activeItem[field] = field === 'r' ? Math.max(1, activeItem.r + delta) : Math.max(0, activeItem[field] + delta); buildQueue(running, false); renderInterval(); }
 
     function buildQueue(autoPlay = true, silent = false) {
+      const sets = Math.max(1, Number(activeItem.sets) || 1);
+      const setRest = Math.max(0, Number(activeItem.setRest) || 0);
+      const cool = Math.max(0, Number(activeItem.cool) || 0);
+      const labelArr = (activeItem.labels || '').split(',').map(s => s.trim()).filter(Boolean);
       activeTitle.textContent = activeItem.name;
-      activeSpec.textContent = `${activeItem.r} ${t('roundsWord')} • P ${activeItem.p}${t('secShort')} • W ${activeItem.w}${t('secShort')} • R ${activeItem.re}${t('secShort')}`;
+      const setTxt = sets > 1 ? ` • ${sets} Set` : '';
+      const coolTxt = cool > 0 ? ` • CD ${cool}${t('secShort')}` : '';
+      activeSpec.textContent = `${activeItem.r} ${t('roundsWord')}${setTxt} • P ${activeItem.p}${t('secShort')} • W ${activeItem.w}${t('secShort')} • R ${activeItem.re}${t('secShort')}${coolTxt}`;
       applyHeroBackground(activeCatId);
       queue = [];
-      for (let r = 1; r <= activeItem.r; r++) {
-        if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r, tot:activeItem.r });
-        queue.push({ k:'WORK', s:activeItem.w, r, tot:activeItem.r });
-        if (activeItem.re > 0 && r < activeItem.r) queue.push({ k:'REST', s:activeItem.re, r, tot:activeItem.r });
+      const totalRoundsAll = activeItem.r * sets;
+      let idxRound = 0;
+      for (let sIdx = 1; sIdx <= sets; sIdx++) {
+        for (let r = 1; r <= activeItem.r; r++) {
+          idxRound++;
+          if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r: idxRound, tot: totalRoundsAll });
+          const customLabel = labelArr.length ? labelArr[(r - 1) % labelArr.length] : '';
+          queue.push({ k:'WORK', s:activeItem.w, r: idxRound, tot: totalRoundsAll, customLabel });
+          if (activeItem.re > 0 && r < activeItem.r) queue.push({ k:'REST', s:activeItem.re, r: idxRound, tot: totalRoundsAll });
+        }
+        if (setRest > 0 && sIdx < sets) queue.push({ k:'REST', s:setRest, r: idxRound, tot: totalRoundsAll, customLabel: `SET REST (${sIdx}/${sets})` });
       }
+      if (cool > 0) queue.push({ k:'REST', s:cool, r: totalRoundsAll, tot: totalRoundsAll, customLabel: 'COOL-DOWN' });
       tot = queue.reduce((a,b) => a+b.s, 0);
       qi = 0; rem = queue[0]?.s ?? 0; workoutElapsedSec = 0; running = autoPlay; userPaused = !autoPlay; updateElapsedUI();
       if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0].k); } }
@@ -1522,7 +1702,7 @@
     function renderInterval() {
       const cur = queue[qi]; if (!cur) return;
       const col = cur.k === 'PREP' ? 'var(--prep)' : cur.k === 'REST' ? 'var(--rest)' : 'var(--work)';
-      phasePill.textContent = t(cur.k); phasePill.style.borderColor = col; barFill.style.background = col; playRing.style.borderColor = col;
+      phasePill.textContent = cur.customLabel ? cur.customLabel.toUpperCase() : t(cur.k); phasePill.style.borderColor = col; barFill.style.background = col; playRing.style.borderColor = col;
       playRing.textContent = (running && !userPaused) ? '❚❚' : '▶';
       heroClock.textContent = fmt(rem);
       heroClock.classList.add('pulse');
@@ -1705,7 +1885,7 @@
           <div style="min-width:0;flex:1;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong style="font-size:0.9rem;">${escapeHtml(h.name)}</strong>
-              <span class="hist-dur">⏱ ${durText}</span>
+              <span class="hist-dur">⏱ ${durText}</span><button class="mini-btn" style="padding:2px 7px;font-size:0.68rem;" onclick="event.stopPropagation();shareSessionCard('${escapeHtml(h.name).replace(/'/g,"\\'")}', ${Number(h.sec)||0}, ${Number(h.r)||1})">Share</button>
             </div>
             <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">${[roundsText, h.date].filter(Boolean).join(' • ')}</div>
             ${h.note ? `<div class="hist-note">"${escapeHtml(h.note)}"</div>` : ''}
@@ -1856,7 +2036,7 @@
     function buildBackupPayload() {
       return {
         app: 'SetWaktu',
-        version: '1.1.12',
+        version: '1.1.13',
         exportedAt: new Date().toISOString(),
         presets: Array.isArray(customList) ? customList : JSON.parse(localStorage.getItem('sw_custom') || '[]'),
         history: Array.isArray(history) ? history : JSON.parse(localStorage.getItem('sw_hist') || '[]'),

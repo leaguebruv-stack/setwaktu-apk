@@ -184,6 +184,35 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        
+        @JavascriptInterface
+        public void duckAudio(int durationMs) {
+            try {
+                android.media.AudioManager am = (android.media.AudioManager) getSystemService(android.content.Context.AUDIO_SERVICE);
+                if (am == null) return;
+                int dur = Math.max(120, Math.min(4000, durationMs));
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    android.media.AudioAttributes attrs = new android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build();
+                    android.media.AudioFocusRequest req = new android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                            .setAudioAttributes(attrs)
+                            .setWillPauseWhenDucked(false)
+                            .build();
+                    am.requestAudioFocus(req);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                        try { am.abandonAudioFocusRequest(req); } catch (Exception ignored) {}
+                    }, dur);
+                } else {
+                    am.requestAudioFocus(null, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                        try { am.abandonAudioFocus(null); } catch (Exception ignored) {}
+                    }, dur);
+                }
+            } catch (Exception ignored) {}
+        }
+
         public String getTimerState() {
             return getSharedPreferences(TimerForegroundService.STATE_PREFS, MODE_PRIVATE)
                     .getString(TimerForegroundService.STATE_JSON, "{}");
