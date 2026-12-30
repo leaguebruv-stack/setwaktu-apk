@@ -184,8 +184,6 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        
-        @JavascriptInterface
         public void duckAudio(int durationMs) {
             try {
                 android.media.AudioManager am = (android.media.AudioManager) getSystemService(android.content.Context.AUDIO_SERVICE);
@@ -213,6 +211,7 @@ public class MainActivity extends BridgeActivity {
             } catch (Exception ignored) {}
         }
 
+        @JavascriptInterface
         public String getTimerState() {
             return getSharedPreferences(TimerForegroundService.STATE_PREFS, MODE_PRIVATE)
                     .getString(TimerForegroundService.STATE_JSON, "{}");
