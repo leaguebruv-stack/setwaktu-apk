@@ -988,6 +988,7 @@
         round: cur.r,
         totalRounds: cur.tot,
         running: effectiveRunning,
+        themeMode: document.body.dataset.mode === 'light' ? 'light' : 'dark',
         colorHex: getPhaseColorHex(cur.k),
         nextColorHex: nxt ? getPhaseColorHex(nxt.k) : '#10B981',
         queueJson: JSON.stringify(queue.map(item => ({
@@ -1792,7 +1793,7 @@
     function exportLocalData() {
       const payload = {
         app: 'SetWaktu',
-        version: '1.1.6',
+        version: '1.1.7',
         exportedAt: new Date().toISOString(),
         presets: JSON.parse(localStorage.getItem('sw_custom_presets') || '[]'),
         history: JSON.parse(localStorage.getItem('sw_hist') || '[]'),

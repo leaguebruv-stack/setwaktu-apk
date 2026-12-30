@@ -47,6 +47,7 @@ public class TimerForegroundService extends Service {
     public static final String EXTRA_NEXT_COLOR_HEX = "nextColorHex";
     public static final String EXTRA_CMD = "cmd";
     public static final String EXTRA_QUEUE_JSON = "queueJson";
+    public static final String EXTRA_THEME_MODE = "themeMode";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private PowerManager.WakeLock wakeLock;
@@ -90,6 +91,7 @@ public class TimerForegroundService extends Service {
     private String colorHex = "#E53935";
     private String nextColorHex = "#8EF03C";
     private String queueJson = "";
+    private String themeMode = "dark";
     private org.json.JSONArray queueArray = new org.json.JSONArray();
 
     private final Runnable ticker = new Runnable() {
@@ -243,6 +245,8 @@ public class TimerForegroundService extends Service {
         running = incomingRunning;
         colorHex = safeColor(intent.getStringExtra(EXTRA_COLOR_HEX), "#E53935");
         nextColorHex = safeColor(intent.getStringExtra(EXTRA_NEXT_COLOR_HEX), "#8EF03C");
+        String incomingTheme = intent.getStringExtra(EXTRA_THEME_MODE);
+        if (incomingTheme != null && !incomingTheme.trim().isEmpty()) themeMode = incomingTheme.trim();
         String incomingQueueJson = intent.getStringExtra(EXTRA_QUEUE_JSON);
         if (incomingQueueJson != null && !incomingQueueJson.trim().isEmpty()) {
             try {
@@ -328,20 +332,70 @@ public class TimerForegroundService extends Service {
 
     private Notification buildNotification() {
         String pkg = getPackageName();
-        RemoteViews views = new RemoteViews(pkg, R.layout.notif_timer_plus);
+        boolean isLight = "light".equalsIgnoreCase(themeMode);
 
-        int phaseColor = parseColorSafe(colorHex, Color.parseColor("#FF5722"));
+        String pk = phaseKey != null ? phaseKey.toUpperCase(Locale.US) : "WORK";
+        int pillBg = R.drawable.bg_notif_pill_work;
+        int btnBg = R.drawable.bg_notif_btn_work;
+        int progBg = R.drawable.progress_notif_work;
+        int pillTextColor = Color.WHITE;
+        if (pk.contains("REST")) {
+            pillBg = R.drawable.bg_notif_pill_rest;
+            btnBg = R.drawable.bg_notif_btn_rest;
+            progBg = R.drawable.progress_notif_rest;
+        } else if (pk.contains("PREP")) {
+            pillBg = R.drawable.bg_notif_pill_prep;
+            btnBg = R.drawable.bg_notif_btn_prep;
+            progBg = R.drawable.progress_notif_prep;
+            pillTextColor = Color.parseColor("#111827");
+        }
+
+        int cardBg = isLight ? R.drawable.bg_notif_card_light : R.drawable.bg_notif_card;
+        int badgeBg = isLight ? R.drawable.bg_notif_badge_light : R.drawable.bg_notif_badge;
+        int stopBg = isLight ? R.drawable.bg_notif_btn_secondary_light : R.drawable.bg_notif_btn_secondary;
+        int clockColor = isLight ? Color.parseColor("#0F172A") : Color.WHITE;
+        int mutedColor = isLight ? Color.parseColor("#475569") : Color.parseColor("#94A3B8");
+        int roundTextColor = isLight ? Color.parseColor("#1E293B") : Color.parseColor("#E2E8F0");
+        int stopTextColor = isLight ? Color.parseColor("#0F172A") : Color.parseColor("#F8FAFC");
+
         int pct = phaseDurationSec > 0 ? Math.max(0, Math.min(100, (int) Math.round((remainingSec * 100.0) / phaseDurationSec))) : 0;
 
-        views.setTextViewText(R.id.notif_brand, "SETWAKTU");
-        views.setTextViewText(R.id.notif_round, round + " / " + totalRounds);
-        views.setTextViewText(R.id.notif_phase, phase);
-        views.setTextColor(R.id.notif_phase, Color.WHITE);
-        views.setTextViewText(R.id.notif_clock, formatMmSs(remainingSec));
-        views.setTextViewText(R.id.notif_next, nextPhase);
-        views.setProgressBar(R.id.notif_progress, 100, pct, false);
+        // Compact (collapsed / lock screen) view
+        RemoteViews compact = new RemoteViews(pkg, R.layout.notif_timer_compact);
+        compact.setInt(R.id.notif_root, "setBackgroundResource", cardBg);
+        compact.setTextViewText(R.id.notif_round, round + " / " + totalRounds);
+        compact.setTextColor(R.id.notif_round, mutedColor);
+        compact.setTextViewText(R.id.notif_phase, phase);
+        compact.setInt(R.id.notif_phase, "setBackgroundResource", pillBg);
+        compact.setTextColor(R.id.notif_phase, pillTextColor);
+        compact.setTextViewText(R.id.notif_clock, formatMmSs(remainingSec));
+        compact.setTextColor(R.id.notif_clock, clockColor);
+        compact.setProgressBar(R.id.notif_progress, 100, pct, false);
+        compact.setInt(R.id.notif_progress, "setProgressDrawable", progBg);
 
-        views.setTextViewText(R.id.notif_btn_toggle, running ? "Pause" : "Resume");
+        // Expanded view
+        RemoteViews expanded = new RemoteViews(pkg, R.layout.notif_timer_plus);
+        expanded.setInt(R.id.notif_root, "setBackgroundResource", cardBg);
+        expanded.setTextViewText(R.id.notif_brand, "SETWAKTU");
+        expanded.setTextColor(R.id.notif_brand, mutedColor);
+        expanded.setTextViewText(R.id.notif_round, round + " / " + totalRounds);
+        expanded.setInt(R.id.notif_round, "setBackgroundResource", badgeBg);
+        expanded.setTextColor(R.id.notif_round, roundTextColor);
+        expanded.setTextViewText(R.id.notif_phase, phase);
+        expanded.setInt(R.id.notif_phase, "setBackgroundResource", pillBg);
+        expanded.setTextColor(R.id.notif_phase, pillTextColor);
+        expanded.setTextViewText(R.id.notif_clock, formatMmSs(remainingSec));
+        expanded.setTextColor(R.id.notif_clock, clockColor);
+        expanded.setTextViewText(R.id.notif_next, nextPhase);
+        expanded.setTextColor(R.id.notif_next, mutedColor);
+        expanded.setProgressBar(R.id.notif_progress, 100, pct, false);
+        expanded.setInt(R.id.notif_progress, "setProgressDrawable", progBg);
+
+        expanded.setTextViewText(R.id.notif_btn_toggle, running ? "Pause" : "Resume");
+        expanded.setInt(R.id.notif_btn_toggle, "setBackgroundResource", btnBg);
+        expanded.setTextColor(R.id.notif_btn_toggle, pillTextColor);
+        expanded.setInt(R.id.notif_btn_stop, "setBackgroundResource", stopBg);
+        expanded.setTextColor(R.id.notif_btn_stop, stopTextColor);
 
         Intent openIntent = new Intent(this, MainActivity.class);
         openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -365,13 +419,13 @@ public class TimerForegroundService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        views.setOnClickPendingIntent(R.id.notif_btn_toggle, controlPi);
-        views.setOnClickPendingIntent(R.id.notif_btn_stop, stopPi);
+        expanded.setOnClickPendingIntent(R.id.notif_btn_toggle, controlPi);
+        expanded.setOnClickPendingIntent(R.id.notif_btn_stop, stopPi);
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_setwaktu)
-                .setCustomContentView(views)
-                .setCustomBigContentView(views)
+                .setCustomContentView(compact)
+                .setCustomBigContentView(expanded)
                 .setContentIntent(openPi)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -379,6 +433,11 @@ public class TimerForegroundService extends Service {
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setCategory(NotificationCompat.CATEGORY_WORKOUT);
+
+        try {
+            android.graphics.Bitmap iconBmp = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.ic_setwaktu_color);
+            if (iconBmp != null) builder.setLargeIcon(iconBmp);
+        } catch (Exception ignored) {}
 
         return builder.build();
     }
