@@ -80,6 +80,7 @@ public class TimerForegroundService extends Service {
     private int totalRemainingSec = 45;
     private boolean active = false;
     private int remainingSec = 45;
+    private int phaseDurationSec = 45;
     private int round = 1;
     private int totalRounds = 4;
     private boolean running = false;
@@ -112,6 +113,7 @@ public class TimerForegroundService extends Service {
                         phaseKey = safeString(nxtObj.optString("k"), "WORK");
                         phase = safeString(nxtObj.optString("label"), phaseKey);
                         remainingSec = Math.max(1, nxtObj.optInt("s", 1));
+                        phaseDurationSec = remainingSec;
                         round = Math.max(1, nxtObj.optInt("r", round));
                         totalRounds = Math.max(1, nxtObj.optInt("tot", totalRounds));
                         colorHex = safeColor(nxtObj.optString("colorHex"), colorHex);
@@ -234,6 +236,7 @@ public class TimerForegroundService extends Service {
         totalRemainingSec = Math.max(0, intent.getIntExtra(EXTRA_TOTAL_REMAINING_SEC, 0));
         nextPhase = safeString(intent.getStringExtra(EXTRA_NEXT_PHASE), "REST");
         remainingSec = Math.max(0, intent.getIntExtra(EXTRA_REMAINING_SEC, 0));
+        phaseDurationSec = Math.max(1, remainingSec);
         active = true;
         round = Math.max(1, intent.getIntExtra(EXTRA_ROUND, 1));
         totalRounds = Math.max(1, intent.getIntExtra(EXTRA_TOTAL_ROUNDS, 1));
@@ -328,15 +331,15 @@ public class TimerForegroundService extends Service {
         RemoteViews views = new RemoteViews(pkg, R.layout.notif_timer_plus);
 
         int phaseColor = parseColorSafe(colorHex, Color.parseColor("#FF5722"));
+        int pct = phaseDurationSec > 0 ? Math.max(0, Math.min(100, (int) Math.round((remainingSec * 100.0) / phaseDurationSec))) : 0;
 
-        views.setInt(R.id.notif_root, "setBackgroundColor", Color.parseColor("#0F131A"));
-        views.setTextViewText(R.id.notif_brand, "SetWaktu");
-        views.setTextViewText(R.id.notif_round, round + "/" + totalRounds);
+        views.setTextViewText(R.id.notif_brand, "SETWAKTU");
+        views.setTextViewText(R.id.notif_round, round + " / " + totalRounds);
         views.setTextViewText(R.id.notif_phase, phase);
-        views.setInt(R.id.notif_phase, "setBackgroundColor", phaseColor);
-        views.setTextColor(R.id.notif_phase, isLightColor(phaseColor) ? Color.parseColor("#111827") : Color.WHITE);
+        views.setTextColor(R.id.notif_phase, Color.WHITE);
         views.setTextViewText(R.id.notif_clock, formatMmSs(remainingSec));
         views.setTextViewText(R.id.notif_next, nextPhase);
+        views.setProgressBar(R.id.notif_progress, 100, pct, false);
 
         views.setTextViewText(R.id.notif_btn_toggle, running ? "Pause" : "Resume");
 
