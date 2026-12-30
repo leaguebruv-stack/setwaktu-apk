@@ -11,7 +11,11 @@ import android.os.VibratorManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
@@ -25,6 +29,43 @@ public class MainActivity extends BridgeActivity {
     private boolean receiverRegistered = false;
     private TextToSpeech textToSpeech;
     private boolean ttsReady = false;
+    private AudioManager audioManager;
+    private AudioFocusRequest audioFocusRequest;
+
+    private void requestTtsAudioFocus() {
+        try {
+            if (audioManager == null) {
+                audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            }
+            if (audioManager == null) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (audioFocusRequest == null) {
+                    AudioAttributes attrs = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build();
+                    audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                        .setAudioAttributes(attrs)
+                        .setOnAudioFocusChangeListener(focusChange -> {})
+                        .build();
+                }
+                audioManager.requestAudioFocus(audioFocusRequest);
+            } else {
+                audioManager.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void abandonTtsAudioFocus() {
+        try {
+            if (audioManager == null) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
+                audioManager.abandonAudioFocusRequest(audioFocusRequest);
+            } else {
+                audioManager.abandonAudioFocus(null);
+            }
+        } catch (Exception ignored) {}
+    }
     private String pendingSpeech = null;
     private String pendingSpeechLanguage = "id-ID";
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -51,6 +92,11 @@ public class MainActivity extends BridgeActivity {
         textToSpeech = new TextToSpeech(getApplicationContext(), status -> {
             ttsReady = status == TextToSpeech.SUCCESS;
             if (ttsReady) {
+                textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String utteranceId) {}
+                    @Override public void onDone(String utteranceId) { abandonTtsAudioFocus(); }
+                    @Override public void onError(String utteranceId) { abandonTtsAudioFocus(); }
+                });
                 int result = textToSpeech.setLanguage(new Locale("id", "ID"));
                 if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
                     textToSpeech.setLanguage(Locale.getDefault());
@@ -77,8 +123,10 @@ public class MainActivity extends BridgeActivity {
         String message = pendingSpeech;
         pendingSpeech = null;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            requestTtsAudioFocus();
             textToSpeech.speak(message, TextToSpeech.QUEUE_FLUSH, null, "setwaktu-phase-" + System.currentTimeMillis());
         } else {
+            requestTtsAudioFocus();
             textToSpeech.speak(message, TextToSpeech.QUEUE_FLUSH, null);
         }
     }
@@ -107,6 +155,7 @@ public class MainActivity extends BridgeActivity {
             textToSpeech.shutdown();
             textToSpeech = null;
         }
+        abandonTtsAudioFocus();
         super.onDestroy();
     }
 
@@ -180,6 +229,7 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public void stopSpeech() {
+            abandonTtsAudioFocus();
             mainHandler.post(() -> {
                 pendingSpeech = null;
                 if (textToSpeech != null) textToSpeech.stop();

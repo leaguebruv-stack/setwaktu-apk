@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.widget.RemoteViews;
 
@@ -47,6 +48,30 @@ public class TimerForegroundService extends Service {
     public static final String EXTRA_CMD = "cmd";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private PowerManager.WakeLock wakeLock;
+
+    private void acquireWakeLock() {
+        try {
+            if (wakeLock == null) {
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                if (pm != null) {
+                    wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "SetWaktu::TimerWakeLock");
+                    wakeLock.setReferenceCounted(false);
+                }
+            }
+            if (wakeLock != null && !wakeLock.isHeld()) {
+                wakeLock.acquire(4 * 60 * 60 * 1000L);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void releaseWakeLock() {
+        try {
+            if (wakeLock != null && wakeLock.isHeld()) {
+                wakeLock.release();
+            }
+        } catch (Exception ignored) {}
+    }
     private String phase = "WORK";
     private String phaseKey = "WORK";
     private String nextPhase = "REST";
@@ -184,6 +209,7 @@ public class TimerForegroundService extends Service {
         handler.removeCallbacks(ticker);
         if (running && remainingSec > 0) {
             targetEndElapsedMs = now + (remainingSec * 1000L);
+            acquireWakeLock();
             handler.post(ticker);
         } else {
             targetEndElapsedMs = 0L;
@@ -218,7 +244,8 @@ public class TimerForegroundService extends Service {
         awaitingPausedSync = false;
         targetEndElapsedMs = now + (remainingSec * 1000L);
         handler.removeCallbacks(ticker);
-        handler.post(ticker);
+        acquireWakeLock();
+            handler.post(ticker);
         persistState();
         sendControlBroadcast("resume");
         updateNotification();
@@ -376,6 +403,7 @@ public class TimerForegroundService extends Service {
     @Override
     public void onDestroy() {
         handler.removeCallbacks(ticker);
+        releaseWakeLock();
         super.onDestroy();
     }
 }
