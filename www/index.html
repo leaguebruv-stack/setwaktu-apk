@@ -146,6 +146,7 @@
       border-bottom-left-radius: 20px; border-bottom-right-radius: 20px;
       background-color: #171216;
       background-size: cover;
+      background-repeat: no-repeat;
       background-position: center 30%; transition: background-image 0.35s ease;
     }
     .hero-art {
@@ -236,7 +237,7 @@
       position: relative; height: 122px; border-radius: 20px; overflow: hidden;
       border: 1px solid rgba(255,255,255,0.12);
       cursor: pointer; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; color: #fff;
-      background-size: cover; background-position: center;
+      background-size: cover; background-repeat: no-repeat; background-position: center;
       transition: transform 0.14s cubic-bezier(.22,1,.36,1);
     }
     .cat-card:nth-child(2) { animation-delay: 0.05s; }
@@ -476,7 +477,7 @@
     }
 
     /* v1.1.9: Lightweight button accent feedback & End-of-Phase countdown jiggle */
-    .hero-controls button:active, .ctrl-btn:active, .quick-grid button:active, .play-btn:active {
+    .hero-controls button:active, .ctrl-btn:active, .quick-grid button:active, .play-btn:active, .ring-btn:active, .t-icon:active {
       background-color: var(--accent-soft, rgba(255,87,34,0.22)) !important;
       border-color: var(--accent, #ff5722) !important;
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #ff5722) 28%, transparent);
@@ -978,19 +979,25 @@
     function applyHeroBackground(catId = 'strength') {
       const assetUrl = getCatAsset(catId);
       const fallbackBg = getCatBg(catId);
-      heroBg.style.background = fallbackBg;
+      heroBg.style.backgroundImage = fallbackBg;
+      heroBg.style.backgroundSize = 'cover';
+      heroBg.style.backgroundRepeat = 'no-repeat';
+      heroBg.style.backgroundPosition = 'center 25%';
       heroArt.innerHTML = getCatSvg(catId);
 
       const probe = new Image();
       probe.onload = () => {
         if (activeCatId === catId) {
           heroBg.style.backgroundImage = `url('${assetUrl}'), ${fallbackBg}`;
+          heroBg.style.backgroundSize = 'cover';
+          heroBg.style.backgroundRepeat = 'no-repeat';
+          heroBg.style.backgroundPosition = 'center 25%';
           heroArt.innerHTML = '';
         }
       };
       probe.onerror = () => {
         if (activeCatId === catId) {
-          heroBg.style.background = fallbackBg;
+          heroBg.style.backgroundImage = fallbackBg;
           heroArt.innerHTML = getCatSvg(catId);
         }
       };
@@ -1849,7 +1856,7 @@
     function buildBackupPayload() {
       return {
         app: 'SetWaktu',
-        version: '1.1.11',
+        version: '1.1.12',
         exportedAt: new Date().toISOString(),
         presets: Array.isArray(customList) ? customList : JSON.parse(localStorage.getItem('sw_custom') || '[]'),
         history: Array.isArray(history) ? history : JSON.parse(localStorage.getItem('sw_hist') || '[]'),
