@@ -388,19 +388,48 @@
       display: flex; align-items: center; justify-content: center; gap: 5px;
     }
     .swatch-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
-    .elapsed-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 2px 10px; border-radius: 999px;
-      background: rgba(15,20,28,0.58); backdrop-filter: blur(6px);
-      font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.92);
-      font-variant-numeric: tabular-nums;
-    }
+    
     .goal-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px 14px; margin-bottom: 12px;
     }
     .goal-bar { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 8px; }
     .goal-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.35s ease; }
+
+    .elapsed-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 999px;
+      background: var(--accent-soft, rgba(255,87,34,0.22));
+      border: 1px solid color-mix(in srgb, var(--accent, #ff5722) 55%, transparent);
+      backdrop-filter: blur(8px);
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.86rem; font-weight: 700; color: #fff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+    }
+    .hist-filters {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .hist-filters::-webkit-scrollbar { display: none; }
+    .hist-chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--muted); font-size: 0.72rem; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    }
+    .hist-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .hist-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .hist-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .hist-dur {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 0.72rem; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .hist-note { font-size: 0.74rem; color: var(--muted); margin-top: 3px; font-style: italic; }
   </style>
 </head>
 <body data-mode="dark">
@@ -587,6 +616,14 @@
             <strong class="sport-font" data-i18n="history"></strong>
             <button class="mini-btn" onclick="clearHistory()" data-i18n="clearHistBtn">Hapus</button>
           </div>
+          <div class="hist-filters" id="histFilters">
+            <button class="hist-chip active" onclick="setHistFilter('all')" data-cat="all" data-i18n="filterAll">Semua</button>
+            <button class="hist-chip" onclick="setHistFilter('warmup')" data-cat="warmup">Warm Up</button>
+            <button class="hist-chip" onclick="setHistFilter('strength')" data-cat="strength">Strength</button>
+            <button class="hist-chip" onclick="setHistFilter('running')" data-cat="running">Running</button>
+            <button class="hist-chip" onclick="setHistFilter('hiit')" data-cat="hiit">HIIT</button>
+            <button class="hist-chip" onclick="setHistFilter('cooldown')" data-cat="cooldown">Cool Down</button>
+          </div>
           <div id="historyBox"></div>
         </div>
       </section>
@@ -719,7 +756,7 @@
         bgColor: 'Latar Dominan', accentColor: 'Aksen Dominan', textColor: 'Warna Font',
         voiceCue: 'Suara Pembawa Fase', voiceDesc: 'Bicara otomatis saat Persiapan, Kerja, dan Istirahat',
         notifSetting: 'Notifikasi Perangkat', notifDesc: 'Izin notifikasi fase latihan', enableBtn: 'Aktifkan',
-        language: 'Bahasa', timeFormat: 'Format Waktu', fmtSec: 'Detik (s)',
+        language: 'Bahasa', timeFormat: 'Format Waktu', fmtSec: 'Detik (d)',
         updateTitle: 'Pembaruan Aplikasi', updateDesc: 'Pembaruan SetWaktu akan tersedia melalui Google Play Store.',
         coffeeCopy: 'Gratis tanpa iklan mengganggu. Dukung pengembangan SetWaktu lewat secangkir kopi.',
         coffeeBtn: 'Traktir Kopi', shareBtn: 'Bagikan', feedbackBtn: 'Masukan', sendBtn: 'Kirim',
@@ -738,7 +775,7 @@
         roundsWord: 'Putaran', secShort: 'd', presetCountSuffix: 'preset',
         phaseRestarted: 'Fase diulang', sessionFinished: 'Sesi selesai & disimpan',
         backupExported: 'Data diekspor', backupImported: 'Data berhasil diimpor', backupInvalid: 'File JSON tidak valid', presetSaved: 'Preset kustom tersimpan', presetUpdated: 'Preset kustom diperbarui', presetDeleted: 'Preset dihapus', mediaPermission: 'Izinkan akses notifikasi untuk mengontrol musik perangkat.', mediaUnavailable: 'Tidak ada pemutar musik aktif.',
-        navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Alat', navHistory: 'Riwayat', navSet: 'Pengaturan', statSessions: 'Sesi', statMinutes: 'Menit', statDays: 'Hari Aktif', clearHistBtn: 'Hapus', histCleared: 'Riwayat dibersihkan', privacyBtn: 'Privasi', privacyTitle: 'Kebijakan Privasi', privacyBody: 'SetWaktu bekerja 100% offline. Semua preset latihan, preferensi tema, bahasa, dan riwayat sesi hanya disimpan secara lokal di perangkat Anda. Aplikasi tidak mengumpulkan, mengirim, atau membagikan data pribadi ke server mana pun dan bebas iklan mengganggu.', closeBtn: 'Tutup', weeklyGoalTitle: 'Target Mingguan', completeTitle: 'Sesi Selesai!', repeatBtn: 'Ulangi Sesi', elapsedWord: 'Durasi',
+        navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Alat', navHistory: 'Riwayat', navSet: 'Pengaturan', statSessions: 'Sesi', statMinutes: 'Menit', statDays: 'Hari Aktif', clearHistBtn: 'Hapus', histCleared: 'Riwayat dibersihkan', privacyBtn: 'Privasi', privacyTitle: 'Kebijakan Privasi', privacyBody: 'SetWaktu bekerja 100% offline. Semua preset latihan, preferensi tema, bahasa, dan riwayat sesi hanya disimpan secara lokal di perangkat Anda. Aplikasi tidak mengumpulkan, mengirim, atau membagikan data pribadi ke server mana pun dan bebas iklan mengganggu.', closeBtn: 'Tutup', weeklyGoalTitle: 'Target Mingguan', completeTitle: 'Sesi Selesai!', repeatBtn: 'Ulangi Sesi', elapsedWord: 'Durasi', filterAll: 'Semua',
         cats: { warmup: ['Pemanasan', 'Mobilitas'], strength: ['Kekuatan', 'Upper & Lower'], running: ['Lari', 'Interval & MAF'], hiit: ['HIIT', 'Sirkuit'], cooldown: ['Pendinginan', 'Pemulihan'] }
       },
       en: {
@@ -772,7 +809,7 @@
         roundsWord: 'Rounds', secShort: 's', presetCountSuffix: 'presets',
         phaseRestarted: 'Phase restarted', sessionFinished: 'Session finished & saved',
         backupExported: 'Data exported', backupImported: 'Data imported successfully', backupInvalid: 'Invalid JSON file', presetSaved: 'Custom preset saved', presetUpdated: 'Custom preset updated', presetDeleted: 'Preset deleted', mediaPermission: 'Allow notification access to control device music.', mediaUnavailable: 'No active media player found.',
-        navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Tools', navHistory: 'History', navSet: 'Settings', statSessions: 'Sessions', statMinutes: 'Minutes', statDays: 'Active Days', clearHistBtn: 'Clear', histCleared: 'History cleared', privacyBtn: 'Privacy', privacyTitle: 'Privacy Policy', privacyBody: 'SetWaktu works 100% offline. All workout presets, theme preferences, language settings, and session history are stored locally on your device only. The app does not collect, transmit, or share personal data with any server and contains no intrusive ads.', closeBtn: 'Close', weeklyGoalTitle: 'Weekly Goal', completeTitle: 'Workout Complete!', repeatBtn: 'Repeat', elapsedWord: 'Duration',
+        navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Tools', navHistory: 'History', navSet: 'Settings', statSessions: 'Sessions', statMinutes: 'Minutes', statDays: 'Active Days', clearHistBtn: 'Clear', histCleared: 'History cleared', privacyBtn: 'Privacy', privacyTitle: 'Privacy Policy', privacyBody: 'SetWaktu works 100% offline. All workout presets, theme preferences, language settings, and session history are stored locally on your device only. The app does not collect, transmit, or share personal data with any server and contains no intrusive ads.', closeBtn: 'Close', weeklyGoalTitle: 'Weekly Goal', completeTitle: 'Workout Complete!', repeatBtn: 'Repeat', elapsedWord: 'Duration', filterAll: 'All',
         cats: { warmup: ['Warm Up', 'Mobility'], strength: ['Strength', 'Upper & Lower'], running: ['Running', 'Interval & MAF'], hiit: ['HIIT', 'Circuit'], cooldown: ['Cool Down', 'Recovery'] }
       }
     };
@@ -822,11 +859,34 @@
     };
 
     const CATS = [
-      { id: 'warmup', items: [{ name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20 }, { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15 }] },
-      { id: 'strength', items: [{ name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90 }, { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105 }] },
-      { id: 'running', items: [{ name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60 }, { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45 }] },
-      { id: 'hiit', items: [{ name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10 }, { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30 }] },
-      { id: 'cooldown', items: [{ name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 }] }
+      { id: 'warmup', items: [
+        { name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20 },
+        { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15 },
+        { name: 'Run Prep & Strides', r: 4, p: 5, w: 30, re: 15 }
+      ] },
+      { id: 'strength', items: [
+        { name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90 },
+        { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105 },
+        { name: 'Core Stability', r: 4, p: 5, w: 40, re: 30 },
+        { name: 'Push/Pull Superset', r: 4, p: 5, w: 45, re: 60 }
+      ] },
+      { id: 'running', items: [
+        { name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60 },
+        { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45 },
+        { name: 'Fartlek 1:1', r: 8, p: 5, w: 60, re: 60 },
+        { name: 'Hill Repeats', r: 6, p: 5, w: 45, re: 90 }
+      ] },
+      { id: 'hiit', items: [
+        { name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10 },
+        { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30 },
+        { name: 'EMOM 10 Menit', r: 10, p: 5, w: 45, re: 15 },
+        { name: 'Quick Cardio 7m', r: 7, p: 5, w: 40, re: 20 }
+      ] },
+      { id: 'cooldown', items: [
+        { name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 },
+        { name: 'Post-Run Recovery', r: 4, p: 3, w: 40, re: 10 },
+        { name: 'Box Breathing 4-4-4-4', r: 6, p: 3, w: 16, re: 4 }
+      ] }
     ];
 
     let lang = 'id', activeItem = { ...CATS[1].items[0] }, activeCatId = 'strength';
@@ -840,7 +900,7 @@
 
     const t = (k) => I18N[lang][k] ?? k;
     function showToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => toast.classList.remove('show'), 2200); }
-    function fmt(s) { return fmtSel.value === 'sec' ? `${s}s` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+    function fmt(s) { return fmtSel.value === 'sec' ? `${s}${lang === 'id' ? 'd' : 's'}` : `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
 
     function getCatBg(catId) {
       return CAT_BG[catId] || CAT_BG.strength;
@@ -1497,8 +1557,71 @@
       }
     }
 
-    function logSession() { history.unshift({ name: activeTitle.textContent, date: new Date().toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US') }); localStorage.setItem('sw_hist', JSON.stringify(history)); renderHistory(); showToast(lang === 'id' ? 'Sesi tersimpan' : 'Session saved'); }
-    function renderHistory() { historyBox.innerHTML = history.length ? history.map(h => `<div class="set-item"><strong>${escapeHtml(h.name)}</strong><span>${escapeHtml(h.date)}</span></div>`).join('') : `<div style="color:var(--muted);">${t('noHistory')}</div>`; }
+    let histFilter = 'all';
+    function setHistFilter(cat) {
+      histFilter = cat || 'all';
+      document.querySelectorAll('#histFilters .hist-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === histFilter);
+      });
+      renderHistory();
+    }
+    function saveLastSessionNote() {
+      const inp = document.getElementById('sessionNoteInput');
+      const note = (inp?.value || '').trim();
+      if (note && history.length) {
+        history[0].note = note;
+        localStorage.setItem('sw_hist', JSON.stringify(history));
+        renderHistory();
+      }
+      if (inp) inp.value = '';
+    }
+    function repeatFromHistory(idx) {
+      const h = history[idx];
+      if (!h) return;
+      const item = h.item || { name: h.name, r: h.r || 4, p: 5, w: 45, re: 30 };
+      startItem(item, h.cat || 'strength');
+    }
+    function logSession(noteText = '') {
+      const now = new Date();
+      const durSec = Math.max(workoutElapsedSec || 0, 1);
+      const entry = {
+        name: activeTitle.textContent,
+        cat: activeCatId || 'strength',
+        r: activeItem?.r || 0,
+        sec: durSec,
+        at: now.toISOString(),
+        date: now.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }),
+        note: noteText,
+        item: activeItem ? { ...activeItem } : null
+      };
+      history.unshift(entry);
+      localStorage.setItem('sw_hist', JSON.stringify(history));
+      renderHistory();
+      if (typeof updateStatsUI === 'function') updateStatsUI();
+      showToast(lang === 'id' ? 'Sesi tersimpan' : 'Session saved');
+    }
+    function renderHistory() {
+      const list = history.map((h, i) => ({ h, i })).filter(({ h }) => histFilter === 'all' || (h.cat || 'strength') === histFilter);
+      if (!list.length) {
+        historyBox.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;padding:8px 0;">${t('noHistory')}</div>`;
+        return;
+      }
+      historyBox.innerHTML = list.map(({ h, i }) => {
+        const durText = typeof h.sec === 'number' && h.sec > 0 ? fmt(h.sec) : '—';
+        const roundsText = h.r ? `${h.r} ${t('roundsWord')}` : '';
+        return `<div class="hist-item">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:0.9rem;">${escapeHtml(h.name)}</strong>
+              <span class="hist-dur">⏱ ${durText}</span>
+            </div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">${[roundsText, h.date].filter(Boolean).join(' • ')}</div>
+            ${h.note ? `<div class="hist-note">"${escapeHtml(h.note)}"</div>` : ''}
+          </div>
+          <button class="mini-btn" onclick="repeatFromHistory(${i})" title="${t('repeatBtn')}">↻</button>
+        </div>`;
+      }).join('');
+    }
 
     let swMs = 0, swRun = false, swId = null, swStartTs = 0, laps = [];
     function renderSw() { swDisplay.textContent = `${String(Math.floor(swMs/60000)).padStart(2,'0')}:${String(Math.floor((swMs%60000)/1000)).padStart(2,'0')}.${Math.floor((swMs%1000)/100)}`; }
@@ -1641,7 +1764,7 @@
     function exportLocalData() {
       const payload = {
         app: 'SetWaktu',
-        version: '1.1.1',
+        version: '1.1.2',
         exportedAt: new Date().toISOString(),
         presets: JSON.parse(localStorage.getItem('sw_custom_presets') || '[]'),
         history: JSON.parse(localStorage.getItem('sw_hist') || '[]'),
@@ -1704,7 +1827,7 @@
       document.getElementById('completeModal')?.classList.remove('hidden');
       updateStatsUI();
     }
-    function closeCompleteModal() { document.getElementById('completeModal')?.classList.add('hidden'); }
+    function closeCompleteModal() { saveLastSessionNote(); document.getElementById('completeModal')?.classList.add('hidden'); }
     function repeatSession() { closeCompleteModal(); buildQueue(true, false); renderInterval(); }
     function changeWeeklyTarget(delta) {
       weeklyTarget = Math.max(1, Math.min(21, weeklyTarget + delta));
@@ -1783,7 +1906,10 @@
     <div class="custom-modal-card" style="text-align:center;">
       <div style="font-size:2.2rem;margin-bottom:4px;">🎉</div>
       <strong class="sport-font" style="font-size:1.15rem;" data-i18n="completeTitle">Sesi Selesai!</strong>
-      <div id="completeSummary" style="font-size:0.86rem;color:var(--muted);margin:10px 0 14px;"></div>
+      <div id="completeSummary" style="font-size:0.86rem;color:var(--muted);margin:10px 0 10px;"></div>
+      <div style="margin-bottom:12px;text-align:left;">
+        <input id="sessionNoteInput" type="text" placeholder="Catatan singkat (opsional)..." style="width:100%;font-size:0.82rem;" />
+      </div>
       <div class="grid-2">
         <button class="seg-btn" onclick="closeCompleteModal()" data-i18n="doneLabel">Selesai</button>
         <button class="cta" onclick="repeatSession()" data-i18n="repeatBtn">Ulangi Sesi</button>
