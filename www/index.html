@@ -444,6 +444,40 @@
       transition: transform 0.22s ease;
     }
     .cat-card.is-open .cat-chevron { transform: rotate(180deg); }
+
+    /* v1.1.8: Unified, smooth GPU-accelerated animations & tap feedback */
+    *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
+    button, .mini-btn, .seg-btn, .cta, .icon-btn, .nav-btn, .swatch-btn, .hist-chip, .tpl-row, .cat-card {
+      touch-action: manipulation;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+    button:active, .mini-btn:active, .seg-btn:active, .cta:active, .icon-btn:active, .nav-btn:active, .swatch-btn:active, .hist-chip:active, .tpl-row:active {
+      transform: scale(0.965) translateZ(0) !important;
+      opacity: 0.92;
+    }
+    .cat-card:active {
+      transform: scale(0.985) translateZ(0) !important;
+    }
+    .cat-sub-drawer {
+      will-change: transform, opacity;
+      transform: translateZ(0);
+      animation: swDrawerIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    }
+    @keyframes swDrawerIn {
+      from { opacity: 0; transform: translate3d(0, -6px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .tpl-row {
+      padding: 10px 10px;
+      border-radius: 12px;
+      will-change: transform;
+    }
+    .tpl-row:hover {
+      background: rgba(255,255,255,0.04);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body data-mode="dark">
@@ -1793,7 +1827,7 @@
     function exportLocalData() {
       const payload = {
         app: 'SetWaktu',
-        version: '1.1.7',
+        version: '1.1.8',
         exportedAt: new Date().toISOString(),
         presets: JSON.parse(localStorage.getItem('sw_custom_presets') || '[]'),
         history: JSON.parse(localStorage.getItem('sw_hist') || '[]'),

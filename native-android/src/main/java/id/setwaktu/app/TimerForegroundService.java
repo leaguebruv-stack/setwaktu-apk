@@ -14,6 +14,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import androidx.annotation.Nullable;
@@ -370,8 +371,15 @@ public class TimerForegroundService extends Service {
         compact.setTextColor(R.id.notif_phase, pillTextColor);
         compact.setTextViewText(R.id.notif_clock, formatMmSs(remainingSec));
         compact.setTextColor(R.id.notif_clock, clockColor);
-        compact.setProgressBar(R.id.notif_progress, 100, pct, false);
-        compact.setInt(R.id.notif_progress, "setProgressDrawable", progBg);
+        boolean isRestPhase = pk.contains("REST");
+        boolean isPrepPhase = pk.contains("PREP");
+        boolean isWorkPhase = !isRestPhase && !isPrepPhase;
+        compact.setViewVisibility(R.id.notif_progress_work, isWorkPhase ? View.VISIBLE : View.GONE);
+        compact.setViewVisibility(R.id.notif_progress_rest, isRestPhase ? View.VISIBLE : View.GONE);
+        compact.setViewVisibility(R.id.notif_progress_prep, isPrepPhase ? View.VISIBLE : View.GONE);
+        compact.setProgressBar(R.id.notif_progress_work, 100, pct, false);
+        compact.setProgressBar(R.id.notif_progress_rest, 100, pct, false);
+        compact.setProgressBar(R.id.notif_progress_prep, 100, pct, false);
 
         // Expanded view
         RemoteViews expanded = new RemoteViews(pkg, R.layout.notif_timer_plus);
@@ -388,8 +396,12 @@ public class TimerForegroundService extends Service {
         expanded.setTextColor(R.id.notif_clock, clockColor);
         expanded.setTextViewText(R.id.notif_next, nextPhase);
         expanded.setTextColor(R.id.notif_next, mutedColor);
-        expanded.setProgressBar(R.id.notif_progress, 100, pct, false);
-        expanded.setInt(R.id.notif_progress, "setProgressDrawable", progBg);
+        expanded.setViewVisibility(R.id.notif_progress_work, isWorkPhase ? View.VISIBLE : View.GONE);
+        expanded.setViewVisibility(R.id.notif_progress_rest, isRestPhase ? View.VISIBLE : View.GONE);
+        expanded.setViewVisibility(R.id.notif_progress_prep, isPrepPhase ? View.VISIBLE : View.GONE);
+        expanded.setProgressBar(R.id.notif_progress_work, 100, pct, false);
+        expanded.setProgressBar(R.id.notif_progress_rest, 100, pct, false);
+        expanded.setProgressBar(R.id.notif_progress_prep, 100, pct, false);
 
         expanded.setTextViewText(R.id.notif_btn_toggle, running ? "Pause" : "Resume");
         expanded.setInt(R.id.notif_btn_toggle, "setBackgroundResource", btnBg);

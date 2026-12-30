@@ -95,7 +95,7 @@
     </LinearLayout>
 
     <ProgressBar
-        android:id="@+id/notif_progress"
+        android:id="@+id/notif_progress_work"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="6dp"
@@ -103,6 +103,28 @@
         android:max="100"
         android:progress="100"
         android:progressDrawable="@drawable/progress_notif_work" />
+
+    <ProgressBar
+        android:id="@+id/notif_progress_rest"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="10dp"
+        android:max="100"
+        android:progress="100"
+        android:visibility="gone"
+        android:progressDrawable="@drawable/progress_notif_rest" />
+
+    <ProgressBar
+        android:id="@+id/notif_progress_prep"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="10dp"
+        android:max="100"
+        android:progress="100"
+        android:visibility="gone"
+        android:progressDrawable="@drawable/progress_notif_prep" />
 
     <LinearLayout
         android:layout_width="match_parent"
