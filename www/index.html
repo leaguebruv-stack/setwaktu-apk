@@ -876,11 +876,11 @@
     };
 
     const CAT_ASSETS = {
-      warmup: 'assets/warmup.avif',
-      strength: 'assets/strength.avif',
-      running: 'assets/running.avif',
-      hiit: 'assets/hiit.avif',
-      cooldown: 'assets/cooldown.avif'
+      warmup: 'assets/warmup.webp',
+      strength: 'assets/strength.webp',
+      running: 'assets/running.webp',
+      hiit: 'assets/hiit.webp',
+      cooldown: 'assets/cooldown.webp'
     };
 
     const CAT_BG = {
@@ -1849,7 +1849,7 @@
     function buildBackupPayload() {
       return {
         app: 'SetWaktu',
-        version: '1.1.10',
+        version: '1.1.11',
         exportedAt: new Date().toISOString(),
         presets: Array.isArray(customList) ? customList : JSON.parse(localStorage.getItem('sw_custom') || '[]'),
         history: Array.isArray(history) ? history : JSON.parse(localStorage.getItem('sw_hist') || '[]'),
