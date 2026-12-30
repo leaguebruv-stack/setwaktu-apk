@@ -52,6 +52,7 @@ public class TimerForegroundService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private PowerManager.WakeLock wakeLock;
+    private android.graphics.Bitmap cachedIconBmp;
 
     private void acquireWakeLock() {
         try {
@@ -131,7 +132,7 @@ public class TimerForegroundService extends Service {
                         targetEndElapsedMs = now + (remainingSec * 1000L);
                         persistState();
                         updateNotification();
-                        handler.postDelayed(this, 500L);
+                        handler.postDelayed(this, 1000L);
                         return;
                     }
                 }
@@ -145,7 +146,7 @@ public class TimerForegroundService extends Service {
 
             persistState();
             updateNotification();
-            handler.postDelayed(this, 500L);
+            handler.postDelayed(this, 1000L);
         }
     };
 
@@ -153,6 +154,9 @@ public class TimerForegroundService extends Service {
     public void onCreate() {
         super.onCreate();
         createChannel();
+        try {
+            cachedIconBmp = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.ic_setwaktu_color);
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -446,10 +450,7 @@ public class TimerForegroundService extends Service {
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setCategory(NotificationCompat.CATEGORY_WORKOUT);
 
-        try {
-            android.graphics.Bitmap iconBmp = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.ic_setwaktu_color);
-            if (iconBmp != null) builder.setLargeIcon(iconBmp);
-        } catch (Exception ignored) {}
+        if (cachedIconBmp != null) builder.setLargeIcon(cachedIconBmp);
 
         return builder.build();
     }

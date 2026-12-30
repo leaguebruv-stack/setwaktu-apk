@@ -459,8 +459,6 @@
       transform: scale(0.985) translateZ(0) !important;
     }
     .cat-sub-drawer {
-      will-change: transform, opacity;
-      transform: translateZ(0);
       animation: swDrawerIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both !important;
     }
     @keyframes swDrawerIn {
@@ -470,13 +468,28 @@
     .tpl-row {
       padding: 10px 10px;
       border-radius: 12px;
-      will-change: transform;
     }
     .tpl-row:hover {
       background: rgba(255,255,255,0.04);
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    /* v1.1.9: Lightweight button accent feedback & End-of-Phase countdown jiggle */
+    .hero-controls button:active, .ctrl-btn:active, .quick-grid button:active, .play-btn:active {
+      background-color: var(--accent-soft, rgba(255,87,34,0.22)) !important;
+      border-color: var(--accent, #ff5722) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #ff5722) 28%, transparent);
+    }
+    @keyframes swClockJiggle {
+      0% { transform: scale(1) rotate(0deg); color: #fff; }
+      25% { transform: scale(1.07) rotate(-1.5deg); color: #f59e0b; }
+      55% { transform: scale(1.04) rotate(1.2deg); color: var(--accent, #ff5722); }
+      100% { transform: scale(1) rotate(0deg); color: #fff; }
+    }
+    .hero-clock.sw-jiggle {
+      animation: swClockJiggle 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
 </head>
@@ -1302,21 +1315,26 @@
           </div>`
         ).join('');
         return `<div class="cat-accordion-wrap">
-          <div class="cat-card ${isOpen ? 'is-open' : ''}" style="background-image:url('${getCatAsset(c.id)}'), ${getCatBg(c.id)}" onclick="openSub('${c.id}')">
+          <div class="cat-card ${isOpen ? 'is-open' : ''}" data-cat-card="${c.id}" style="background-image:url('${getCatAsset(c.id)}'), ${getCatBg(c.id)}" onclick="openSub('${c.id}')">
             <div class="cat-bg">${getCatSvg(c.id)}</div>
             <div class="cat-badge">${badgeText}</div>
             <div class="cat-title">${names[c.id][0]}</div>
             <div class="cat-sub">${names[c.id][1]}</div>
             <div class="cat-chevron">⌄</div>
           </div>
-          <div class="cat-sub-drawer ${isOpen ? '' : 'hidden'}">${itemsHtml}</div>
+          <div class="cat-sub-drawer ${isOpen ? '' : 'hidden'}" data-cat-drawer="${c.id}">${itemsHtml}</div>
         </div>`;
       }).join('');
     }
 
     function openSub(id) {
       openCatId = (openCatId === id) ? null : id;
-      renderCats();
+      catGrid.querySelectorAll('[data-cat-card]').forEach(el => {
+        el.classList.toggle('is-open', el.dataset.catCard === openCatId);
+      });
+      catGrid.querySelectorAll('[data-cat-drawer]').forEach(el => {
+        el.classList.toggle('hidden', el.dataset.catDrawer !== openCatId);
+      });
     }
 
     function renderSearch() {
@@ -1444,7 +1462,11 @@
             }
             triggerHaptic(90);
           }
-          if (countdownSec > 0 && rem <= countdownSec && !document.hidden && !quickMuted) playBeep(880, 110, 0.22);
+          if (countdownSec > 0 && rem <= countdownSec && rem > 0 && !document.hidden) {
+            if (!quickMuted) playBeep(880, 110, 0.22);
+            const hc = document.getElementById('heroClock');
+            if (hc) { hc.classList.remove('sw-jiggle'); void hc.offsetWidth; hc.classList.add('sw-jiggle'); }
+          }
         } else if (qi < queue.length - 1) {
           qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
           playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
@@ -1827,7 +1849,7 @@
     function exportLocalData() {
       const payload = {
         app: 'SetWaktu',
-        version: '1.1.8',
+        version: '1.1.9',
         exportedAt: new Date().toISOString(),
         presets: JSON.parse(localStorage.getItem('sw_custom_presets') || '[]'),
         history: JSON.parse(localStorage.getItem('sw_hist') || '[]'),
