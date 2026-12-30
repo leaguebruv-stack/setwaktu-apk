@@ -46,6 +46,7 @@ public class TimerForegroundService extends Service {
     public static final String EXTRA_COLOR_HEX = "colorHex";
     public static final String EXTRA_NEXT_COLOR_HEX = "nextColorHex";
     public static final String EXTRA_CMD = "cmd";
+    public static final String EXTRA_QUEUE_JSON = "queueJson";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private PowerManager.WakeLock wakeLock;
@@ -87,6 +88,8 @@ public class TimerForegroundService extends Service {
     private long targetEndElapsedMs = 0L;
     private String colorHex = "#E53935";
     private String nextColorHex = "#8EF03C";
+    private String queueJson = "";
+    private org.json.JSONArray queueArray = new org.json.JSONArray();
 
     private final Runnable ticker = new Runnable() {
         @Override
@@ -94,18 +97,50 @@ public class TimerForegroundService extends Service {
             if (!running) {
                 return;
             }
+            long now = SystemClock.elapsedRealtime();
             int prevRem = remainingSec;
-            long diffMs = targetEndElapsedMs - SystemClock.elapsedRealtime();
+            long diffMs = targetEndElapsedMs - now;
             remainingSec = (int) Math.max(0L, (diffMs + 999L) / 1000L);
             int delta = Math.max(0, prevRem - remainingSec);
             totalRemainingSec = Math.max(remainingSec, totalRemainingSec - delta);
+
+            if (remainingSec <= 0) {
+                if (queueArray != null && queueIndex + 1 < queueArray.length()) {
+                    queueIndex++;
+                    org.json.JSONObject nxtObj = queueArray.optJSONObject(queueIndex);
+                    if (nxtObj != null) {
+                        phaseKey = safeString(nxtObj.optString("k"), "WORK");
+                        phase = safeString(nxtObj.optString("label"), phaseKey);
+                        remainingSec = Math.max(1, nxtObj.optInt("s", 1));
+                        round = Math.max(1, nxtObj.optInt("r", round));
+                        totalRounds = Math.max(1, nxtObj.optInt("tot", totalRounds));
+                        colorHex = safeColor(nxtObj.optString("colorHex"), colorHex);
+                        org.json.JSONObject afterObj = (queueIndex + 1 < queueArray.length()) ? queueArray.optJSONObject(queueIndex + 1) : null;
+                        if (afterObj != null) {
+                            nextPhase = safeString(afterObj.optString("nextText"), afterObj.optString("k", "REST"));
+                            nextColorHex = safeColor(afterObj.optString("colorHex"), "#10B981");
+                        } else {
+                            nextPhase = "Done";
+                            nextColorHex = "#10B981";
+                        }
+                        targetEndElapsedMs = now + (remainingSec * 1000L);
+                        persistState();
+                        updateNotification();
+                        handler.postDelayed(this, 500L);
+                        return;
+                    }
+                }
+                running = false;
+                targetEndElapsedMs = 0L;
+                releaseWakeLock();
+                persistState();
+                updateNotification();
+                return;
+            }
+
             persistState();
             updateNotification();
-            if (remainingSec > 0) {
-                handler.postDelayed(this, 500L);
-            } else {
-                targetEndElapsedMs = 0L;
-            }
+            handler.postDelayed(this, 500L);
         }
     };
 
@@ -205,6 +240,13 @@ public class TimerForegroundService extends Service {
         running = incomingRunning;
         colorHex = safeColor(intent.getStringExtra(EXTRA_COLOR_HEX), "#E53935");
         nextColorHex = safeColor(intent.getStringExtra(EXTRA_NEXT_COLOR_HEX), "#8EF03C");
+        String incomingQueueJson = intent.getStringExtra(EXTRA_QUEUE_JSON);
+        if (incomingQueueJson != null && !incomingQueueJson.trim().isEmpty()) {
+            try {
+                queueArray = new org.json.JSONArray(incomingQueueJson);
+                queueJson = incomingQueueJson;
+            } catch (Exception ignored) {}
+        }
 
         handler.removeCallbacks(ticker);
         if (running && remainingSec > 0) {
@@ -285,18 +327,16 @@ public class TimerForegroundService extends Service {
         String pkg = getPackageName();
         RemoteViews views = new RemoteViews(pkg, R.layout.notif_timer_plus);
 
-        int bgColor = parseColorSafe(colorHex, Color.parseColor("#E53935"));
-        int nextBg = parseColorSafe(nextColorHex, Color.parseColor("#8EF03C"));
+        int phaseColor = parseColorSafe(colorHex, Color.parseColor("#FF5722"));
 
-        views.setInt(R.id.notif_root, "setBackgroundColor", bgColor);
+        views.setInt(R.id.notif_root, "setBackgroundColor", Color.parseColor("#0F131A"));
         views.setTextViewText(R.id.notif_brand, "SetWaktu");
         views.setTextViewText(R.id.notif_round, round + "/" + totalRounds);
         views.setTextViewText(R.id.notif_phase, phase);
+        views.setInt(R.id.notif_phase, "setBackgroundColor", phaseColor);
+        views.setTextColor(R.id.notif_phase, isLightColor(phaseColor) ? Color.parseColor("#111827") : Color.WHITE);
         views.setTextViewText(R.id.notif_clock, formatMmSs(remainingSec));
-
         views.setTextViewText(R.id.notif_next, nextPhase);
-        views.setInt(R.id.notif_next, "setBackgroundColor", nextBg);
-        views.setTextColor(R.id.notif_next, isLightColor(nextBg) ? Color.parseColor("#111827") : Color.WHITE);
 
         views.setTextViewText(R.id.notif_btn_toggle, running ? "Pause" : "Resume");
 

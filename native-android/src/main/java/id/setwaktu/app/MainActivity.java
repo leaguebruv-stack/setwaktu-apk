@@ -177,6 +177,7 @@ public class MainActivity extends BridgeActivity {
                 intent.putExtra(TimerForegroundService.EXTRA_RUNNING, obj.optBoolean("running", false));
                 intent.putExtra(TimerForegroundService.EXTRA_COLOR_HEX, obj.optString("colorHex", "#E53935"));
                 intent.putExtra(TimerForegroundService.EXTRA_NEXT_COLOR_HEX, obj.optString("nextColorHex", "#8EF03C"));
+                intent.putExtra(TimerForegroundService.EXTRA_QUEUE_JSON, obj.optString("queueJson", ""));
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent); else startService(intent);
             } catch (Exception ignored) {}
         }
