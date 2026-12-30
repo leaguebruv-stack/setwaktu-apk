@@ -561,7 +561,7 @@
                 <h2 id="activeTitle">Upper Body Strength</h2>
                 <p id="activeSpec">4 Putaran • P 5d • W 45d • R 90d</p>
               </div>
-              <button class="mini-btn" onclick="openEditModal()" data-i18n="editBtn"></button>
+              <div style="display:flex;gap:6px;align-items:center;"><button class="mini-btn" style="padding:6px 9px;" onclick="openMetricsGuide()" title="Panduan Metrik">?</button><button class="mini-btn" onclick="openEditModal()" data-i18n="editBtn">Edit</button></div>
             </div>
           </div>
 
@@ -835,7 +835,7 @@
   <!-- MODAL EDIT -->
   <div class="modal-backdrop hidden" id="editModal" onclick="if(event.target===this)closeEditModal()">
     <div class="modal-sheet">
-      <div class="row-between" style="margin-bottom:10px;"><strong class="sport-font" data-i18n="editTitle"></strong><button class="mini-btn" onclick="closeEditModal()">✕</button></div>
+      <div class="row-between" style="margin-bottom:10px;"><strong class="sport-font" data-i18n="editTitle">Edit Timer</strong><div style="display:flex;gap:6px;"><button class="mini-btn" style="padding:4px 9px;" onclick="openMetricsGuide()" title="Panduan Metrik">?</button><button class="mini-btn" onclick="closeEditModal()">✕</button></div></div>
       <div class="grid-2">
         <div><label data-i18n="rounds"></label><input id="eR" type="number" min="1" /></div>
         <div><label data-i18n="prepSec"></label><input id="eP" type="number" min="0" /></div>
@@ -973,32 +973,32 @@
 
     const CATS = [
       { id: 'warmup', items: [
-        { name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20 },
-        { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15 },
-        { name: 'Run Prep & Strides', r: 4, p: 5, w: 30, re: 15 }
+        { name: 'Dynamic Mobility', r: 3, p: 5, w: 40, re: 20, sets: 1, setRest: 0, cool: 0, labels: 'Arm Circles, Hip Opener, Cat-Cow' },
+        { name: 'Joint & Hip Flow', r: 4, p: 5, w: 35, re: 15, sets: 1, setRest: 0, cool: 0, labels: 'Neck Roll, Shoulder Flow, Deep Squat, Lunge Twist' },
+        { name: 'Run Prep & Strides', r: 4, p: 5, w: 30, re: 15, sets: 1, setRest: 0, cool: 30, labels: 'High Knees, Butt Kicks, A-Skip, Easy Stride' }
       ] },
       { id: 'strength', items: [
-        { name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90 },
-        { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105 },
-        { name: 'Core Stability', r: 4, p: 5, w: 40, re: 30 },
-        { name: 'Push/Pull Superset', r: 4, p: 5, w: 45, re: 60 }
+        { name: 'Upper Body Strength', r: 4, p: 5, w: 45, re: 90, sets: 2, setRest: 120, cool: 60, labels: 'Push-Up, Row, Shoulder Press, Bicep Curl' },
+        { name: 'Lower Body Power', r: 4, p: 5, w: 50, re: 105, sets: 2, setRest: 120, cool: 60, labels: 'Squat, RDL, Reverse Lunge, Calf Raise' },
+        { name: 'Core Stability', r: 4, p: 5, w: 40, re: 30, sets: 2, setRest: 60, cool: 30, labels: 'Plank, Side Plank, Dead Bug, Hollow Hold' },
+        { name: 'Push/Pull Superset', r: 4, p: 5, w: 45, re: 60, sets: 2, setRest: 90, cool: 60, labels: 'Dumbbell Press, Bent-Over Row' }
       ] },
       { id: 'running', items: [
-        { name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60 },
-        { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45 },
-        { name: 'Fartlek 1:1', r: 8, p: 5, w: 60, re: 60 },
-        { name: 'Hill Repeats', r: 6, p: 5, w: 45, re: 90 }
+        { name: '5K Speed Intervals', r: 6, p: 5, w: 60, re: 60, sets: 1, setRest: 0, cool: 180, labels: 'Fast Pace' },
+        { name: 'MAF Aerobic Blocks', r: 5, p: 5, w: 180, re: 45, sets: 1, setRest: 0, cool: 120, labels: 'Easy Aerobic' },
+        { name: 'Fartlek 1:1', r: 8, p: 5, w: 60, re: 60, sets: 1, setRest: 0, cool: 120, labels: 'Surge Pace' },
+        { name: 'Hill Repeats', r: 6, p: 5, w: 45, re: 90, sets: 1, setRest: 0, cool: 180, labels: 'Uphill Drive' }
       ] },
       { id: 'hiit', items: [
-        { name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10 },
-        { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30 },
-        { name: 'EMOM 10 Menit', r: 10, p: 5, w: 45, re: 15 },
-        { name: 'Quick Cardio 7m', r: 7, p: 5, w: 40, re: 20 }
+        { name: 'Tabata Sprint', r: 8, p: 5, w: 20, re: 10, sets: 2, setRest: 60, cool: 60, labels: 'All-Out Sprint' },
+        { name: 'Full Body Burn', r: 4, p: 5, w: 45, re: 30, sets: 2, setRest: 60, cool: 60, labels: 'Burpee, Squat Jump, Mountain Climber, Plank Jack' },
+        { name: 'EMOM 10 Menit', r: 10, p: 5, w: 45, re: 15, sets: 1, setRest: 0, cool: 60, labels: 'EMOM Work' },
+        { name: 'Quick Cardio 7m', r: 7, p: 5, w: 40, re: 20, sets: 1, setRest: 0, cool: 30, labels: 'Jumping Jack, High Knees, Skaters' }
       ] },
       { id: 'cooldown', items: [
-        { name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15 },
-        { name: 'Post-Run Recovery', r: 4, p: 3, w: 40, re: 10 },
-        { name: 'Box Breathing 4-4-4-4', r: 6, p: 3, w: 16, re: 4 }
+        { name: 'Full Body Stretch', r: 4, p: 3, w: 45, re: 15, sets: 1, setRest: 0, cool: 0, labels: 'Hamstring, Quad, Chest, Back Stretch' },
+        { name: 'Post-Run Recovery', r: 4, p: 3, w: 40, re: 10, sets: 1, setRest: 0, cool: 0, labels: 'Calf Stretch, Hip Flexor, Glute Stretch, Child Pose' },
+        { name: 'Box Breathing 4-4-4-4', r: 6, p: 3, w: 16, re: 4, sets: 1, setRest: 0, cool: 0, labels: 'Inhale-Hold-Exhale' }
       ] }
     ];
 
@@ -1143,7 +1143,7 @@
         running = true;
         if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
         playBeep(784, 90, 0.2);
-        speakPhase(queue[qi]?.k || 'WORK');
+        speakPhase(queue[qi] || 'WORK');
         runIntervalLoop();
         renderInterval();
         syncNativeTimerService(true);
@@ -1157,7 +1157,7 @@
           running = true;
           if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
           playBeep(784, 90, 0.2);
-          speakPhase(queue[qi]?.k || 'WORK');
+          speakPhase(queue[qi] || 'WORK');
           runIntervalLoop();
         }
         renderInterval();
@@ -1237,7 +1237,17 @@
       const phrases = lang === 'id'
         ? { PREP: 'Persiapan dimulai', WORK: 'Mulai kerja', REST: 'Waktu istirahat', TEST: 'Suara pembawa fase aktif' }
         : { PREP: 'Preparation starts', WORK: 'Work starts', REST: 'Rest time', TEST: 'Voice phase coach active' };
-      const text = forceTest ? phrases.TEST : (phrases[phaseKey] || phaseKey);
+      let customTxt = '';
+      if (phaseKey && typeof phaseKey === 'object') {
+        const lbl = (phaseKey.customLabel || '').trim();
+        if (lbl) {
+          if (lbl.startsWith('SET REST')) customTxt = lang === 'id' ? 'Istirahat antar set' : 'Set rest';
+          else if (lbl === 'COOL-DOWN') customTxt = lang === 'id' ? 'Pendinginan dimulai' : 'Cool down starts';
+          else customTxt = lbl;
+        }
+        phaseKey = phaseKey.k;
+      }
+      const text = forceTest ? phrases.TEST : (customTxt || phrases[phaseKey] || phaseKey);
       // Android WebView speechSynthesis is inconsistent across devices. Prefer Android TextToSpeech.
       if (nativeBridge?.speakText) {
         try { nativeBridge.speakText(text, lang === 'id' ? 'id-ID' : 'en-US'); return; }
@@ -1466,7 +1476,7 @@
         const itemsHtml = c.items.map(it =>
           `<div class="tpl-row" onclick='startItem(${JSON.stringify(it)}, "${c.id}")'>
             ${renderThumbHtml(c.id)}
-            <div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R • P ${it.p}${t('secShort')} • W ${it.w}${t('secShort')} • R ${it.re}${t('secShort')}</div></div>
+            <div style="flex:1;"><strong>${it.name}</strong><div style="font-size:0.76rem;color:var(--muted);">${it.r}R${(it.sets||1) > 1 ? ` × ${it.sets}S` : ''} • P ${it.p}${t('secShort')} • W ${it.w}${t('secShort')} • R ${it.re}${t('secShort')}${(it.cool||0) > 0 ? ` • CD ${it.cool}${t('secShort')}` : ''}</div></div>
             <span>▶</span>
           </div>`
         ).join('');
@@ -1561,8 +1571,20 @@
       showToast(t('presetDeleted'));
     }
 
+    function openMetricsGuide() { document.getElementById('metricsGuideModal')?.classList.remove('hidden'); }
+    function closeMetricsGuide() { document.getElementById('metricsGuideModal')?.classList.add('hidden'); }
     function runCustom() {
-      const item = { name: cName.value.trim() || (lang === 'id' ? 'Latihan Kustom' : 'Custom Workout'), r: +cR.value||1, p: +cP.value||0, w: +cW.value||30, re: +cRe.value||0 };
+      const item = {
+        name: cName.value.trim() || (lang === 'id' ? 'Latihan Kustom' : 'Custom Workout'),
+        r: Math.max(1, +cR.value || 1),
+        p: Math.max(0, +cP.value || 0),
+        w: Math.max(5, +cW.value || 30),
+        re: Math.max(0, +cRe.value || 0),
+        sets: Math.max(1, +document.getElementById('cSets')?.value || 1),
+        setRest: Math.max(0, +document.getElementById('cSetRest')?.value || 0),
+        cool: Math.max(0, +document.getElementById('cCool')?.value || 0),
+        labels: (document.getElementById('cLabels')?.value || '').trim()
+      };
       startItem(item, activeCatId);
     }
 
@@ -1617,7 +1639,7 @@
       if (cool > 0) queue.push({ k:'REST', s:cool, r: totalRoundsAll, tot: totalRoundsAll, customLabel: 'COOL-DOWN' });
       tot = queue.reduce((a,b) => a+b.s, 0);
       qi = 0; rem = queue[0]?.s ?? 0; workoutElapsedSec = 0; running = autoPlay; userPaused = !autoPlay; updateElapsedUI();
-      if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0].k); } }
+      if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0]); } }
       else { clearInterval(ivId); }
       syncNativeTimerService(true);
     }
@@ -1657,7 +1679,7 @@
         } else if (qi < queue.length - 1) {
           qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
           playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
-          speakPhase(queue[qi].k); triggerHaptic(160); pushPhaseNotification(queue[qi]);
+          speakPhase(queue[qi]); triggerHaptic(160); pushPhaseNotification(queue[qi]);
         } else {
           running = false; userPaused = true; clearInterval(ivId); releaseWakeLock();
           playBeep(987, 160, 0.3);
@@ -1677,7 +1699,7 @@
       if (running) {
         if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
         playBeep(784, 90, 0.2);
-        speakPhase(queue[qi]?.k || 'WORK');
+        speakPhase(queue[qi] || 'WORK');
         runIntervalLoop();
       } else {
         clearInterval(ivId);
@@ -1693,7 +1715,7 @@
         qi = n; rem = queue[qi].s;
         tot = rem + queue.slice(qi + 1).reduce((sum, phase) => sum + phase.s, 0);
         playBeep(880, 120, 0.22);
-        speakPhase(queue[qi].k);
+        speakPhase(queue[qi]);
         renderInterval();
         syncNativeTimerService(true);
       }
@@ -1709,7 +1731,7 @@
       setTimeout(() => heroClock.classList.remove('pulse'), 140);
       barFill.style.width = `${Math.max(4, (rem/cur.s)*100)}%`;
       const nxt = queue[qi+1];
-      heroNext.textContent = nxt ? `${t('nextPrefix')}: ${t(nxt.k)} • ${fmt(nxt.s)}` : `${t('nextPrefix')}: ${t('doneLabel')}`;
+      heroNext.textContent = nxt ? `${t('nextPrefix')}: ${nxt.customLabel ? nxt.customLabel.toUpperCase() : t(nxt.k)} • ${fmt(nxt.s)}` : `${t('nextPrefix')}: ${t('doneLabel')}`;
       metaRound.textContent = `${cur.r} / ${cur.tot}`; metaTotal.textContent = fmt(tot);
       const topT = document.getElementById('heroTopTitle'); if (topT) topT.textContent = activeItem?.name || '';
       const dotsEl = document.getElementById('phaseDots');
@@ -2036,7 +2058,7 @@
     function buildBackupPayload() {
       return {
         app: 'SetWaktu',
-        version: '1.1.13',
+        version: '1.1.14',
         exportedAt: new Date().toISOString(),
         presets: Array.isArray(customList) ? customList : JSON.parse(localStorage.getItem('sw_custom') || '[]'),
         history: Array.isArray(history) ? history : JSON.parse(localStorage.getItem('sw_hist') || '[]'),
@@ -2195,19 +2217,27 @@
     <button class="lock-unlock-btn" onclick="toggleTouchLock()" data-i18n="unlockBtn">Buka Kunci</button>
   </div>
   <div id="customModal" class="custom-modal-backdrop hidden" onclick="if(event.target===this)closeCustomModal()">
-    <div class="custom-modal-card">
+    <div class="custom-modal-card" style="max-height:86vh;overflow-y:auto;">
       <div class="row-between" style="margin-bottom:10px;">
-        <strong class="sport-font" data-i18n="customTitle"></strong>
-        <button class="mini-btn" onclick="closeCustomModal()">✕</button>
+        <strong class="sport-font" data-i18n="customTitle">Template Kustom</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="mini-btn" style="padding:4px 9px;" onclick="openMetricsGuide()" title="Panduan Metrik">?</button>
+          <button class="mini-btn" onclick="closeCustomModal()">✕</button>
+        </div>
       </div>
-      <div style="margin-top:4px;"><label data-i18n="nameLbl"></label><input id="cName" value="Latihan Kustom" /></div>
+      <div style="margin-top:4px;"><label data-i18n="nameLbl" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Nama Latihan</label><input id="cName" value="Latihan Kustom" placeholder="Contoh: Sirkuit Pagi" /></div>
       <div class="grid-2" style="margin-top:8px;">
-        <div><label data-i18n="rounds"></label><input id="cR" type="number" value="4" min="1" /></div>
-        <div><label data-i18n="prepSec"></label><input id="cP" type="number" value="5" min="0" /></div>
-        <div><label data-i18n="workSec"></label><input id="cW" type="number" value="45" min="5" /></div>
-        <div><label data-i18n="restSec"></label><input id="cRe" type="number" value="60" min="0" /></div>
+        <div><label data-i18n="rounds" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Putaran</label><input id="cR" type="number" value="4" min="1" /></div>
+        <div><label data-i18n="prepSec" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Persiapan (detik)</label><input id="cP" type="number" value="5" min="0" /></div>
+        <div><label data-i18n="workSec" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Kerja (detik)</label><input id="cW" type="number" value="45" min="5" /></div>
+        <div><label data-i18n="restSec" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Istirahat (detik)</label><input id="cRe" type="number" value="60" min="0" /></div>
+        <div><label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Sets / Cycles</label><input id="cSets" type="number" value="1" min="1" /></div>
+        <div><label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Rest antar Set (d)</label><input id="cSetRest" type="number" value="0" min="0" /></div>
+        <div><label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Cool-Down (d)</label><input id="cCool" type="number" value="0" min="0" /></div>
+        <div><label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Label per Round</label><input id="cLabels" type="text" placeholder="Push-Up, Squat, Plank" /></div>
       </div>
-      <button class="cta" style="margin-top:12px;" onclick="runCustom(); closeCustomModal();" data-i18n="startNow"></button>
+      <div style="font-size:0.71rem;color:var(--muted);margin-top:6px;">Tips: Pisahkan label gerakan dengan koma (,) agar badge fase & suara coach mengikuti urutan putaran.</div>
+      <button class="cta" style="margin-top:12px;" onclick="runCustom(); closeCustomModal();" data-i18n="startNow">Mulai Sekarang</button>
     </div>
   </div>
 
@@ -2251,6 +2281,36 @@
         <button class="mini-btn" style="flex:1;" onclick="copyBackupJson()">Salin JSON</button>
         <button class="cta" style="flex:1;padding:10px;" onclick="applyBackupJson()">Pulihkan</button>
       </div>
+    </div>
+  </div>
+
+  <div id="metricsGuideModal" class="custom-modal-backdrop hidden" onclick="if(event.target===this)closeMetricsGuide()">
+    <div class="custom-modal-card" style="max-height:86vh;overflow-y:auto;">
+      <div class="row-between" style="margin-bottom:10px;">
+        <strong class="sport-font">Panduan Metrik SetWaktu</strong>
+        <button class="mini-btn" onclick="closeMetricsGuide()">✕</button>
+      </div>
+      <div style="font-size:0.82rem;font-weight:700;color:var(--accent);margin:6px 0 4px;">Metrik Layar Utama Interval</div>
+      <ul style="margin:0 0 10px 16px;padding:0;font-size:0.78rem;color:var(--text);line-height:1.5;">
+        <li><b>Fase Aktif:</b> Badge di atas jam (PREP, WORK, REST, SET REST, COOL-DOWN, atau label gerakan kustom).</li>
+        <li><b>Countdown Fase:</b> Sisa detik fase berjalan; otomatis memicu animasi <i>jiggle</i> saat 3 atau 5 detik terakhir.</li>
+        <li><b>Elapsed Time:</b> Total waktu yang sudah berjalan sejak latihan dimulai.</li>
+        <li><b>Next Phase:</b> Fase berikutnya beserta durasinya agar siap berpindah gerakan.</li>
+        <li><b>Rounds:</b> Posisi ronde saat ini dibanding total (<i>Rounds × Sets</i>).</li>
+        <li><b>Total Time:</b> Sisa total waktu sampai seluruh sesi selesai.</li>
+      </ul>
+      <div style="font-size:0.82rem;font-weight:700;color:var(--accent);margin:8px 0 4px;">Parameter Custom Timer</div>
+      <ul style="margin:0 0 12px 16px;padding:0;font-size:0.78rem;color:var(--text);line-height:1.5;">
+        <li><b>Rounds:</b> Jumlah putaran kerja dalam 1 set.</li>
+        <li><b>Prep:</b> Persiapan awal (detik) sebelum mulai kerja.</li>
+        <li><b>Work:</b> Durasi inti latihan aktif tiap putaran.</li>
+        <li><b>Rest:</b> Istirahat pendek antar putaran.</li>
+        <li><b>Sets / Cycles:</b> Berapa kali rangkaian putaran diulang penuh.</li>
+        <li><b>Rest antar Set:</b> Jeda istirahat panjang setiap selesai 1 set.</li>
+        <li><b>Cool-Down:</b> Durasi pendinginan di bagian akhir seluruh sesi.</li>
+        <li><b>Label per Round:</b> Nama gerakan dipisah koma (mis. <i>Push-Up, Squat, Plank</i>) untuk mengganti label WORK & dibacakan oleh coach suara.</li>
+      </ul>
+      <button class="cta" onclick="closeMetricsGuide()">Mengerti</button>
     </div>
   </div>
 </body>
