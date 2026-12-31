@@ -388,7 +388,7 @@
       display: flex; align-items: center; justify-content: center; gap: 5px;
     }
     .swatch-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
-    
+
     .goal-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 12px 14px; margin-bottom: 12px;
@@ -640,7 +640,6 @@
           <div id="lapList" style="margin-top:10px;"></div>
         </div>
 
-        
         <div id="toolEmomPanel" class="hidden">
           <div class="card" style="text-align:center;padding:22px 14px;">
             <div class="sport-font" style="color:var(--muted);">EMOM (Every Minute On The Minute)</div>
@@ -1198,7 +1197,6 @@
         renderInterval();
       }
     };
-
 
     function restoreNativeTimerState() {
       const bridge = window.SetWaktuNative;
@@ -2248,7 +2246,7 @@
     function buildBackupPayload() {
       return {
         app: 'SetWaktu',
-        version: '1.1.17',
+        version: '1.1.18',
         exportedAt: new Date().toISOString(),
         presets: Array.isArray(customList) ? customList : JSON.parse(localStorage.getItem('sw_custom') || '[]'),
         history: Array.isArray(history) ? history : JSON.parse(localStorage.getItem('sw_hist') || '[]'),
