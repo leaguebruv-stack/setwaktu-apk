@@ -644,14 +644,14 @@
         <div id="toolEmomPanel" class="hidden">
           <div class="card" style="text-align:center;padding:22px 14px;">
             <div class="sport-font" style="color:var(--muted);">EMOM (Every Minute On The Minute)</div>
-            <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Menit <strong id="emomRound">1</strong> / <span id="emomTotalMin">10</span></div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;"><span data-i18n="minuteLbl">Menit</span> <strong id="emomRound">1</strong> / <span id="emomTotalMin">10</span></div>
             <div class="hero-clock" id="emomDisplay" style="color:var(--text);text-shadow:none;font-size:clamp(3.2rem,14vw,4.6rem);">01:00</div>
             <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
-              <label style="font-size:0.78rem;color:var(--muted);">Durasi (menit):</label>
+              <label style="font-size:0.78rem;color:var(--muted);" data-i18n="durMinLbl">Durasi (menit):</label>
               <input id="emomMinInput" type="number" min="1" max="60" value="10" style="width:68px;text-align:center;" onchange="resetEmom()" />
             </div>
             <div class="grid-2">
-              <button class="cta" id="emomStartBtn" onclick="toggleEmom()">Mulai</button>
+              <button class="cta" id="emomStartBtn" onclick="toggleEmom()" data-i18n="startBtn">Mulai</button>
               <button class="seg-btn" onclick="resetEmom()">Reset</button>
             </div>
           </div>
@@ -662,11 +662,11 @@
             <div class="sport-font" style="color:var(--muted);">AMRAP (As Many Rounds As Possible)</div>
             <div class="hero-clock" id="amrapDisplay" style="color:var(--text);text-shadow:none;font-size:clamp(3.2rem,14vw,4.6rem);">10:00</div>
             <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
-              <label style="font-size:0.78rem;color:var(--muted);">Durasi (menit):</label>
+              <label style="font-size:0.78rem;color:var(--muted);" data-i18n="durMinLbl">Durasi (menit):</label>
               <input id="amrapMinInput" type="number" min="1" max="90" value="10" style="width:68px;text-align:center;" onchange="resetAmrap()" />
             </div>
             <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;">
-              <span style="font-size:0.86rem;color:var(--muted);">Putaran Selesai: <strong id="amrapRounds" style="color:var(--accent);font-size:1.2rem;">0</strong></span>
+              <span style="font-size:0.86rem;color:var(--muted);"><span data-i18n="roundsDoneLbl">Putaran Selesai</span>: <strong id="amrapRounds" style="color:var(--accent);font-size:1.2rem;">0</strong></span>
               <button class="mini-btn" style="padding:6px 12px;" onclick="addAmrapRound()">+1 Round</button>
             </div>
             <div class="grid-2">
@@ -709,11 +709,11 @@
           <div class="stat-box"><div class="stat-v" id="statSessions">0</div><div class="stat-l" data-i18n="statSessions">Sesi</div></div>
           <div class="stat-box"><div class="stat-v" id="statMinutes">0</div><div class="stat-l" data-i18n="statMinutes">Menit</div></div>
           <div class="stat-box"><div class="stat-v" id="statStreak">0</div><div class="stat-l">Streak 🔥</div></div>
-          <div class="stat-box"><div class="stat-v" id="statMonthMin">0</div><div class="stat-l">Bulan Ini</div></div>
+          <div class="stat-box"><div class="stat-v" id="statMonthMin">0</div><div class="stat-l" data-i18n="thisMonth">Bulan Ini</div></div>
         </div>
         <div class="card" id="catBreakdownCard" style="margin-bottom:10px;">
-          <div class="row-between" style="margin-bottom:6px;"><strong style="font-size:0.82rem;">Ringkasan Kategori</strong><span id="statDays" style="font-size:0.74rem;color:var(--muted);">0 Hari Aktif</span></div>
-          <div id="catBreakdownBox" style="display:flex;flex-direction:column;gap:6px;font-size:0.76rem;color:var(--muted);">Belum ada data kategori.</div>
+          <div class="row-between" style="margin-bottom:6px;"><strong style="font-size:0.82rem;" data-i18n="catSummaryTitle">Ringkasan Kategori</strong><span id="statDays" style="font-size:0.74rem;color:var(--muted);">0 Hari Aktif</span></div>
+          <div id="catBreakdownBox" style="display:flex;flex-direction:column;gap:6px;font-size:0.76rem;color:var(--muted);"><span data-i18n="noCatData">Belum ada data kategori.</span></div>
         </div>
         <div class="card">
           <div class="row-between" style="margin-bottom:8px;">
@@ -762,7 +762,7 @@
             <input type="checkbox" id="voiceChk" checked onchange="onVoiceToggle(this.checked)" />
           </div>
           <div class="set-item" style="padding-top:8px;">
-            <div><strong>Tes Suara & Audio Ducking</strong><div style="font-size:0.74rem;color:var(--muted);">Uji volume beep tanpa memutus musik latar</div></div>
+            <div><strong data-i18n="testSoundTitle">Tes Suara & Audio Ducking</strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="testSoundDesc">Uji volume beep tanpa memutus musik latar</div></div>
             <button class="mini-btn" onclick="quickTestSound()">▶ Test</button>
           </div>
           <div class="set-item">
@@ -841,10 +841,17 @@
         <div><label data-i18n="prepSec"></label><input id="eP" type="number" min="0" /></div>
         <div><label data-i18n="workSec"></label><input id="eW" type="number" min="5" /></div>
         <div><label data-i18n="restSec"></label><input id="eRe" type="number" min="0" /></div>
-        <div><label>Sets / Cycles</label><input id="eSets" type="number" min="1" value="1" /></div>
-        <div><label>Rest antar Set (d)</label><input id="eSetRest" type="number" min="0" value="0" /></div>
-        <div><label>Cool-Down (d)</label><input id="eCool" type="number" min="0" value="0" /></div>
-        <div><label>Label per Round</label><input id="eLabels" type="text" placeholder="Push-Up, Squat, Plank" /></div>
+        <div><label data-i18n="setsLbl">Sets / Cycles</label><input id="eSets" type="number" min="1" value="1" /></div>
+        <div><label data-i18n="setRestLbl">Rest antar Set (d)</label><input id="eSetRest" type="number" min="0" value="0" /></div>
+        <div><label data-i18n="coolLbl">Cool-Down (d)</label><input id="eCool" type="number" min="0" value="0" /></div>
+        <div><label data-i18n="labelsLbl">Label per Round</label><input id="eLabels" type="text" placeholder="Push-Up, Squat, Plank" /></div>
+      </div>
+      <div style="margin-top:8px;">
+        <label data-i18n="orderLbl" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Urutan Latihan</label>
+        <select id="eOrder" style="width:100%;">
+          <option value="circuit" data-i18n="orderCircuit">Sirkuit (A→B→C, ulang dari awal)</option>
+          <option value="straight" data-i18n="orderStraight">Per Gerakan (A→A, B→B, C→C)</option>
+        </select>
       </div>
       <button class="cta" style="margin-top:12px;" onclick="applyEditModal()" data-i18n="applyBtn"></button>
     </div>
@@ -888,7 +895,7 @@
         roundsWord: 'Putaran', secShort: 'd', presetCountSuffix: 'preset',
         phaseRestarted: 'Fase diulang', sessionFinished: 'Sesi selesai & disimpan',
         backupExported: 'Data diekspor', backupImported: 'Data berhasil diimpor', backupInvalid: 'File JSON tidak valid', presetSaved: 'Preset kustom tersimpan', presetUpdated: 'Preset kustom diperbarui', presetDeleted: 'Preset dihapus', mediaPermission: 'Izinkan akses notifikasi untuk mengontrol musik perangkat.', mediaUnavailable: 'Tidak ada pemutar musik aktif.',
-        navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Alat', navHistory: 'Riwayat', navSet: 'Pengaturan', statSessions: 'Sesi', statMinutes: 'Menit', statDays: 'Hari Aktif', clearHistBtn: 'Hapus', histCleared: 'Riwayat dibersihkan', privacyBtn: 'Privasi', privacyTitle: 'Kebijakan Privasi', privacyBody: 'SetWaktu bekerja 100% offline. Semua preset latihan, preferensi tema, bahasa, dan riwayat sesi hanya disimpan secara lokal di perangkat Anda. Aplikasi tidak mengumpulkan, mengirim, atau membagikan data pribadi ke server mana pun dan bebas iklan mengganggu.', closeBtn: 'Tutup', weeklyGoalTitle: 'Target Mingguan', completeTitle: 'Sesi Selesai!', repeatBtn: 'Ulangi Sesi', elapsedWord: 'Durasi', filterAll: 'Semua',
+        navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Alat', navHistory: 'Riwayat', navSet: 'Pengaturan', statSessions: 'Sesi', statMinutes: 'Menit', statDays: 'Hari Aktif', clearHistBtn: 'Hapus', histCleared: 'Riwayat dibersihkan', privacyBtn: 'Privasi', privacyTitle: 'Kebijakan Privasi', privacyBody: 'SetWaktu bekerja 100% offline. Semua preset latihan, preferensi tema, bahasa, dan riwayat sesi hanya disimpan secara lokal di perangkat Anda. Aplikasi tidak mengumpulkan, mengirim, atau membagikan data pribadi ke server mana pun dan bebas iklan mengganggu.', closeBtn: 'Tutup', weeklyGoalTitle: 'Target Mingguan', completeTitle: 'Sesi Selesai!', repeatBtn: 'Ulangi Sesi', elapsedWord: 'Durasi', filterAll: 'Semua', minuteLbl: 'Menit', durMinLbl: 'Durasi (menit):', startBtn: 'Mulai', roundsDoneLbl: 'Putaran Selesai', thisMonth: 'Bulan Ini', catSummaryTitle: 'Ringkasan Kategori', noCatData: 'Belum ada data kategori.', testSoundTitle: 'Tes Suara & Audio Ducking', testSoundDesc: 'Uji volume beep tanpa memutus musik latar', setsLbl: 'Sets / Cycles', setRestLbl: 'Rest antar Set (d)', coolLbl: 'Cool-Down (d)', labelsLbl: 'Label per Round', orderLbl: 'Urutan Latihan', orderCircuit: 'Sirkuit (A→B→C, ulang dari awal)', orderStraight: 'Per Gerakan (A→A, B→B, C→C)', labelTips: 'Tips: Pisahkan label gerakan dengan koma (,) agar badge fase & suara coach mengikuti urutan putaran.', notePh: 'Catatan singkat (opsional)...', activeDaysWord: 'Hari Aktif', sessionsWord: 'sesi',
         cats: { warmup: ['Pemanasan', 'Mobilitas'], strength: ['Kekuatan', 'Upper & Lower'], running: ['Lari', 'Interval & MAF'], hiit: ['HIIT', 'Sirkuit'], cooldown: ['Pendinginan', 'Pemulihan'] }
       },
       en: {
@@ -922,7 +929,7 @@
         roundsWord: 'Rounds', secShort: 's', presetCountSuffix: 'presets',
         phaseRestarted: 'Phase restarted', sessionFinished: 'Session finished & saved',
         backupExported: 'Data exported', backupImported: 'Data imported successfully', backupInvalid: 'Invalid JSON file', presetSaved: 'Custom preset saved', presetUpdated: 'Custom preset updated', presetDeleted: 'Preset deleted', mediaPermission: 'Allow notification access to control device music.', mediaUnavailable: 'No active media player found.',
-        navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Tools', navHistory: 'History', navSet: 'Settings', statSessions: 'Sessions', statMinutes: 'Minutes', statDays: 'Active Days', clearHistBtn: 'Clear', histCleared: 'History cleared', privacyBtn: 'Privacy', privacyTitle: 'Privacy Policy', privacyBody: 'SetWaktu works 100% offline. All workout presets, theme preferences, language settings, and session history are stored locally on your device only. The app does not collect, transmit, or share personal data with any server and contains no intrusive ads.', closeBtn: 'Close', weeklyGoalTitle: 'Weekly Goal', completeTitle: 'Workout Complete!', repeatBtn: 'Repeat', elapsedWord: 'Duration', filterAll: 'All',
+        navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Tools', navHistory: 'History', navSet: 'Settings', statSessions: 'Sessions', statMinutes: 'Minutes', statDays: 'Active Days', clearHistBtn: 'Clear', histCleared: 'History cleared', privacyBtn: 'Privacy', privacyTitle: 'Privacy Policy', privacyBody: 'SetWaktu works 100% offline. All workout presets, theme preferences, language settings, and session history are stored locally on your device only. The app does not collect, transmit, or share personal data with any server and contains no intrusive ads.', closeBtn: 'Close', weeklyGoalTitle: 'Weekly Goal', completeTitle: 'Workout Complete!', repeatBtn: 'Repeat', elapsedWord: 'Duration', filterAll: 'All', minuteLbl: 'Minute', durMinLbl: 'Duration (min):', startBtn: 'Start', roundsDoneLbl: 'Rounds Done', thisMonth: 'This Month', catSummaryTitle: 'Category Summary', noCatData: 'No category data yet.', testSoundTitle: 'Sound & Audio Ducking Test', testSoundDesc: 'Test beep volume without pausing background music', setsLbl: 'Sets / Cycles', setRestLbl: 'Set Rest (s)', coolLbl: 'Cool-Down (s)', labelsLbl: 'Round Labels', orderLbl: 'Workout Order', orderCircuit: 'Circuit (A→B→C, repeat from start)', orderStraight: 'Straight Sets (A→A, B→B, C→C)', labelTips: 'Tip: Separate exercise labels with commas (,) so phase badges & voice coach follow each round.', notePh: 'Short note (optional)...', activeDaysWord: 'Active Days', sessionsWord: 'sessions',
         cats: { warmup: ['Warm Up', 'Mobility'], strength: ['Strength', 'Upper & Lower'], running: ['Running', 'Interval & MAF'], hiit: ['HIIT', 'Circuit'], cooldown: ['Cool Down', 'Recovery'] }
       }
     };
@@ -1317,7 +1324,7 @@
       searchBox.placeholder = d.searchPh;
       const cnEl = document.getElementById('cName');
       if (cnEl && (cnEl.value === 'Latihan Kustom' || cnEl.value === 'Custom Workout')) cnEl.value = l === 'en' ? 'Custom Workout' : 'Latihan Kustom';
-      if (activeItem) activeSpec.textContent = `${activeItem.r} ${t('roundsWord')} • P ${activeItem.p}${t('secShort')} • W ${activeItem.w}${t('secShort')} • R ${activeItem.re}${t('secShort')}`; renderCats(); renderHistory(); renderInterval(); renderSearch(); renderSavedPresets(); updateQuickMuteUI(); syncNativeTimerService(true);
+      if (activeItem) activeSpec.textContent = formatActiveSpec(activeItem); const snEl = document.getElementById('sessionNoteInput'); if (snEl) snEl.placeholder = d.notePh || snEl.placeholder; renderMetricsGuide(); renderCats(); renderHistory(); renderInterval(); renderSearch(); renderSavedPresets(); updateStatsUI(); updateQuickMuteUI(); syncNativeTimerService(true);
     }
 
     function openTab(name) {
@@ -1432,7 +1439,7 @@
         minEl.textContent = String(Math.round(totalSec / 60));
       }
       const uniqueDays = Array.from(new Set(hist.map(h => (h.at || '').slice(0, 10)).filter(Boolean))).sort().reverse();
-      if (dayEl) dayEl.textContent = `${uniqueDays.length} Hari Aktif`;
+      if (dayEl) dayEl.textContent = `${uniqueDays.length} ${t('activeDaysWord')}`;
       if (streakEl) {
         let streak = 0; const d = new Date();
         for (let i = 0; i < 365; i++) {
@@ -1455,7 +1462,7 @@
         const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
         catBox.innerHTML = entries.map(([k, v]) => {
           const pct = Math.round((v / hist.length) * 100);
-          return `<div><div class="row-between" style="margin-bottom:2px;"><span style="text-transform:uppercase;color:var(--text);font-weight:700;">${k}</span><span>${v} sesi (${pct}%)</span></div><div style="height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--accent);"></div></div></div>`;
+          return `<div><div class="row-between" style="margin-bottom:2px;"><span style="text-transform:uppercase;color:var(--text);font-weight:700;">${k}</span><span>${v} ${t('sessionsWord')} (${pct}%)</span></div><div style="height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(--accent);"></div></div></div>`;
         }).join('');
       }
     }
@@ -1583,17 +1590,84 @@
         sets: Math.max(1, +document.getElementById('cSets')?.value || 1),
         setRest: Math.max(0, +document.getElementById('cSetRest')?.value || 0),
         cool: Math.max(0, +document.getElementById('cCool')?.value || 0),
-        labels: (document.getElementById('cLabels')?.value || '').trim()
+        labels: (document.getElementById('cLabels')?.value || '').trim(),
+        order: (document.getElementById('cOrder')?.value || 'circuit')
       };
       startItem(item, activeCatId);
     }
 
+    function formatActiveSpec(item) {
+      const sets = Math.max(1, Number(item.sets) || 1);
+      const cool = Math.max(0, Number(item.cool) || 0);
+      const setTxt = sets > 1 ? ` • ${sets} Set${lang === 'en' ? 's' : ''}` : '';
+      const ordTxt = sets > 1 ? (item.order === 'straight' ? (lang === 'en' ? ' (Straight)' : ' (Per Gerakan)') : (lang === 'en' ? ' (Circuit)' : ' (Sirkuit)')) : '';
+      const coolTxt = cool > 0 ? ` • CD ${cool}${t('secShort')}` : '';
+      return `${item.r} ${t('roundsWord')}${setTxt}${ordTxt} • P ${item.p}${t('secShort')} • W ${item.w}${t('secShort')} • R ${item.re}${t('secShort')}${coolTxt}`;
+    }
+    function renderMetricsGuide() {
+      const body = document.getElementById('metricsGuideBody');
+      const title = document.getElementById('metricsGuideTitle');
+      const okBtn = document.getElementById('metricsGuideOkBtn');
+      if (!body) return;
+      if (lang === 'en') {
+        if (title) title.textContent = 'SetWaktu Metrics Guide';
+        if (okBtn) okBtn.textContent = 'Got it';
+        body.innerHTML = `
+          <div style="font-size:0.82rem;font-weight:700;color:var(--accent);margin:6px 0 4px;">Interval Main Screen Metrics</div>
+          <ul style="margin:0 0 10px 16px;padding:0;font-size:0.78rem;color:var(--text);line-height:1.5;">
+            <li><b>Active Phase:</b> Badge above the clock (PREP, WORK, REST, SET REST, COOL-DOWN, or custom exercise label).</li>
+            <li><b>Phase Countdown:</b> Remaining seconds in the current phase; triggers a <i>jiggle</i> animation on the last 3 or 5 seconds.</li>
+            <li><b>Elapsed Time:</b> Total time passed since the workout started.</li>
+            <li><b>Next Phase:</b> Upcoming phase and its duration so you are ready to switch.</li>
+            <li><b>Rounds:</b> Current round out of total rounds (<i>Rounds × Sets</i>).</li>
+            <li><b>Total Time:</b> Remaining total time to finish the entire session.</li>
+          </ul>
+          <div style="font-size:0.82rem;font-weight:700;color:var(--accent);margin:8px 0 4px;">Custom Timer Parameters</div>
+          <ul style="margin:0 0 12px 16px;padding:0;font-size:0.78rem;color:var(--text);line-height:1.5;">
+            <li><b>Rounds:</b> Number of work rounds in 1 set.</li>
+            <li><b>Prep:</b> Initial countdown (seconds) before work starts.</li>
+            <li><b>Work:</b> Active exercise duration per round.</li>
+            <li><b>Rest:</b> Short rest duration between rounds.</li>
+            <li><b>Sets / Cycles:</b> How many times the sequence is repeated.</li>
+            <li><b>Set Rest:</b> Longer rest between sets or exercises.</li>
+            <li><b>Cool-Down:</b> Final recovery phase after all sets finish.</li>
+            <li><b>Workout Order:</b> Choose <i>Circuit</i> (A→B→C, repeat) or <i>Straight Sets</i> (A→A, B→B, C→C).</li>
+            <li><b>Round Labels:</b> Comma-separated exercise names (e.g. <i>Push-Up, Squat, Plank</i>) shown on badges & read by voice coach.</li>
+          </ul>`;
+      } else {
+        if (title) title.textContent = 'Panduan Metrik SetWaktu';
+        if (okBtn) okBtn.textContent = 'Mengerti';
+        body.innerHTML = `
+          <div style="font-size:0.82rem;font-weight:700;color:var(--accent);margin:6px 0 4px;">Metrik Layar Utama Interval</div>
+          <ul style="margin:0 0 10px 16px;padding:0;font-size:0.78rem;color:var(--text);line-height:1.5;">
+            <li><b>Fase Aktif:</b> Badge di atas jam (PREP, WORK, REST, SET REST, COOL-DOWN, atau label gerakan kustom).</li>
+            <li><b>Countdown Fase:</b> Sisa detik fase berjalan; otomatis memicu animasi <i>jiggle</i> saat 3 atau 5 detik terakhir.</li>
+            <li><b>Elapsed Time:</b> Total waktu yang sudah berjalan sejak latihan dimulai.</li>
+            <li><b>Next Phase:</b> Fase berikutnya beserta durasinya agar siap berpindah gerakan.</li>
+            <li><b>Rounds:</b> Posisi ronde saat ini dibanding total (<i>Rounds × Sets</i>).</li>
+            <li><b>Total Time:</b> Sisa total waktu sampai seluruh sesi selesai.</li>
+          </ul>
+          <div style="font-size:0.82rem;font-weight:700;color:var(--accent);margin:8px 0 4px;">Parameter Custom Timer</div>
+          <ul style="margin:0 0 12px 16px;padding:0;font-size:0.78rem;color:var(--text);line-height:1.5;">
+            <li><b>Rounds:</b> Jumlah putaran kerja dalam 1 set.</li>
+            <li><b>Prep:</b> Persiapan awal (detik) sebelum mulai kerja.</li>
+            <li><b>Work:</b> Durasi inti latihan aktif tiap putaran.</li>
+            <li><b>Rest:</b> Istirahat pendek antar putaran.</li>
+            <li><b>Sets / Cycles:</b> Berapa kali rangkaian putaran diulang penuh.</li>
+            <li><b>Rest antar Set:</b> Jeda istirahat panjang setiap selesai 1 set.</li>
+            <li><b>Cool-Down:</b> Durasi pendinginan di bagian akhir seluruh sesi.</li>
+            <li><b>Urutan Latihan:</b> Pilih <i>Sirkuit</i> (A→B→C, ulang dari awal) atau <i>Per Gerakan</i> (A→A, B→B, C→C).</li>
+            <li><b>Label per Round:</b> Nama gerakan dipisah koma (mis. <i>Push-Up, Squat, Plank</i>) untuk mengganti label WORK & dibacakan oleh coach suara.</li>
+          </ul>`;
+      }
+    }
     function openEditModal() {
       eR.value = activeItem.r; eP.value = activeItem.p; eW.value = activeItem.w; eRe.value = activeItem.re;
       document.getElementById('eSets').value = activeItem.sets || 1;
       document.getElementById('eSetRest').value = activeItem.setRest || 0;
       document.getElementById('eCool').value = activeItem.cool || 0;
       document.getElementById('eLabels').value = activeItem.labels || '';
+      const eo = document.getElementById('eOrder'); if (eo) eo.value = activeItem.order || 'circuit';
       editModal.classList.remove('hidden');
     }
     function closeEditModal() { editModal.classList.add('hidden'); }
@@ -1607,7 +1681,8 @@
         sets: Math.max(1, +document.getElementById('eSets').value||1),
         setRest: Math.max(0, +document.getElementById('eSetRest').value||0),
         cool: Math.max(0, +document.getElementById('eCool').value||0),
-        labels: (document.getElementById('eLabels').value || '').trim()
+        labels: (document.getElementById('eLabels').value || '').trim(),
+        order: (document.getElementById('eOrder')?.value || 'circuit')
       };
       closeEditModal(); startItem(activeItem, activeCatId);
     }
@@ -1619,22 +1694,34 @@
       const cool = Math.max(0, Number(activeItem.cool) || 0);
       const labelArr = (activeItem.labels || '').split(',').map(s => s.trim()).filter(Boolean);
       activeTitle.textContent = activeItem.name;
-      const setTxt = sets > 1 ? ` • ${sets} Set` : '';
-      const coolTxt = cool > 0 ? ` • CD ${cool}${t('secShort')}` : '';
-      activeSpec.textContent = `${activeItem.r} ${t('roundsWord')}${setTxt} • P ${activeItem.p}${t('secShort')} • W ${activeItem.w}${t('secShort')} • R ${activeItem.re}${t('secShort')}${coolTxt}`;
+      activeSpec.textContent = formatActiveSpec(activeItem);
       applyHeroBackground(activeCatId);
       queue = [];
+      const orderMode = activeItem.order === 'straight' ? 'straight' : 'circuit';
       const totalRoundsAll = activeItem.r * sets;
       let idxRound = 0;
-      for (let sIdx = 1; sIdx <= sets; sIdx++) {
+      if (orderMode === 'straight') {
         for (let r = 1; r <= activeItem.r; r++) {
-          idxRound++;
-          if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r: idxRound, tot: totalRoundsAll });
           const customLabel = labelArr.length ? labelArr[(r - 1) % labelArr.length] : '';
-          queue.push({ k:'WORK', s:activeItem.w, r: idxRound, tot: totalRoundsAll, customLabel });
-          if (activeItem.re > 0 && r < activeItem.r) queue.push({ k:'REST', s:activeItem.re, r: idxRound, tot: totalRoundsAll });
+          for (let sIdx = 1; sIdx <= sets; sIdx++) {
+            idxRound++;
+            if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r: idxRound, tot: totalRoundsAll });
+            queue.push({ k:'WORK', s:activeItem.w, r: idxRound, tot: totalRoundsAll, customLabel });
+            if (activeItem.re > 0 && sIdx < sets) queue.push({ k:'REST', s:activeItem.re, r: idxRound, tot: totalRoundsAll });
+          }
+          if (setRest > 0 && r < activeItem.r) queue.push({ k:'REST', s:setRest, r: idxRound, tot: totalRoundsAll, customLabel: `SET REST (${r}/${activeItem.r})` });
         }
-        if (setRest > 0 && sIdx < sets) queue.push({ k:'REST', s:setRest, r: idxRound, tot: totalRoundsAll, customLabel: `SET REST (${sIdx}/${sets})` });
+      } else {
+        for (let sIdx = 1; sIdx <= sets; sIdx++) {
+          for (let r = 1; r <= activeItem.r; r++) {
+            idxRound++;
+            if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r: idxRound, tot: totalRoundsAll });
+            const customLabel = labelArr.length ? labelArr[(r - 1) % labelArr.length] : '';
+            queue.push({ k:'WORK', s:activeItem.w, r: idxRound, tot: totalRoundsAll, customLabel });
+            if (activeItem.re > 0 && r < activeItem.r) queue.push({ k:'REST', s:activeItem.re, r: idxRound, tot: totalRoundsAll });
+          }
+          if (setRest > 0 && sIdx < sets) queue.push({ k:'REST', s:setRest, r: idxRound, tot: totalRoundsAll, customLabel: `SET REST (${sIdx}/${sets})` });
+        }
       }
       if (cool > 0) queue.push({ k:'REST', s:cool, r: totalRoundsAll, tot: totalRoundsAll, customLabel: 'COOL-DOWN' });
       tot = queue.reduce((a,b) => a+b.s, 0);
@@ -1997,7 +2084,7 @@
     const savedFmt = localStorage.getItem('sw_fmt') || 'mmss';
     const fmtEl = document.getElementById('fmtSel'); if (fmtEl) fmtEl.value = savedFmt;
     const savedLang = localStorage.getItem('sw_lang') || 'id';
-    buildQueue(false, true); setLang(savedLang); renderSavedPresets(); syncNotifToggleUI(); updateStatsUI();
+    buildQueue(false, true); setLang(savedLang); renderSavedPresets(); syncNotifToggleUI(); updateStatsUI(); document.addEventListener('DOMContentLoaded', () => setLang(lang));
 
     function updateQuickMuteUI() {
       const ico = document.getElementById('qaMuteIco');
@@ -2058,7 +2145,7 @@
     function buildBackupPayload() {
       return {
         app: 'SetWaktu',
-        version: '1.1.14',
+        version: '1.1.15',
         exportedAt: new Date().toISOString(),
         presets: Array.isArray(customList) ? customList : JSON.parse(localStorage.getItem('sw_custom') || '[]'),
         history: Array.isArray(history) ? history : JSON.parse(localStorage.getItem('sw_hist') || '[]'),
@@ -2231,12 +2318,19 @@
         <div><label data-i18n="prepSec" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Persiapan (detik)</label><input id="cP" type="number" value="5" min="0" /></div>
         <div><label data-i18n="workSec" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Kerja (detik)</label><input id="cW" type="number" value="45" min="5" /></div>
         <div><label data-i18n="restSec" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Istirahat (detik)</label><input id="cRe" type="number" value="60" min="0" /></div>
-        <div><label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Sets / Cycles</label><input id="cSets" type="number" value="1" min="1" /></div>
-        <div><label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Rest antar Set (d)</label><input id="cSetRest" type="number" value="0" min="0" /></div>
-        <div><label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Cool-Down (d)</label><input id="cCool" type="number" value="0" min="0" /></div>
-        <div><label style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Label per Round</label><input id="cLabels" type="text" placeholder="Push-Up, Squat, Plank" /></div>
+        <div><label data-i18n="setsLbl" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Sets / Cycles</label><input id="cSets" type="number" value="1" min="1" /></div>
+        <div><label data-i18n="setRestLbl" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Rest antar Set (d)</label><input id="cSetRest" type="number" value="0" min="0" /></div>
+        <div><label data-i18n="coolLbl" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Cool-Down (d)</label><input id="cCool" type="number" value="0" min="0" /></div>
+        <div><label data-i18n="labelsLbl" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Label per Round</label><input id="cLabels" type="text" placeholder="Push-Up, Squat, Plank" /></div>
       </div>
-      <div style="font-size:0.71rem;color:var(--muted);margin-top:6px;">Tips: Pisahkan label gerakan dengan koma (,) agar badge fase & suara coach mengikuti urutan putaran.</div>
+      <div style="margin-top:8px;">
+        <label data-i18n="orderLbl" style="display:block;font-size:0.75rem;color:var(--muted);margin-bottom:3px;">Urutan Latihan</label>
+        <select id="cOrder" style="width:100%;">
+          <option value="circuit" data-i18n="orderCircuit">Sirkuit (A→B→C, ulang dari awal)</option>
+          <option value="straight" data-i18n="orderStraight">Per Gerakan (A→A, B→B, C→C)</option>
+        </select>
+      </div>
+      <div style="font-size:0.71rem;color:var(--muted);margin-top:6px;" data-i18n="labelTips">Tips: Pisahkan label gerakan dengan koma (,) agar badge fase & suara coach mengikuti urutan putaran.</div>
       <button class="cta" style="margin-top:12px;" onclick="runCustom(); closeCustomModal();" data-i18n="startNow">Mulai Sekarang</button>
     </div>
   </div>
@@ -2287,30 +2381,11 @@
   <div id="metricsGuideModal" class="custom-modal-backdrop hidden" onclick="if(event.target===this)closeMetricsGuide()">
     <div class="custom-modal-card" style="max-height:86vh;overflow-y:auto;">
       <div class="row-between" style="margin-bottom:10px;">
-        <strong class="sport-font">Panduan Metrik SetWaktu</strong>
+        <strong class="sport-font" id="metricsGuideTitle">Panduan Metrik SetWaktu</strong>
         <button class="mini-btn" onclick="closeMetricsGuide()">✕</button>
       </div>
-      <div style="font-size:0.82rem;font-weight:700;color:var(--accent);margin:6px 0 4px;">Metrik Layar Utama Interval</div>
-      <ul style="margin:0 0 10px 16px;padding:0;font-size:0.78rem;color:var(--text);line-height:1.5;">
-        <li><b>Fase Aktif:</b> Badge di atas jam (PREP, WORK, REST, SET REST, COOL-DOWN, atau label gerakan kustom).</li>
-        <li><b>Countdown Fase:</b> Sisa detik fase berjalan; otomatis memicu animasi <i>jiggle</i> saat 3 atau 5 detik terakhir.</li>
-        <li><b>Elapsed Time:</b> Total waktu yang sudah berjalan sejak latihan dimulai.</li>
-        <li><b>Next Phase:</b> Fase berikutnya beserta durasinya agar siap berpindah gerakan.</li>
-        <li><b>Rounds:</b> Posisi ronde saat ini dibanding total (<i>Rounds × Sets</i>).</li>
-        <li><b>Total Time:</b> Sisa total waktu sampai seluruh sesi selesai.</li>
-      </ul>
-      <div style="font-size:0.82rem;font-weight:700;color:var(--accent);margin:8px 0 4px;">Parameter Custom Timer</div>
-      <ul style="margin:0 0 12px 16px;padding:0;font-size:0.78rem;color:var(--text);line-height:1.5;">
-        <li><b>Rounds:</b> Jumlah putaran kerja dalam 1 set.</li>
-        <li><b>Prep:</b> Persiapan awal (detik) sebelum mulai kerja.</li>
-        <li><b>Work:</b> Durasi inti latihan aktif tiap putaran.</li>
-        <li><b>Rest:</b> Istirahat pendek antar putaran.</li>
-        <li><b>Sets / Cycles:</b> Berapa kali rangkaian putaran diulang penuh.</li>
-        <li><b>Rest antar Set:</b> Jeda istirahat panjang setiap selesai 1 set.</li>
-        <li><b>Cool-Down:</b> Durasi pendinginan di bagian akhir seluruh sesi.</li>
-        <li><b>Label per Round:</b> Nama gerakan dipisah koma (mis. <i>Push-Up, Squat, Plank</i>) untuk mengganti label WORK & dibacakan oleh coach suara.</li>
-      </ul>
-      <button class="cta" onclick="closeMetricsGuide()">Mengerti</button>
+      <div id="metricsGuideBody"></div>
+      <button class="cta" id="metricsGuideOkBtn" onclick="closeMetricsGuide()">Mengerti</button>
     </div>
   </div>
 </body>
