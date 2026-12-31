@@ -20,12 +20,10 @@ import android.net.Uri;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.speech.tts.UtteranceProgressListener;
-import android.speech.tts.Voice;
 import android.util.Base64;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
-import java.util.Set;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
@@ -39,7 +37,6 @@ public class MainActivity extends BridgeActivity {
     private boolean receiverRegistered = false;
     private TextToSpeech textToSpeech;
     private boolean ttsReady = false;
-    private String pendingSpeechGender = "female";
     private float pendingSpeechRate = 1.0f;
     private float pendingSpeechPitch = 1.0f;
     private AudioManager audioManager;
@@ -126,50 +123,6 @@ public class MainActivity extends BridgeActivity {
     }
 
 
-    private boolean applyPreferredVoice(Locale locale, String gender) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || textToSpeech == null) return false;
-        try {
-            Set<Voice> voices = textToSpeech.getVoices();
-            if (voices == null || voices.isEmpty()) return false;
-            String want = "male".equalsIgnoreCase(gender) ? "male" : "female";
-            String langCode = locale.getLanguage().toLowerCase(Locale.ROOT);
-            Voice matched = null;
-            Voice fallbackLang = null;
-            for (Voice v : voices) {
-                if (v == null || v.getLocale() == null) continue;
-                String vLang = v.getLocale().getLanguage().toLowerCase(Locale.ROOT);
-                if (!vLang.equals(langCode)) continue;
-                if (fallbackLang == null) fallbackLang = v;
-                String vName = (v.getName() == null ? "" : v.getName()).toLowerCase(Locale.ROOT);
-                Set<String> feats = v.getFeatures();
-                String featStr = feats == null ? "" : feats.toString().toLowerCase(Locale.ROOT);
-                if (want.equals("male")) {
-                    if (vName.contains("male") && !vName.contains("female")
-                            || vName.contains("-b-") || vName.contains("-d-") || vName.contains("#male")
-                            || (featStr.contains("male") && !featStr.contains("female"))) {
-                        matched = v;
-                        break;
-                    }
-                } else {
-                    if (vName.contains("female")
-                            || vName.contains("-a-") || vName.contains("-c-") || vName.contains("#female")
-                            || featStr.contains("female")) {
-                        matched = v;
-                        break;
-                    }
-                }
-            }
-            if (matched != null) {
-                textToSpeech.setVoice(matched);
-                return true;
-            }
-            if (fallbackLang != null) {
-                textToSpeech.setVoice(fallbackLang);
-            }
-        } catch (Exception ignored) {}
-        return false;
-    }
-
     private void speakPendingText() {
         if (textToSpeech == null || !ttsReady || pendingSpeech == null) return;
         Locale locale = Locale.forLanguageTag(pendingSpeechLanguage);
@@ -178,13 +131,9 @@ public class MainActivity extends BridgeActivity {
             locale = Locale.getDefault();
             textToSpeech.setLanguage(locale);
         }
-        boolean matchedGenderVoice = applyPreferredVoice(locale, pendingSpeechGender);
         float basePitch = Math.max(0.6f, Math.min(1.5f, pendingSpeechPitch));
-        if (!matchedGenderVoice) {
-            basePitch = "male".equalsIgnoreCase(pendingSpeechGender) ? basePitch * 0.86f : basePitch * 1.08f;
-        }
         textToSpeech.setSpeechRate(Math.max(0.6f, Math.min(1.6f, pendingSpeechRate)));
-        textToSpeech.setPitch(Math.max(0.5f, Math.min(1.8f, basePitch)));
+        textToSpeech.setPitch(basePitch);
         String message = pendingSpeech;
         pendingSpeech = null;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -291,16 +240,15 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public void speakText(String text, String languageTag) {
-            speakTextWithOptions(text, languageTag, "female", 1.0f, 1.0f);
+            speakTextWithOptions(text, languageTag, 1.0f, 1.0f);
         }
 
         @JavascriptInterface
-        public void speakTextWithOptions(String text, String languageTag, String gender, float rate, float pitch) {
+        public void speakTextWithOptions(String text, String languageTag, float rate, float pitch) {
             if (text == null || text.trim().isEmpty()) return;
             mainHandler.post(() -> {
                 pendingSpeech = text;
                 pendingSpeechLanguage = languageTag == null ? "id-ID" : languageTag;
-                pendingSpeechGender = (gender == null || gender.trim().isEmpty()) ? "female" : gender.trim().toLowerCase(Locale.ROOT);
                 pendingSpeechRate = rate > 0f ? rate : 1.0f;
                 pendingSpeechPitch = pitch > 0f ? pitch : 1.0f;
                 if (ttsReady) speakPendingText();

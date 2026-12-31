@@ -761,13 +761,7 @@
             <div><strong data-i18n="voiceCue"></strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="voiceDesc"></div></div>
             <input type="checkbox" id="voiceChk" checked onchange="onVoiceToggle(this.checked)" />
           </div>
-          <div class="set-item" style="padding-top:8px;">
-            <div><strong data-i18n="voiceGenderLbl">Suara Coach</strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="voiceGenderDesc">Pilih karakter suara pria atau wanita</div></div>
-            <select id="voiceGenderSel" onchange="saveVoiceSettings()" style="width:128px;">
-              <option value="female" data-i18n="voiceFemale">Female</option>
-              <option value="male" data-i18n="voiceMale">Male</option>
-            </select>
-          </div>
+          <div id="voiceCoachOpts">
           <div class="set-item" style="padding-top:8px;flex-direction:column;align-items:stretch;gap:6px;">
             <div class="row-between"><strong data-i18n="voiceRateLbl">Kecepatan Suara</strong><span id="voiceRateVal" style="font-size:0.76rem;color:var(--muted);">1.0x</span></div>
             <input type="range" id="voiceRateRange" min="0.7" max="1.4" step="0.05" value="1.0" oninput="saveVoiceSettings()" style="width:100%;" />
@@ -786,6 +780,7 @@
               <option value="start" data-i18n="voiceTimingStart">Awal fase saja</option>
               <option value="start_10s" data-i18n="voiceTiming10s">Awal + sisa 10d</option>
             </select>
+          </div>
           </div>
           <div class="set-item" style="padding-top:8px;">
             <div><strong data-i18n="testSoundTitle">Tes Suara & Audio Ducking</strong><div style="font-size:0.74rem;color:var(--muted);" data-i18n="testSoundDesc">Uji volume beep tanpa memutus musik latar</div></div>
@@ -921,7 +916,7 @@
         roundsWord: 'Putaran', secShort: 'd', presetCountSuffix: 'preset',
         phaseRestarted: 'Fase diulang', sessionFinished: 'Sesi selesai & disimpan',
         backupExported: 'Data diekspor', backupImported: 'Data berhasil diimpor', backupInvalid: 'File JSON tidak valid', presetSaved: 'Preset kustom tersimpan', presetUpdated: 'Preset kustom diperbarui', presetDeleted: 'Preset dihapus', mediaPermission: 'Izinkan akses notifikasi untuk mengontrol musik perangkat.', mediaUnavailable: 'Tidak ada pemutar musik aktif.',
-        navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Alat', navHistory: 'Riwayat', navSet: 'Pengaturan', statSessions: 'Sesi', statMinutes: 'Menit', statDays: 'Hari Aktif', clearHistBtn: 'Hapus', histCleared: 'Riwayat dibersihkan', privacyBtn: 'Privasi', privacyTitle: 'Kebijakan Privasi', privacyBody: 'SetWaktu bekerja 100% offline. Semua preset latihan, preferensi tema, bahasa, dan riwayat sesi hanya disimpan secara lokal di perangkat Anda. Aplikasi tidak mengumpulkan, mengirim, atau membagikan data pribadi ke server mana pun dan bebas iklan mengganggu.', closeBtn: 'Tutup', weeklyGoalTitle: 'Target Mingguan', completeTitle: 'Sesi Selesai!', repeatBtn: 'Ulangi Sesi', elapsedWord: 'Durasi', filterAll: 'Semua', minuteLbl: 'Menit', durMinLbl: 'Durasi (menit):', startBtn: 'Mulai', roundsDoneLbl: 'Putaran Selesai', thisMonth: 'Bulan Ini', catSummaryTitle: 'Ringkasan Kategori', noCatData: 'Belum ada data kategori.', testSoundTitle: 'Tes Suara & Audio Ducking', testSoundDesc: 'Uji volume beep tanpa memutus musik latar', setsLbl: 'Sets / Cycles', setRestLbl: 'Rest antar Set (d)', coolLbl: 'Cool-Down (d)', labelsLbl: 'Label per Round', orderLbl: 'Urutan Latihan', orderCircuit: 'Sirkuit (A→B→C, ulang dari awal)', orderStraight: 'Per Gerakan (A→A, B→B, C→C)', labelTips: 'Tips: Pisahkan label gerakan dengan koma (,) agar badge fase & suara coach mengikuti urutan putaran.', notePh: 'Catatan singkat (opsional)...', activeDaysWord: 'Hari Aktif', sessionsWord: 'sesi', voiceGenderLbl: 'Suara Coach', voiceGenderDesc: 'Pilih karakter suara pria atau wanita', voiceFemale: 'Wanita', voiceMale: 'Pria', voiceRateLbl: 'Kecepatan Suara', voicePitchLbl: 'Pitch Suara', voiceCountdownLbl: 'Hitung Mundur Suara (3-2-1)', voiceCountdownDesc: 'Bacakan angka 3, 2, 1 sebelum pindah fase', voiceTimingLbl: 'Waktu Pengumuman Fase', voiceTimingDesc: 'Atur kapan coach membacakan pengingat', voiceTimingStart: 'Awal fase saja', voiceTiming10s: 'Awal + sisa 10d', savedToGallery: 'Tersimpan di galeri (Pictures/SetWaktu)', customAutoSaved: 'Tersimpan ke preset kustom',
+        navInterval: 'Interval', navTemplates: 'Template', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Alat', navHistory: 'Riwayat', navSet: 'Pengaturan', statSessions: 'Sesi', statMinutes: 'Menit', statDays: 'Hari Aktif', clearHistBtn: 'Hapus', histCleared: 'Riwayat dibersihkan', privacyBtn: 'Privasi', privacyTitle: 'Kebijakan Privasi', privacyBody: 'SetWaktu bekerja 100% offline. Semua preset latihan, preferensi tema, bahasa, dan riwayat sesi hanya disimpan secara lokal di perangkat Anda. Aplikasi tidak mengumpulkan, mengirim, atau membagikan data pribadi ke server mana pun dan bebas iklan mengganggu.', closeBtn: 'Tutup', weeklyGoalTitle: 'Target Mingguan', completeTitle: 'Sesi Selesai!', repeatBtn: 'Ulangi Sesi', elapsedWord: 'Durasi', filterAll: 'Semua', minuteLbl: 'Menit', durMinLbl: 'Durasi (menit):', startBtn: 'Mulai', roundsDoneLbl: 'Putaran Selesai', thisMonth: 'Bulan Ini', catSummaryTitle: 'Ringkasan Kategori', noCatData: 'Belum ada data kategori.', testSoundTitle: 'Tes Suara & Audio Ducking', testSoundDesc: 'Uji volume beep tanpa memutus musik latar', setsLbl: 'Sets / Cycles', setRestLbl: 'Rest antar Set (d)', coolLbl: 'Cool-Down (d)', labelsLbl: 'Label per Round', orderLbl: 'Urutan Latihan', orderCircuit: 'Sirkuit (A→B→C, ulang dari awal)', orderStraight: 'Per Gerakan (A→A, B→B, C→C)', labelTips: 'Tips: Pisahkan label gerakan dengan koma (,) agar badge fase & suara coach mengikuti urutan putaran.', notePh: 'Catatan singkat (opsional)...', activeDaysWord: 'Hari Aktif', sessionsWord: 'sesi', voiceRateLbl: 'Kecepatan Suara', voicePitchLbl: 'Pitch Suara', voiceCountdownLbl: 'Hitung Mundur Suara (3-2-1)', voiceCountdownDesc: 'Bacakan angka 3, 2, 1 sebelum pindah fase', voiceTimingLbl: 'Waktu Pengumuman Fase', voiceTimingDesc: 'Atur kapan coach membacakan pengingat', voiceTimingStart: 'Awal fase saja', voiceTiming10s: 'Awal + sisa 10d', savedToGallery: 'Tersimpan di galeri (Pictures/SetWaktu)', customAutoSaved: 'Tersimpan ke preset kustom',
         cats: { warmup: ['Pemanasan', 'Mobilitas'], strength: ['Kekuatan', 'Upper & Lower'], running: ['Lari', 'Interval & MAF'], hiit: ['HIIT', 'Sirkuit'], cooldown: ['Pendinginan', 'Pemulihan'] }
       },
       en: {
@@ -955,7 +950,7 @@
         roundsWord: 'Rounds', secShort: 's', presetCountSuffix: 'presets',
         phaseRestarted: 'Phase restarted', sessionFinished: 'Session finished & saved',
         backupExported: 'Data exported', backupImported: 'Data imported successfully', backupInvalid: 'Invalid JSON file', presetSaved: 'Custom preset saved', presetUpdated: 'Custom preset updated', presetDeleted: 'Preset deleted', mediaPermission: 'Allow notification access to control device music.', mediaUnavailable: 'No active media player found.',
-        navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Tools', navHistory: 'History', navSet: 'Settings', statSessions: 'Sessions', statMinutes: 'Minutes', statDays: 'Active Days', clearHistBtn: 'Clear', histCleared: 'History cleared', privacyBtn: 'Privacy', privacyTitle: 'Privacy Policy', privacyBody: 'SetWaktu works 100% offline. All workout presets, theme preferences, language settings, and session history are stored locally on your device only. The app does not collect, transmit, or share personal data with any server and contains no intrusive ads.', closeBtn: 'Close', weeklyGoalTitle: 'Weekly Goal', completeTitle: 'Workout Complete!', repeatBtn: 'Repeat', elapsedWord: 'Duration', filterAll: 'All', minuteLbl: 'Minute', durMinLbl: 'Duration (min):', startBtn: 'Start', roundsDoneLbl: 'Rounds Done', thisMonth: 'This Month', catSummaryTitle: 'Category Summary', noCatData: 'No category data yet.', testSoundTitle: 'Sound & Audio Ducking Test', testSoundDesc: 'Test beep volume without pausing background music', setsLbl: 'Sets / Cycles', setRestLbl: 'Set Rest (s)', coolLbl: 'Cool-Down (s)', labelsLbl: 'Round Labels', orderLbl: 'Workout Order', orderCircuit: 'Circuit (A→B→C, repeat from start)', orderStraight: 'Straight Sets (A→A, B→B, C→C)', labelTips: 'Tip: Separate exercise labels with commas (,) so phase badges & voice coach follow each round.', notePh: 'Short note (optional)...', activeDaysWord: 'Active Days', sessionsWord: 'sessions', voiceGenderLbl: 'Coach Voice', voiceGenderDesc: 'Choose male or female voice style', voiceFemale: 'Female', voiceMale: 'Male', voiceRateLbl: 'Voice Speed', voicePitchLbl: 'Voice Pitch', voiceCountdownLbl: 'Voice Countdown (3-2-1)', voiceCountdownDesc: 'Speak 3, 2, 1 before phase change', voiceTimingLbl: 'Phase Announcement', voiceTimingDesc: 'Choose when the coach speaks reminders', voiceTimingStart: 'Start of phase only', voiceTiming10s: 'Start + 10s left', savedToGallery: 'Saved to gallery (Pictures/SetWaktu)', customAutoSaved: 'Saved to custom presets',
+        navInterval: 'Interval', navTemplates: 'Templates', navSw: 'Stopwatch', navTimer: 'Timer', navTools: 'Tools', navHistory: 'History', navSet: 'Settings', statSessions: 'Sessions', statMinutes: 'Minutes', statDays: 'Active Days', clearHistBtn: 'Clear', histCleared: 'History cleared', privacyBtn: 'Privacy', privacyTitle: 'Privacy Policy', privacyBody: 'SetWaktu works 100% offline. All workout presets, theme preferences, language settings, and session history are stored locally on your device only. The app does not collect, transmit, or share personal data with any server and contains no intrusive ads.', closeBtn: 'Close', weeklyGoalTitle: 'Weekly Goal', completeTitle: 'Workout Complete!', repeatBtn: 'Repeat', elapsedWord: 'Duration', filterAll: 'All', minuteLbl: 'Minute', durMinLbl: 'Duration (min):', startBtn: 'Start', roundsDoneLbl: 'Rounds Done', thisMonth: 'This Month', catSummaryTitle: 'Category Summary', noCatData: 'No category data yet.', testSoundTitle: 'Sound & Audio Ducking Test', testSoundDesc: 'Test beep volume without pausing background music', setsLbl: 'Sets / Cycles', setRestLbl: 'Set Rest (s)', coolLbl: 'Cool-Down (s)', labelsLbl: 'Round Labels', orderLbl: 'Workout Order', orderCircuit: 'Circuit (A→B→C, repeat from start)', orderStraight: 'Straight Sets (A→A, B→B, C→C)', labelTips: 'Tip: Separate exercise labels with commas (,) so phase badges & voice coach follow each round.', notePh: 'Short note (optional)...', activeDaysWord: 'Active Days', sessionsWord: 'sessions', voiceRateLbl: 'Voice Speed', voicePitchLbl: 'Voice Pitch', voiceCountdownLbl: 'Voice Countdown (3-2-1)', voiceCountdownDesc: 'Speak 3, 2, 1 before phase change', voiceTimingLbl: 'Phase Announcement', voiceTimingDesc: 'Choose when the coach speaks reminders', voiceTimingStart: 'Start of phase only', voiceTiming10s: 'Start + 10s left', savedToGallery: 'Saved to gallery (Pictures/SetWaktu)', customAutoSaved: 'Saved to custom presets',
         cats: { warmup: ['Warm Up', 'Mobility'], strength: ['Strength', 'Upper & Lower'], running: ['Running', 'Interval & MAF'], hiit: ['HIIT', 'Circuit'], cooldown: ['Cool Down', 'Recovery'] }
       }
     };
@@ -1284,28 +1279,31 @@
       speakRawText(text, forceTest);
     }
 
+    function syncVoiceOptsVisibility() {
+      const box = document.getElementById('voiceCoachOpts');
+      if (box && voiceChk) box.classList.toggle('hidden', !voiceChk.checked);
+    }
+
     function getVoicePrefs() {
-      const gender = localStorage.getItem('sw_voice_gender') || 'female';
       const rate = Math.max(0.7, Math.min(1.4, parseFloat(localStorage.getItem('sw_voice_rate') || '1.0') || 1.0));
       const pitch = Math.max(0.7, Math.min(1.3, parseFloat(localStorage.getItem('sw_voice_pitch') || '1.0') || 1.0));
       const countdown = localStorage.getItem('sw_voice_cd') === '1';
       const timing = localStorage.getItem('sw_voice_timing') || 'start';
-      return { gender, rate, pitch, countdown, timing };
+      return { rate, pitch, countdown, timing };
     }
 
     function loadVoiceSettingsUI() {
       const p = getVoicePrefs();
-      const g = document.getElementById('voiceGenderSel'); if (g) g.value = p.gender;
       const r = document.getElementById('voiceRateRange'); if (r) r.value = String(p.rate);
       const rv = document.getElementById('voiceRateVal'); if (rv) rv.textContent = p.rate.toFixed(2).replace(/\.00$/, '.0') + 'x';
       const pt = document.getElementById('voicePitchRange'); if (pt) pt.value = String(p.pitch);
       const ptv = document.getElementById('voicePitchVal'); if (ptv) ptv.textContent = p.pitch.toFixed(2).replace(/\.00$/, '.0') + 'x';
       const cd = document.getElementById('voiceCountdownChk'); if (cd) cd.checked = p.countdown;
       const tm = document.getElementById('voiceTimingSel'); if (tm) tm.value = p.timing;
+      syncVoiceOptsVisibility();
     }
 
     function saveVoiceSettings() {
-      const g = document.getElementById('voiceGenderSel'); if (g) localStorage.setItem('sw_voice_gender', g.value);
       const r = document.getElementById('voiceRateRange'); if (r) localStorage.setItem('sw_voice_rate', r.value);
       const pt = document.getElementById('voicePitchRange'); if (pt) localStorage.setItem('sw_voice_pitch', pt.value);
       const cd = document.getElementById('voiceCountdownChk'); if (cd) localStorage.setItem('sw_voice_cd', cd.checked ? '1' : '0');
@@ -1320,7 +1318,7 @@
       const langTag = lang === 'id' ? 'id-ID' : 'en-US';
       const nativeBridge = window.SetWaktuNative;
       if (nativeBridge?.speakTextWithOptions) {
-        try { nativeBridge.speakTextWithOptions(text, langTag, prefs.gender, prefs.rate, prefs.pitch); return; }
+        try { nativeBridge.speakTextWithOptions(text, langTag, prefs.rate, prefs.pitch); return; }
         catch (e) { console.warn('Native TTS options unavailable:', e); }
       }
       if (nativeBridge?.speakText) {
@@ -1331,12 +1329,7 @@
         const u = new SpeechSynthesisUtterance(text);
         u.lang = langTag;
         u.rate = prefs.rate;
-        u.pitch = prefs.gender === 'male' ? Math.max(0.5, prefs.pitch * 0.86) : Math.min(1.8, prefs.pitch * 1.08);
-        const voices = window.speechSynthesis.getVoices() || [];
-        const lc = langTag.slice(0, 2);
-        const wantMale = prefs.gender === 'male';
-        const vMatch = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lc) && (wantMale ? /male/i.test(v.name) && !/female/i.test(v.name) : /female/i.test(v.name)));
-        if (vMatch) u.voice = vMatch;
+        u.pitch = prefs.pitch;
         window.speechSynthesis.cancel();
         window.speechSynthesis.speak(u);
       } else if (forceTest) playBeep(1046, 150, 0.24);
@@ -1344,6 +1337,7 @@
 
     function onVoiceToggle(checked) {
       localStorage.setItem('sw_voice', checked ? '1' : '0');
+      syncVoiceOptsVisibility();
       if (checked) {
         speakPhase('TEST', true);
         showToast(lang === 'id' ? 'Suara pembawa fase aktif' : 'Voice coach enabled');
@@ -1805,9 +1799,13 @@
             idxRound++;
             if (activeItem.p > 0) queue.push({ k:'PREP', s:activeItem.p, r: idxRound, tot: totalRoundsAll });
             queue.push({ k:'WORK', s:activeItem.w, r: idxRound, tot: totalRoundsAll, customLabel });
-            if (activeItem.re > 0 && sIdx < sets) queue.push({ k:'REST', s:activeItem.re, r: idxRound, tot: totalRoundsAll });
+            if (sIdx < sets) {
+              if (activeItem.re > 0) queue.push({ k:'REST', s:activeItem.re, r: idxRound, tot: totalRoundsAll });
+            } else if (r < activeItem.r) {
+              if (setRest > 0) queue.push({ k:'REST', s:setRest, r: idxRound, tot: totalRoundsAll, customLabel: `SET REST (${r}/${activeItem.r})` });
+              else if (activeItem.re > 0) queue.push({ k:'REST', s:activeItem.re, r: idxRound, tot: totalRoundsAll });
+            }
           }
-          if (setRest > 0 && r < activeItem.r) queue.push({ k:'REST', s:setRest, r: idxRound, tot: totalRoundsAll, customLabel: `SET REST (${r}/${activeItem.r})` });
         }
       } else {
         for (let sIdx = 1; sIdx <= sets; sIdx++) {
@@ -2250,7 +2248,7 @@
     function buildBackupPayload() {
       return {
         app: 'SetWaktu',
-        version: '1.1.16',
+        version: '1.1.17',
         exportedAt: new Date().toISOString(),
         presets: Array.isArray(customList) ? customList : JSON.parse(localStorage.getItem('sw_custom') || '[]'),
         history: Array.isArray(history) ? history : JSON.parse(localStorage.getItem('sw_hist') || '[]'),
