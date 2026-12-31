@@ -1038,6 +1038,11 @@
     let queue = [], qi = 0, rem = 5, tot = 0, running = false, ivId = null;
     let nativeControlLockUntil = 0;
     let lastNativeCmd = '';
+    let localSyncSeq = 0;
+    let nativeSyncGraceUntil = 0;
+    let lastCompletedRunToken = localStorage.getItem('sw_last_completed_token') || '';
+    let _lastUiKey = '';
+    let _lastJiggleKey = '';
     let userPaused = true;
     let history = JSON.parse(localStorage.getItem('sw_hist') || '[]');
     let customList = JSON.parse(localStorage.getItem('sw_custom') || '[]');
@@ -1103,7 +1108,65 @@
       return chk ? chk.checked : localStorage.getItem(NOTIF_PREF_KEY) === '1';
     }
 
-    function syncNativeTimerService(force = false) {
+    function isNativeIntervalOwner() {
+      return Boolean(window.SetWaktuNative && typeof window.SetWaktuNative.syncTimer === 'function' && isNotifEnabled());
+    }
+
+    function getPhaseSpokenText(phaseKey) {
+      const phrases = lang === 'id'
+        ? { PREP: 'Persiapan dimulai', WORK: 'Mulai kerja', REST: 'Waktu istirahat', TEST: 'Suara pembawa fase aktif' }
+        : { PREP: 'Preparation starts', WORK: 'Work starts', REST: 'Rest time', TEST: 'Voice phase coach active' };
+      let customTxt = '';
+      let k = phaseKey;
+      if (phaseKey && typeof phaseKey === 'object') {
+        const lbl = (phaseKey.customLabel || '').trim();
+        if (lbl) {
+          if (lbl.startsWith('SET REST')) customTxt = lang === 'id' ? 'Istirahat antar set' : 'Set rest';
+          else if (lbl === 'COOL-DOWN') customTxt = lang === 'id' ? 'Pendinginan dimulai' : 'Cool down starts';
+          else customTxt = lbl;
+        }
+        k = phaseKey.k;
+      }
+      return customTxt || phrases[k] || String(k || '');
+    }
+
+    function getNativeThemeMode() {
+      return (document.body.dataset.mode === 'light' || document.body.dataset.customTone === 'light') ? 'light' : 'dark';
+    }
+
+    function buildNativeAudioPrefsPayload() {
+      const vp = (typeof getVoicePrefs === 'function')
+        ? getVoicePrefs()
+        : { rate: 1.0, pitch: 1.0, countdown: false, timing: 'start' };
+      return {
+        muted: Boolean(quickMuted),
+        voiceEnabled: Boolean(voiceChk && voiceChk.checked),
+        voiceRate: vp.rate,
+        voicePitch: vp.pitch,
+        voiceCountdown: Boolean(vp.countdown),
+        voiceTiming: vp.timing || 'start',
+        countdownSec: Math.max(0, Number(countdownSec) || 0),
+        halfwayEnabled: Boolean(halfwayEnabled),
+        hapticEnabled: Boolean(hapticEnabled),
+        halfwayText: t('halfwayCueText'),
+        tenSecText: lang === 'id' ? '10 detik lagi' : '10 seconds left',
+        doneLabel: t('doneLabel'),
+        lang: lang,
+        themeMode: getNativeThemeMode()
+      };
+    }
+
+    function updateNativeTimerPrefs() {
+      const bridge = window.SetWaktuNative;
+      if (!bridge || typeof bridge.updateTimerPrefs !== 'function') return;
+      try {
+        bridge.updateTimerPrefs(JSON.stringify(buildNativeAudioPrefsPayload()));
+      } catch (e) {
+        console.warn('Native prefs update error:', e);
+      }
+    }
+
+    function syncNativeTimerService(force = false, opts = {}) {
       const bridge = window.SetWaktuNative;
       if (!bridge || typeof bridge.syncTimer !== 'function') return;
       if (!isNotifEnabled()) return;
@@ -1115,28 +1178,46 @@
 
       const nxt = queue[qi + 1];
       const effectiveRunning = userPaused ? false : Boolean(running);
+      const curLabel = cur.customLabel ? cur.customLabel.toUpperCase() : t(cur.k);
+      const nxtLabel = nxt ? (nxt.customLabel ? nxt.customLabel.toUpperCase() : t(nxt.k)) : '';
+      const preserveClock = Boolean(opts && opts.preserveClock);
+      if (!preserveClock) {
+        localSyncSeq = Date.now();
+        nativeSyncGraceUntil = localSyncSeq + 1200;
+      }
+
       const payload = {
-        phase: t(cur.k),
+        ...buildNativeAudioPrefsPayload(),
+        phase: curLabel,
         phaseKey: cur.k,
+        phaseDurationSec: Math.max(1, Number(cur.s) || 1),
         queueIndex: qi,
         totalRemainingSec: Math.max(0, Number(tot) || 0),
-        nextPhase: nxt ? `${t('nextPrefix')}: ${t(nxt.k)}` : t('doneLabel'),
+        elapsedSec: Math.max(0, Number(workoutElapsedSec) || 0),
+        nextPhase: nxt ? `${t('nextPrefix')}: ${nxtLabel}` : t('doneLabel'),
         remainingSec: Math.max(0, Number(rem) || 0),
         round: cur.r,
         totalRounds: cur.tot,
         running: effectiveRunning,
-        themeMode: (document.body.dataset.mode === 'light' || document.body.dataset.customTone === 'light') ? 'light' : 'dark',
+        syncSeq: preserveClock ? 0 : localSyncSeq,
+        preserveClock: preserveClock,
+        announcePhase: Boolean(opts && opts.announcePhase),
+        beepMode: (opts && opts.beepMode) ? String(opts.beepMode) : '',
         colorHex: getPhaseColorHex(cur.k),
         nextColorHex: nxt ? getPhaseColorHex(nxt.k) : '#10B981',
-        queueJson: JSON.stringify(queue.map(item => ({
-          k: item.k,
-          label: t(item.k),
-          nextText: `${t('nextPrefix')}: ${t(item.k)}`,
-          s: Math.max(1, Number(item.s) || 1),
-          r: item.r,
-          tot: item.tot,
-          colorHex: getPhaseColorHex(item.k)
-        })))
+        queueJson: JSON.stringify(queue.map(item => {
+          const itemLabel = item.customLabel ? item.customLabel.toUpperCase() : t(item.k);
+          return {
+            k: item.k,
+            label: itemLabel,
+            spokenText: getPhaseSpokenText(item),
+            nextText: `${t('nextPrefix')}: ${itemLabel}`,
+            s: Math.max(1, Number(item.s) || 1),
+            r: item.r,
+            tot: item.tot,
+            colorHex: getPhaseColorHex(item.k)
+          };
+        }))
       };
 
       try {
@@ -1148,6 +1229,8 @@
 
     function stopNativeTimerService() {
       userPaused = true;
+      localSyncSeq = Date.now();
+      nativeSyncGraceUntil = localSyncSeq + 800;
       const bridge = window.SetWaktuNative;
       if (bridge && typeof bridge.stopTimer === 'function') {
         try {
@@ -1158,59 +1241,109 @@
       }
     }
 
+    function handleNativeTimerComplete(state) {
+      const token = String(state?.runToken || '');
+      if (token && token === lastCompletedRunToken) return;
+      if (token) {
+        lastCompletedRunToken = token;
+        try { localStorage.setItem('sw_last_completed_token', token); } catch (_) {}
+      }
+      if (typeof state?.elapsedSec === 'number' && state.elapsedSec >= 0) {
+        workoutElapsedSec = Math.max(0, Math.round(state.elapsedSec));
+      }
+      if (queue.length) {
+        qi = queue.length - 1;
+      }
+      rem = 0;
+      tot = 0;
+      running = false;
+      userPaused = true;
+      clearInterval(ivId);
+      releaseWakeLock();
+      document.getElementById('heroClock')?.classList.remove('sw-cd-warn');
+      stopNativeTimerService();
+      updateElapsedUI();
+      renderInterval();
+      logSession();
+      openCompleteModal();
+    }
+
     window.onNativeTimerControl = function (cmd) {
       const now = Date.now();
-      if (cmd === lastNativeCmd && now < nativeControlLockUntil) return;
+      if (cmd !== 'sync' && cmd !== 'complete' && cmd === lastNativeCmd && now < nativeControlLockUntil) return;
       lastNativeCmd = cmd;
-      nativeControlLockUntil = now + 300;
+      nativeControlLockUntil = now + 220;
 
+      if (cmd === 'sync') {
+        restoreNativeTimerState(true);
+        return;
+      }
+      if (cmd === 'complete') {
+        try {
+          const raw = window.SetWaktuNative?.getTimerState?.();
+          const st = raw ? JSON.parse(raw) : {};
+          handleNativeTimerComplete(st);
+        } catch (_) {
+          handleNativeTimerComplete({});
+        }
+        return;
+      }
       if (cmd === 'pause') {
+        nativeSyncGraceUntil = 0;
         userPaused = true;
         running = false;
         clearInterval(ivId);
-        renderInterval();
-        syncNativeTimerService(true);
+        releaseWakeLock();
+        restoreNativeTimerState(true);
       } else if (cmd === 'resume') {
+        nativeSyncGraceUntil = 0;
         userPaused = false;
         running = true;
-        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
-        playBeep(784, 90, 0.2);
-        speakPhase(queue[qi] || 'WORK');
+        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume().catch(() => {});
+        restoreNativeTimerState(true);
         runIntervalLoop();
-        renderInterval();
-        syncNativeTimerService(true);
       } else if (cmd === 'toggle') {
+        nativeSyncGraceUntil = 0;
         if (running && !userPaused) {
           userPaused = true;
           running = false;
           clearInterval(ivId);
+          releaseWakeLock();
         } else {
           userPaused = false;
           running = true;
-          if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
-          playBeep(784, 90, 0.2);
-          speakPhase(queue[qi] || 'WORK');
+          if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume().catch(() => {});
           runIntervalLoop();
         }
-        renderInterval();
-        syncNativeTimerService(true);
+        restoreNativeTimerState(true);
       } else if (cmd === 'stop') {
+        nativeSyncGraceUntil = 0;
         running = false;
         userPaused = true;
         clearInterval(ivId);
-        stopNativeTimerService();
+        releaseWakeLock();
+        document.getElementById('heroClock')?.classList.remove('sw-cd-warn');
         renderInterval();
       }
     };
 
-    function restoreNativeTimerState() {
+    window.restoreNativeTimerState = function restoreNativeTimerState(silentOnly = false) {
       const bridge = window.SetWaktuNative;
       if (!bridge?.getTimerState) return;
       try {
         const raw = bridge.getTimerState();
         if (!raw) return;
         const state = JSON.parse(raw);
-        if (!state.active || !queue.length) return;
+        if (!state || !state.active || !queue.length) return;
+        const stSeq = Number(state.syncSeq) || 0;
+        if (localSyncSeq > 0 && stSeq < localSyncSeq && Date.now() < nativeSyncGraceUntil) {
+          return;
+        }
+        if (stSeq > localSyncSeq) localSyncSeq = stSeq;
+        if (state.completed) {
+          handleNativeTimerComplete(state);
+          return;
+        }
         const index = Number(state.queueIndex);
         if (Number.isInteger(index) && index >= 0 && index < queue.length) qi = index;
         rem = Math.max(0, Math.min(queue[qi].s, Number(state.remainingSec) || 0));
@@ -1221,23 +1354,49 @@
         }
         running = nativeWasRunning && rem > 0;
         userPaused = !running;
+        if (typeof state.elapsedSec === 'number' && state.elapsedSec >= 0) {
+          workoutElapsedSec = Math.max(0, Math.round(state.elapsedSec));
+          updateElapsedUI();
+        }
         tot = rem + queue.slice(qi + 1).reduce((sum, phase) => sum + phase.s, 0);
-        clearInterval(ivId);
-        if (running) runIntervalLoop();
-        renderInterval();
-        syncNativeTimerService(true);
+
+        const uiKey = `${qi}|${rem}|${running ? 1 : 0}|${userPaused ? 1 : 0}|${workoutElapsedSec}|${tot}`;
+        if (!silentOnly || uiKey !== _lastUiKey) {
+          _lastUiKey = uiKey;
+          renderInterval();
+        }
+        if (running && !document.hidden && countdownSec > 0 && rem > 0 && rem <= countdownSec) {
+          const jKey = `${qi}|${rem}`;
+          if (jKey !== _lastJiggleKey) {
+            _lastJiggleKey = jKey;
+            triggerClockJiggle();
+          }
+        }
+        if (!silentOnly) {
+          clearInterval(ivId);
+          if (running) runIntervalLoop();
+        } else if (running && !ivId) {
+          runIntervalLoop();
+        } else if (!running && ivId && isNativeIntervalOwner()) {
+          clearInterval(ivId);
+          ivId = null;
+        }
       } catch (e) { console.warn('Native timer restore failed:', e); }
-    }
+    };
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
-        restoreNativeTimerState();
+        restoreNativeTimerState(false);
         if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume().catch(() => {});
       }
     });
+    window.addEventListener('pageshow', () => restoreNativeTimerState(true));
 
     function playBeep(freq = 880, durationMs = 140, volume = 0.25) { if (quickMuted) return;
       try {
+        if (window.SetWaktuNative?.duckAudio) {
+          window.SetWaktuNative.duckAudio(Math.max(220, durationMs + 160));
+        }
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         if (!swAudioCtx) swAudioCtx = new AudioCtx();
@@ -1265,20 +1424,8 @@
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         return;
       }
-      const phrases = lang === 'id'
-        ? { PREP: 'Persiapan dimulai', WORK: 'Mulai kerja', REST: 'Waktu istirahat', TEST: 'Suara pembawa fase aktif' }
-        : { PREP: 'Preparation starts', WORK: 'Work starts', REST: 'Rest time', TEST: 'Voice phase coach active' };
-      let customTxt = '';
-      if (phaseKey && typeof phaseKey === 'object') {
-        const lbl = (phaseKey.customLabel || '').trim();
-        if (lbl) {
-          if (lbl.startsWith('SET REST')) customTxt = lang === 'id' ? 'Istirahat antar set' : 'Set rest';
-          else if (lbl === 'COOL-DOWN') customTxt = lang === 'id' ? 'Pendinginan dimulai' : 'Cool down starts';
-          else customTxt = lbl;
-        }
-        phaseKey = phaseKey.k;
-      }
-      const text = forceTest ? phrases.TEST : (customTxt || phrases[phaseKey] || phaseKey);
+      const testPhrase = lang === 'id' ? 'Suara pembawa fase aktif' : 'Voice phase coach active';
+      const text = forceTest ? testPhrase : getPhaseSpokenText(phaseKey);
       speakRawText(text, forceTest);
     }
 
@@ -1312,6 +1459,7 @@
       const cd = document.getElementById('voiceCountdownChk'); if (cd) localStorage.setItem('sw_voice_cd', cd.checked ? '1' : '0');
       const tm = document.getElementById('voiceTimingSel'); if (tm) localStorage.setItem('sw_voice_timing', tm.value);
       loadVoiceSettingsUI();
+      updateNativeTimerPrefs();
     }
 
     function speakRawText(text, forceTest = false) {
@@ -1345,9 +1493,11 @@
         speakPhase('TEST', true);
         showToast(lang === 'id' ? 'Suara pembawa fase aktif' : 'Voice coach enabled');
       } else {
+        if (window.SetWaktuNative?.stopSpeech) try { window.SetWaktuNative.stopSpeech(); } catch (_) {}
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         showToast(lang === 'id' ? 'Suara pembawa fase dimatikan' : 'Voice coach muted');
       }
+      updateNativeTimerPrefs();
     }
 
     function hexToRgb(hex) {
@@ -1410,6 +1560,7 @@
       document.body.dataset.customTone = isLightBg ? 'light' : 'dark';
       btnDark.classList.remove('active'); btnLight.classList.remove('active'); btnCustomColor.classList.add('active');
       localStorage.setItem('sw_colors', JSON.stringify({ bg, acc, txt }));
+      updateNativeTimerPrefs();
     }
 
     function setMode(m) {
@@ -1420,6 +1571,7 @@
       btnLight.classList.toggle('active', m === 'light');
       btnCustomColor.classList.remove('active');
       localStorage.removeItem('sw_colors');
+      updateNativeTimerPrefs();
     }
 
     function setLang(l) {
@@ -1429,7 +1581,7 @@
       searchBox.placeholder = d.searchPh;
       const cnEl = document.getElementById('cName');
       if (cnEl && (cnEl.value === 'Latihan Kustom' || cnEl.value === 'Custom Workout')) cnEl.value = l === 'en' ? 'Custom Workout' : 'Latihan Kustom';
-      if (activeItem) activeSpec.textContent = formatActiveSpec(activeItem); const snEl = document.getElementById('sessionNoteInput'); if (snEl) snEl.placeholder = d.notePh || snEl.placeholder; renderMetricsGuide(); renderCats(); renderHistory(); renderInterval(); renderSearch(); renderSavedPresets(); updateStatsUI(); updateQuickMuteUI(); syncNativeTimerService(true);
+      if (activeItem) activeSpec.textContent = formatActiveSpec(activeItem); const snEl = document.getElementById('sessionNoteInput'); if (snEl) snEl.placeholder = d.notePh || snEl.placeholder; renderMetricsGuide(); renderCats(); renderHistory(); renderInterval(); renderSearch(); renderSavedPresets(); updateStatsUI(); updateQuickMuteUI(); if (window.SetWaktuNative?.isTimerServiceActive?.()) syncNativeTimerService(true, { preserveClock: true });
     }
 
     function openTab(name) {
@@ -1860,10 +2012,22 @@
       }
       if (cool > 0) queue.push({ k:'REST', s:cool, r: totalRoundsAll, tot: totalRoundsAll, customLabel: 'COOL-DOWN' });
       tot = queue.reduce((a,b) => a+b.s, 0);
-      qi = 0; rem = queue[0]?.s ?? 0; workoutElapsedSec = 0; running = autoPlay; userPaused = !autoPlay; updateElapsedUI();
-      if (autoPlay) { runIntervalLoop(); if (!silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0]); } }
-      else { clearInterval(ivId); }
-      syncNativeTimerService(true);
+      qi = 0; rem = queue[0]?.s ?? 0; workoutElapsedSec = 0; running = autoPlay; userPaused = !autoPlay;
+      _lastUiKey = ''; _lastJiggleKey = '';
+      updateElapsedUI();
+      const nativeOwner = isNativeIntervalOwner();
+      if (autoPlay) {
+        if (!nativeOwner && !silent && queue[0]) { playBeep(880, 140, 0.25); speakPhase(queue[0]); }
+        if (nativeOwner) {
+          syncNativeTimerService(true, { announcePhase: !silent && Boolean(queue[0]), beepMode: !silent ? 'start' : '' });
+        }
+        runIntervalLoop();
+      } else {
+        clearInterval(ivId); ivId = null;
+        if (nativeOwner && window.SetWaktuNative?.isTimerServiceActive?.()) {
+          syncNativeTimerService(true, { announcePhase: false, beepMode: '' });
+        }
+      }
     }
 
     function startItem(item, catId = 'strength') {
@@ -1876,40 +2040,50 @@
 
     function runIntervalLoop() {
       clearInterval(ivId);
+      ivId = null;
       requestWakeLock();
+      if (isNativeIntervalOwner()) {
+        // Native TimerForegroundService is the single clock & audio owner so screen-off works reliably.
+        ivId = setInterval(() => {
+          if (document.hidden || !running || userPaused || !queue.length) return;
+          restoreNativeTimerState(true);
+        }, 500);
+        return;
+      }
       ivId = setInterval(() => {
         if (!running || userPaused || !queue.length) return;
         workoutElapsedSec++; updateElapsedUI();
         if (rem > 1) {
           rem--; tot = Math.max(0, tot-1);
+          let spokeThisTick = false;
           if (halfwayEnabled && queue[qi]?.k === 'WORK' && queue[qi].s >= 10 && rem === Math.floor(queue[qi].s / 2)) {
             if (!quickMuted) {
               playBeep(1046, 130, 0.25);
               if (voiceChk.checked) {
-                const hwTxt = t('halfwayCueText');
-                if (window.SetWaktuNative?.speakText) try { window.SetWaktuNative.speakText(hwTxt, lang === 'en' ? 'en-US' : 'id-ID'); } catch (_) {}
-                else if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(hwTxt); u.lang = lang === 'en' ? 'en-US' : 'id-ID'; window.speechSynthesis.speak(u); }
+                speakRawText(t('halfwayCueText'));
+                spokeThisTick = true;
               }
             }
             triggerHaptic(90);
           }
           const _vp = getVoicePrefs();
-          if (_vp.timing === 'start_10s' && rem === 10 && (queue[qi]?.s || 0) >= 15 && !document.hidden) {
+          if (!spokeThisTick && _vp.timing === 'start_10s' && rem === 10 && (queue[qi]?.s || 0) >= 15) {
             speakRawText(lang === 'id' ? '10 detik lagi' : '10 seconds left');
+            spokeThisTick = true;
           }
-          if (_vp.countdown && rem <= 3 && rem > 0 && !document.hidden) {
+          if (!spokeThisTick && _vp.countdown && rem <= 3 && rem > 0) {
             speakRawText(String(rem));
           }
-          if (countdownSec > 0 && rem <= countdownSec && rem > 0 && !document.hidden) {
+          if (countdownSec > 0 && rem <= countdownSec && rem > 0) {
             if (!quickMuted) playBeep(880, 110, 0.22);
-            triggerClockJiggle();
+            if (!document.hidden) triggerClockJiggle();
           }
         } else if (qi < queue.length - 1) {
           qi++; rem = queue[qi].s; tot = Math.max(0, tot-1);
           playBeep(queue[qi].k === 'WORK' ? 1174 : 660, 220, 0.3);
           speakPhase(queue[qi]); triggerHaptic(160); pushPhaseNotification(queue[qi]);
         } else {
-          running = false; userPaused = true; clearInterval(ivId); releaseWakeLock();
+          running = false; userPaused = true; clearInterval(ivId); ivId = null; releaseWakeLock();
           playBeep(987, 160, 0.3);
           setTimeout(() => playBeep(1318, 280, 0.3), 180);
           stopNativeTimerService();
@@ -1917,24 +2091,28 @@
           openCompleteModal();
         }
         renderInterval();
-        syncNativeTimerService(false);
       }, 1000);
     }
 
     function toggleInterval() {
       running = !running;
       userPaused = !running;
+      const nativeOwner = isNativeIntervalOwner();
       if (running) {
-        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume();
-        playBeep(784, 90, 0.2);
-        speakPhase(queue[qi] || 'WORK');
+        if (swAudioCtx && swAudioCtx.state === 'suspended') swAudioCtx.resume().catch(() => {});
+        if (!nativeOwner) {
+          playBeep(784, 90, 0.2);
+          speakPhase(queue[qi] || 'WORK');
+        } else {
+          syncNativeTimerService(true, { announcePhase: true, beepMode: 'resume' });
+        }
         runIntervalLoop();
       } else {
-        clearInterval(ivId);
+        clearInterval(ivId); ivId = null;
         releaseWakeLock();
+        if (nativeOwner) syncNativeTimerService(true, { announcePhase: false, beepMode: '' });
       }
       renderInterval();
-      syncNativeTimerService(true);
     }
 
     function stepPhase(d) {
@@ -1942,10 +2120,15 @@
       if (n >= 0 && n < queue.length) {
         qi = n; rem = queue[qi].s;
         tot = rem + queue.slice(qi + 1).reduce((sum, phase) => sum + phase.s, 0);
-        playBeep(880, 120, 0.22);
-        speakPhase(queue[qi]);
+        _lastUiKey = ''; _lastJiggleKey = '';
+        const nativeOwner = isNativeIntervalOwner();
+        if (!nativeOwner) {
+          playBeep(880, 120, 0.22);
+          speakPhase(queue[qi]);
+        } else {
+          syncNativeTimerService(true, { announcePhase: running && !userPaused, beepMode: (running && !userPaused) ? 'step' : '' });
+        }
         renderInterval();
-        syncNativeTimerService(true);
       }
     }
 
@@ -2037,12 +2220,14 @@
         try {
           const status = await plugin.checkPermissions();
           chk.checked = status?.display === 'granted' && saved !== '0';
+          if (chk.checked) restoreNativeTimerState(false);
           return;
         } catch (_) {}
       }
 
       if ('Notification' in window) {
         chk.checked = Notification.permission === 'granted' && saved !== '0';
+        if (chk.checked) restoreNativeTimerState(false);
       }
     }
 
@@ -2050,7 +2235,13 @@
       const chk = document.getElementById('notifChk');
       if (!enabled) {
         localStorage.setItem(NOTIF_PREF_KEY, '0');
+        if (chk) chk.checked = false;
+        const wasRunning = running && !userPaused;
         stopNativeTimerService();
+        if (wasRunning) {
+          running = true; userPaused = false;
+          runIntervalLoop();
+        }
         showToast(lang === 'id' ? 'Notifikasi perangkat dimatikan' : 'Device notifications off');
         return;
       }
@@ -2070,7 +2261,7 @@
           const granted = res?.display === 'granted';
           localStorage.setItem(NOTIF_PREF_KEY, granted ? '1' : '0');
           if (chk) chk.checked = granted;
-          if (granted) syncNativeTimerService(true);
+          if (granted) { syncNativeTimerService(true, { announcePhase: false, beepMode: '' }); if (running && !userPaused) runIntervalLoop(); }
           showToast(granted
             ? (lang === 'id' ? 'Notifikasi perangkat aktif' : 'Device notifications enabled')
             : (lang === 'id' ? 'Izin ditolak. Aktifkan di Pengaturan HP' : 'Permission denied'));
@@ -2085,7 +2276,7 @@
         const granted = p === 'granted';
         localStorage.setItem(NOTIF_PREF_KEY, granted ? '1' : '0');
         if (chk) chk.checked = granted;
-        if (granted) syncNativeTimerService(true);
+        if (granted) { syncNativeTimerService(true, { announcePhase: false, beepMode: '' }); if (running && !userPaused) runIntervalLoop(); }
         showToast(`Notifikasi: ${p}`);
       }
     }
@@ -2280,14 +2471,16 @@
       if (quickMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
       if (quickMuted && window.SetWaktuNative?.stopSpeech) try { window.SetWaktuNative.stopSpeech(); } catch (_) {}
       updateQuickMuteUI();
+      updateNativeTimerPrefs();
       showToast(quickMuted ? t('qaMuted') : t('qaSound'));
     }
     function restartCurrentPhase() {
       if (!queue[qi]) return;
       rem = queue[qi].s;
       tot = rem + queue.slice(qi + 1).reduce((s, p) => s + p.s, 0);
+      _lastUiKey = ''; _lastJiggleKey = '';
       renderInterval();
-      syncNativeTimerService(true);
+      syncNativeTimerService(true, { announcePhase: false, beepMode: '' });
       showToast(t('phaseRestarted'));
     }
     function toggleTouchLock() {
@@ -2298,7 +2491,7 @@
       if (btn) btn.classList.toggle('is-on', touchLocked);
     }
     function finishAndSaveSession() {
-      running = false; userPaused = true; clearInterval(ivId); releaseWakeLock();
+      running = false; userPaused = true; clearInterval(ivId); ivId = null; releaseWakeLock();
       document.getElementById('heroClock')?.classList.remove('sw-cd-warn');
       stopNativeTimerService();
       logSession();
@@ -2307,15 +2500,19 @@
     function onCountdownChange(val) {
       countdownSec = Number(val) || 0;
       localStorage.setItem('sw_cd', String(countdownSec));
+      _lastJiggleKey = '';
       renderInterval();
+      updateNativeTimerPrefs();
     }
     function onHalfwayToggle(checked) {
       halfwayEnabled = Boolean(checked);
       localStorage.setItem('sw_halfway', halfwayEnabled ? '1' : '0');
+      updateNativeTimerPrefs();
     }
     function onHapticToggle(checked) {
       hapticEnabled = Boolean(checked);
       localStorage.setItem('sw_haptic', hapticEnabled ? '1' : '0');
+      updateNativeTimerPrefs();
       triggerHaptic(80);
     }
     function onWakeLockToggle(checked) {
@@ -2327,7 +2524,7 @@
     function buildBackupPayload() {
       return {
         app: 'SetWaktu',
-        version: '1.1.21',
+        version: '1.1.22',
         exportedAt: new Date().toISOString(),
         presets: Array.isArray(customList) ? customList : JSON.parse(localStorage.getItem('sw_custom') || '[]'),
         history: Array.isArray(history) ? history : JSON.parse(localStorage.getItem('sw_hist') || '[]'),

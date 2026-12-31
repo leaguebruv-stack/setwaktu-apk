@@ -1,29 +1,26 @@
 package id.setwaktu.app;
 
 import android.content.BroadcastReceiver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.Build;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
-import android.os.VibratorManager;
-import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
-import android.speech.tts.TextToSpeech;
-import android.content.ContentValues;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.provider.MediaStore;
+import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
@@ -31,16 +28,26 @@ import com.getcapacitor.BridgeActivity;
 
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
     private boolean receiverRegistered = false;
     private TextToSpeech textToSpeech;
     private boolean ttsReady = false;
+    private String lastTtsLangTag = "";
     private float pendingSpeechRate = 1.0f;
     private float pendingSpeechPitch = 1.0f;
+    private String activeUtteranceId = "";
     private AudioManager audioManager;
     private AudioFocusRequest audioFocusRequest;
+    private boolean hasAudioFocus = false;
+    private String pendingSpeech = null;
+    private String pendingSpeechLanguage = "id-ID";
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable focusTimeoutRunnable = this::abandonTtsAudioFocus;
 
     private void requestTtsAudioFocus() {
         try {
@@ -48,37 +55,46 @@ public class MainActivity extends BridgeActivity {
                 audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
             }
             if (audioManager == null) return;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                if (audioFocusRequest == null) {
-                    AudioAttributes attrs = new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANT)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build();
-                    audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                        .setAudioAttributes(attrs)
-                        .setOnAudioFocusChangeListener(focusChange -> {})
-                        .build();
+            if (!hasAudioFocus) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    if (audioFocusRequest == null) {
+                        AudioAttributes attrs = new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                .build();
+                        audioFocusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                                .setAudioAttributes(attrs)
+                                .setWillPauseWhenDucked(false)
+                                .setOnAudioFocusChangeListener(focusChange -> {})
+                                .build();
+                    }
+                    int res = audioManager.requestAudioFocus(audioFocusRequest);
+                    hasAudioFocus = (res == AudioManager.AUDIOFOCUS_REQUEST_GRANTED);
+                } else {
+                    int res = audioManager.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+                    hasAudioFocus = (res == AudioManager.AUDIOFOCUS_REQUEST_GRANTED);
                 }
-                audioManager.requestAudioFocus(audioFocusRequest);
-            } else {
-                audioManager.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
             }
+            mainHandler.removeCallbacks(focusTimeoutRunnable);
+            mainHandler.postDelayed(focusTimeoutRunnable, 6500L);
         } catch (Exception ignored) {}
     }
 
     private void abandonTtsAudioFocus() {
+        mainHandler.removeCallbacks(focusTimeoutRunnable);
+        activeUtteranceId = "";
+        if (!hasAudioFocus) return;
         try {
-            if (audioManager == null) return;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
-                audioManager.abandonAudioFocusRequest(audioFocusRequest);
-            } else {
-                audioManager.abandonAudioFocus(null);
+            if (audioManager != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && audioFocusRequest != null) {
+                    audioManager.abandonAudioFocusRequest(audioFocusRequest);
+                } else {
+                    audioManager.abandonAudioFocus(null);
+                }
             }
         } catch (Exception ignored) {}
+        hasAudioFocus = false;
     }
-    private String pendingSpeech = null;
-    private String pendingSpeechLanguage = "id-ID";
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private final BroadcastReceiver controlReceiver = new BroadcastReceiver() {
         @Override
@@ -101,15 +117,38 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         textToSpeech = new TextToSpeech(getApplicationContext(), status -> {
             ttsReady = status == TextToSpeech.SUCCESS;
-            if (ttsReady) {
+            if (ttsReady && textToSpeech != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    try {
+                        AudioAttributes speechAttrs = new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_MEDIA)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                .build();
+                        textToSpeech.setAudioAttributes(speechAttrs);
+                    } catch (Exception ignored) {}
+                }
                 textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                     @Override public void onStart(String utteranceId) {}
-                    @Override public void onDone(String utteranceId) { abandonTtsAudioFocus(); }
-                    @Override public void onError(String utteranceId) { abandonTtsAudioFocus(); }
+                    @Override public void onDone(String utteranceId) {
+                        mainHandler.post(() -> {
+                            if (utteranceId != null && utteranceId.equals(activeUtteranceId)) {
+                                abandonTtsAudioFocus();
+                            }
+                        });
+                    }
+                    @Override public void onError(String utteranceId) {
+                        mainHandler.post(() -> {
+                            if (utteranceId != null && utteranceId.equals(activeUtteranceId)) {
+                                abandonTtsAudioFocus();
+                            }
+                        });
+                    }
                 });
                 int result = textToSpeech.setLanguage(new Locale("id", "ID"));
                 if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
                     textToSpeech.setLanguage(Locale.getDefault());
+                } else {
+                    lastTtsLangTag = "id-ID";
                 }
                 if (pendingSpeech != null) {
                     speakPendingText();
@@ -122,31 +161,62 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
-
     private void speakPendingText() {
         if (textToSpeech == null || !ttsReady || pendingSpeech == null) return;
-        Locale locale = Locale.forLanguageTag(pendingSpeechLanguage);
-        int result = textToSpeech.setLanguage(locale);
-        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-            locale = Locale.getDefault();
-            textToSpeech.setLanguage(locale);
+        String targetTag = (pendingSpeechLanguage == null || pendingSpeechLanguage.trim().isEmpty()) ? "id-ID" : pendingSpeechLanguage.trim();
+        if (!targetTag.equals(lastTtsLangTag)) {
+            Locale locale = Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                    ? Locale.forLanguageTag(targetTag)
+                    : (targetTag.startsWith("en") ? Locale.US : new Locale("id", "ID"));
+            int result = textToSpeech.setLanguage(locale);
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                locale = targetTag.startsWith("en") ? Locale.US : new Locale("id", "ID");
+                result = textToSpeech.setLanguage(locale);
+                if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    textToSpeech.setLanguage(Locale.getDefault());
+                }
+            }
+            lastTtsLangTag = targetTag;
         }
         float basePitch = Math.max(0.6f, Math.min(1.5f, pendingSpeechPitch));
         textToSpeech.setSpeechRate(Math.max(0.6f, Math.min(1.6f, pendingSpeechRate)));
         textToSpeech.setPitch(basePitch);
         String message = pendingSpeech;
         pendingSpeech = null;
+        String uttId = "setwaktu-phase-" + System.currentTimeMillis();
+        activeUtteranceId = uttId;
+        requestTtsAudioFocus();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            requestTtsAudioFocus();
-            textToSpeech.speak(message, TextToSpeech.QUEUE_FLUSH, null, "setwaktu-phase-" + System.currentTimeMillis());
+            Bundle params = new Bundle();
+            params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+            textToSpeech.speak(message, TextToSpeech.QUEUE_FLUSH, params, uttId);
         } else {
-            requestTtsAudioFocus();
             textToSpeech.speak(message, TextToSpeech.QUEUE_FLUSH, null);
         }
     }
 
-    @Override public void onStart() { super.onStart(); registerControlReceiver(); }
-    @Override public void onStop() { unregisterControlReceiver(); super.onStop(); }
+    @Override
+    public void onStart() {
+        super.onStart();
+        registerControlReceiver();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        runOnUiThread(() -> {
+            WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+            if (wv != null) {
+                wv.evaluateJavascript("window.restoreNativeTimerState && window.restoreNativeTimerState(true);", null);
+            }
+        });
+    }
+
+    @Override
+    public void onStop() {
+        unregisterControlReceiver();
+        super.onStop();
+    }
 
     private void registerControlReceiver() {
         if (receiverRegistered) return;
@@ -173,6 +243,23 @@ public class MainActivity extends BridgeActivity {
         super.onDestroy();
     }
 
+    private void populateAudioPrefs(Intent intent, JSONObject obj) {
+        if (obj.has("muted")) intent.putExtra(TimerForegroundService.EXTRA_MUTED, obj.optBoolean("muted", false));
+        if (obj.has("voiceEnabled")) intent.putExtra(TimerForegroundService.EXTRA_VOICE_ENABLED, obj.optBoolean("voiceEnabled", true));
+        if (obj.has("voiceRate")) intent.putExtra(TimerForegroundService.EXTRA_VOICE_RATE, (float) obj.optDouble("voiceRate", 1.0));
+        if (obj.has("voicePitch")) intent.putExtra(TimerForegroundService.EXTRA_VOICE_PITCH, (float) obj.optDouble("voicePitch", 1.0));
+        if (obj.has("voiceCountdown")) intent.putExtra(TimerForegroundService.EXTRA_VOICE_COUNTDOWN, obj.optBoolean("voiceCountdown", false));
+        if (obj.has("voiceTiming")) intent.putExtra(TimerForegroundService.EXTRA_VOICE_TIMING, obj.optString("voiceTiming", "start"));
+        if (obj.has("countdownSec")) intent.putExtra(TimerForegroundService.EXTRA_COUNTDOWN_SEC, obj.optInt("countdownSec", 3));
+        if (obj.has("halfwayEnabled")) intent.putExtra(TimerForegroundService.EXTRA_HALFWAY_ENABLED, obj.optBoolean("halfwayEnabled", true));
+        if (obj.has("hapticEnabled")) intent.putExtra(TimerForegroundService.EXTRA_HAPTIC_ENABLED, obj.optBoolean("hapticEnabled", true));
+        if (obj.has("halfwayText")) intent.putExtra(TimerForegroundService.EXTRA_HALFWAY_TEXT, obj.optString("halfwayText", "Setengah jalan!"));
+        if (obj.has("tenSecText")) intent.putExtra(TimerForegroundService.EXTRA_TEN_SEC_TEXT, obj.optString("tenSecText", "10 detik lagi"));
+        if (obj.has("doneLabel")) intent.putExtra(TimerForegroundService.EXTRA_DONE_LABEL, obj.optString("doneLabel", "Selesai"));
+        if (obj.has("lang")) intent.putExtra(TimerForegroundService.EXTRA_LANG, obj.optString("lang", "id"));
+        if (obj.has("themeMode")) intent.putExtra(TimerForegroundService.EXTRA_THEME_MODE, obj.optString("themeMode", "dark"));
+    }
+
     public class TimerBridge {
         @JavascriptInterface
         public void syncTimer(String jsonPayload) {
@@ -182,8 +269,10 @@ public class MainActivity extends BridgeActivity {
                 intent.setAction(TimerForegroundService.ACTION_SYNC);
                 intent.putExtra(TimerForegroundService.EXTRA_PHASE, obj.optString("phase", "WORK"));
                 intent.putExtra(TimerForegroundService.EXTRA_PHASE_KEY, obj.optString("phaseKey", "WORK"));
+                intent.putExtra(TimerForegroundService.EXTRA_PHASE_DURATION_SEC, obj.optInt("phaseDurationSec", 0));
                 intent.putExtra(TimerForegroundService.EXTRA_QUEUE_INDEX, obj.optInt("queueIndex", 0));
                 intent.putExtra(TimerForegroundService.EXTRA_TOTAL_REMAINING_SEC, obj.optInt("totalRemainingSec", 0));
+                if (obj.has("elapsedSec")) intent.putExtra(TimerForegroundService.EXTRA_ELAPSED_SEC, obj.optInt("elapsedSec", 0));
                 intent.putExtra(TimerForegroundService.EXTRA_NEXT_PHASE, obj.optString("nextPhase", "REST"));
                 intent.putExtra(TimerForegroundService.EXTRA_REMAINING_SEC, obj.optInt("remainingSec", 0));
                 intent.putExtra(TimerForegroundService.EXTRA_ROUND, obj.optInt("round", 1));
@@ -192,33 +281,54 @@ public class MainActivity extends BridgeActivity {
                 intent.putExtra(TimerForegroundService.EXTRA_COLOR_HEX, obj.optString("colorHex", "#E53935"));
                 intent.putExtra(TimerForegroundService.EXTRA_NEXT_COLOR_HEX, obj.optString("nextColorHex", "#8EF03C"));
                 intent.putExtra(TimerForegroundService.EXTRA_QUEUE_JSON, obj.optString("queueJson", ""));
-                intent.putExtra(TimerForegroundService.EXTRA_THEME_MODE, obj.optString("themeMode", "dark"));
+                intent.putExtra(TimerForegroundService.EXTRA_SYNC_SEQ, obj.optLong("syncSeq", 0L));
+                intent.putExtra(TimerForegroundService.EXTRA_PRESERVE_CLOCK, obj.optBoolean("preserveClock", false));
+                intent.putExtra(TimerForegroundService.EXTRA_ANNOUNCE_PHASE, obj.optBoolean("announcePhase", false));
+                intent.putExtra(TimerForegroundService.EXTRA_BEEP_MODE, obj.optString("beepMode", ""));
+                populateAudioPrefs(intent, obj);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent); else startService(intent);
             } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
+        public void updateTimerPrefs(String jsonPayload) {
+            try {
+                if (!TimerForegroundService.isActive()) return;
+                JSONObject obj = new JSONObject(jsonPayload);
+                Intent intent = new Intent(MainActivity.this, TimerForegroundService.class);
+                intent.setAction(TimerForegroundService.ACTION_UPDATE_PREFS);
+                populateAudioPrefs(intent, obj);
+                startService(intent);
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public boolean isTimerServiceActive() {
+            return TimerForegroundService.isActive();
+        }
+
+        @JavascriptInterface
         public void duckAudio(int durationMs) {
             try {
-                android.media.AudioManager am = (android.media.AudioManager) getSystemService(android.content.Context.AUDIO_SERVICE);
+                AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                 if (am == null) return;
                 int dur = Math.max(120, Math.min(4000, durationMs));
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                    android.media.AudioAttributes attrs = new android.media.AudioAttributes.Builder()
-                            .setUsage(android.media.AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    AudioAttributes attrs = new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                             .build();
-                    android.media.AudioFocusRequest req = new android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                    AudioFocusRequest req = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                             .setAudioAttributes(attrs)
                             .setWillPauseWhenDucked(false)
                             .build();
                     am.requestAudioFocus(req);
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
                         try { am.abandonAudioFocusRequest(req); } catch (Exception ignored) {}
                     }, dur);
                 } else {
-                    am.requestAudioFocus(null, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
                         try { am.abandonAudioFocus(null); } catch (Exception ignored) {}
                     }, dur);
                 }
@@ -233,9 +343,11 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public void stopTimer() {
-            Intent intent = new Intent(MainActivity.this, TimerForegroundService.class);
-            intent.setAction(TimerForegroundService.ACTION_STOP);
-            startService(intent);
+            try {
+                Intent intent = new Intent(MainActivity.this, TimerForegroundService.class);
+                intent.setAction(TimerForegroundService.ACTION_STOP);
+                startService(intent);
+            } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
@@ -301,7 +413,6 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
-
         @JavascriptInterface
         public void vibrate(long durationMs) {
             try {
@@ -332,7 +443,5 @@ public class MainActivity extends BridgeActivity {
                 if (textToSpeech != null) textToSpeech.stop();
             });
         }
-
-
     }
 }
