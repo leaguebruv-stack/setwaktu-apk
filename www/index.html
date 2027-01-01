@@ -905,7 +905,8 @@
         notifSetting: 'Notifikasi Perangkat', notifDesc: 'Izin notifikasi fase latihan', enableBtn: 'Aktifkan',
         language: 'Bahasa', timeFormat: 'Format Waktu', fmtSec: 'Detik (d)',
         updateTitle: 'Pembaruan Aplikasi', updateDesc: 'Pembaruan SetWaktu akan tersedia melalui Google Play Store.',
-        coffeeCopy: 'Gratis tanpa iklan mengganggu. Dukung pengembangan SetWaktu lewat secangkir kopi.',
+        coffeeCopy: 'Suka dengan SetWaktu? Tanpa iklan yang mengganggu, secangkir kopi dari Anda sangat membantu menjaga aplikasi ini terus berkembang.',
+        coffeeModalTitle: 'Traktir Kopi', saweriaSub: 'QRIS, GoPay, OVO, DANA', kofiSub: 'PayPal, Kartu Internasional',
         coffeeBtn: 'Traktir Kopi', shareBtn: 'Bagikan', feedbackBtn: 'Masukan', sendBtn: 'Kirim',
         editTitle: 'Edit Template Aktif', applyBtn: 'Terapkan & Mulai',
         trackSub: 'Izinkan akses notifikasi untuk mengontrol musik HP',
@@ -939,7 +940,8 @@
         notifSetting: 'Device Notifications', notifDesc: 'Permission for workout phase alerts', enableBtn: 'Enable',
         language: 'Language', timeFormat: 'Time Format', fmtSec: 'Seconds (s)',
         updateTitle: 'App Updates', updateDesc: 'SetWaktu updates will be delivered through Google Play Store.',
-        coffeeCopy: 'Free with zero intrusive ads. Support SetWaktu with a coffee.',
+        coffeeCopy: 'Enjoying SetWaktu? With zero intrusive ads, a coffee goes a long way in keeping this app growing.',
+        coffeeModalTitle: 'Buy a Coffee', saweriaSub: 'QRIS, e-Wallet (Indonesia)', kofiSub: 'PayPal, International Card',
         coffeeBtn: 'Buy a Coffee', shareBtn: 'Share App', feedbackBtn: 'Feedback', sendBtn: 'Send',
         editTitle: 'Edit Active Template', applyBtn: 'Apply & Start',
         trackSub: 'Allow notification access to control phone music',
@@ -2425,7 +2427,13 @@
       stDisplay.textContent = fmt(stRem);
     }
 
-    async function openCoffee() { const targetUrl = lang === 'id' ? COFFEE_URL_ID : COFFEE_URL_EN; const b = window.Capacitor?.Plugins?.Browser; if (b?.open) await b.open({ url: targetUrl }); else window.open(targetUrl, '_blank', 'noopener'); }
+    async function openSupportUrl(platform) {
+      const targetUrl = platform === 'saweria' ? COFFEE_URL_ID : COFFEE_URL_EN;
+      const b = window.Capacitor?.Plugins?.Browser;
+      if (b?.open) await b.open({ url: targetUrl }); else window.open(targetUrl, '_blank', 'noopener');
+    }
+    function openCoffee() { document.getElementById('coffeeModal')?.classList.remove('hidden'); }
+    function closeCoffeeModal() { document.getElementById('coffeeModal')?.classList.add('hidden'); }
     async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: SHARE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: SHARE_URL }); else { navigator.clipboard?.writeText(SHARE_URL); showToast(lang === 'id' ? 'Tautan disalin' : 'Link copied'); } }
     let wakeLockObj = null;
     async function requestWakeLock() {
@@ -2662,7 +2670,7 @@
     };
     // Android back button handling inside WebView/Capacitor
     document.addEventListener('backbutton', (ev) => {
-      const openIds = ['customModal', 'privacyModal', 'completeModal', 'editModal'];
+      const openIds = ['coffeeModal', 'customModal', 'privacyModal', 'completeModal', 'editModal'];
       for (const id of openIds) {
         const m = document.getElementById(id);
         if (m && !m.classList.contains('hidden')) {
@@ -2741,6 +2749,40 @@
         <button class="seg-btn" onclick="closeCompleteModal()" data-i18n="doneLabel">Selesai</button>
         <button class="cta" onclick="repeatSession()" data-i18n="repeatBtn">Ulangi Sesi</button>
       </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);text-align:center;">
+        <div style="font-size:0.78rem;color:var(--muted);line-height:1.45;margin-bottom:10px;" data-i18n="coffeeCopy">Suka dengan SetWaktu? Tanpa iklan yang mengganggu, secangkir kopi dari Anda sangat membantu menjaga aplikasi ini terus berkembang.</div>
+        <div class="grid-2">
+          <button class="mini-btn" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;" onclick="openSupportUrl('saweria')">
+            <span style="font-weight:700;font-size:0.84rem;">Saweria</span>
+            <span style="font-size:0.68rem;color:var(--muted);" data-i18n="saweriaSub">QRIS, GoPay, OVO, DANA</span>
+          </button>
+          <button class="mini-btn" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;" onclick="openSupportUrl('kofi')">
+            <span style="font-weight:700;font-size:0.84rem;">Ko-fi</span>
+            <span style="font-size:0.68rem;color:var(--muted);" data-i18n="kofiSub">PayPal, Kartu Internasional</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="coffeeModal" class="custom-modal-backdrop hidden" onclick="if(event.target===this)closeCoffeeModal()">
+    <div class="custom-modal-card" style="text-align:center;">
+      <div class="row-between" style="margin-bottom:8px;">
+        <strong class="sport-font" style="font-size:1.05rem;" data-i18n="coffeeModalTitle">Traktir Kopi</strong>
+        <button class="mini-btn" onclick="closeCoffeeModal()">✕</button>
+      </div>
+      <div style="font-size:0.84rem;color:var(--muted);line-height:1.45;margin-bottom:14px;" data-i18n="coffeeCopy">Suka dengan SetWaktu? Tanpa iklan yang mengganggu, secangkir kopi dari Anda sangat membantu menjaga aplikasi ini terus berkembang.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="mini-btn" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 12px;" onclick="openSupportUrl('saweria');closeCoffeeModal();">
+          <span style="font-weight:700;font-size:0.92rem;">☕ Saweria</span>
+          <span style="font-size:0.74rem;color:var(--muted);" data-i18n="saweriaSub">QRIS, GoPay, OVO, DANA</span>
+        </button>
+        <button class="mini-btn" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 12px;" onclick="openSupportUrl('kofi');closeCoffeeModal();">
+          <span style="font-weight:700;font-size:0.92rem;">☕ Ko-fi</span>
+          <span style="font-size:0.74rem;color:var(--muted);" data-i18n="kofiSub">PayPal, Kartu Internasional</span>
+        </button>
+      </div>
+      <button class="seg-btn" style="width:100%;margin-top:12px;" onclick="closeCoffeeModal()" data-i18n="closeBtn">Tutup</button>
     </div>
   </div>
 
