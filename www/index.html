@@ -113,6 +113,11 @@
       font-family: 'Chakra Petch', sans-serif; font-style: italic; font-weight: 700; font-size: 1.08rem;
       color: #ffffff; text-shadow: 0 2px 12px rgba(0,0,0,0.75);
     }
+    body[data-tab]:not([data-tab="interval"]) .topbar {
+      background: color-mix(in srgb, var(--bg, #0d1016) 92%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
     body[data-tab]:not([data-tab="interval"]) .brand-center {
       color: var(--text); text-shadow: none;
     }
@@ -830,13 +835,13 @@
           </div>
         </div>
 
-        <div class="card" style="margin-top:10px;">
-          <div style="font-size:0.84rem;color:var(--muted);" data-i18n="coffeeCopy"></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button class="mini-btn" onclick="openCoffee()">☕ <span data-i18n="coffeeBtn"></span></button>
-            <button class="mini-btn" onclick="shareSetWaktu()">📤 <span data-i18n="shareBtn"></span></button>
-            <button class="mini-btn" onclick="fbArea.classList.toggle('hidden')">💬 <span data-i18n="feedbackBtn"></span></button>
-            <button class="mini-btn" onclick="openPrivacyModal()">🔒 <span data-i18n="privacyBtn">Kebijakan Privasi</span></button>
+        <div class="card" style="margin-top:10px;border-color:rgba(255,87,34,0.38);">
+          <div style="font-size:0.84rem;color:var(--muted);line-height:1.45;" data-i18n="coffeeCopy"></div>
+          <button class="cta" style="margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="openCoffee()">☕ <span data-i18n="coffeeBtn"></span></button>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;">
+            <button class="mini-btn" style="padding:8px 6px;font-size:0.78rem;display:flex;align-items:center;justify-content:center;gap:4px;" onclick="shareSetWaktu()">📤 <span data-i18n="shareBtn"></span></button>
+            <button class="mini-btn" style="padding:8px 6px;font-size:0.78rem;display:flex;align-items:center;justify-content:center;gap:4px;" onclick="fbArea.classList.toggle('hidden')">💬 <span data-i18n="feedbackBtn"></span></button>
+            <button class="mini-btn" style="padding:8px 6px;font-size:0.78rem;display:flex;align-items:center;justify-content:center;gap:4px;" onclick="openPrivacyModal()">🔒 <span data-i18n="privacyBtn">Kebijakan Privasi</span></button>
           </div>
           <div id="fbArea" class="hidden" style="margin-top:10px;">
             <textarea rows="2" id="fbInput"></textarea>
@@ -885,7 +890,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const COFFEE_URL_ID = 'https://saweria.co/nadhifgenzo';
+    const COFFEE_URL_ID = 'https://saweria.co/setwaktu';
     const COFFEE_URL_EN = 'https://ko-fi.com/setwaktu';
     const SHARE_URL = 'https://play.google.com/store/apps/details?id=id.setwaktu.app';
     const NOTIF_PREF_KEY = 'sw_device_notif_enabled';
