@@ -885,7 +885,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const COFFEE_URL = 'https://saweria.co/';
+    const COFFEE_URL_ID = 'https://saweria.co/nadhifgenzo';
+    const COFFEE_URL_EN = 'https://ko-fi.com/setwaktu';
+    const SHARE_URL = 'https://play.google.com/store/apps/details?id=id.setwaktu.app';
     const NOTIF_PREF_KEY = 'sw_device_notif_enabled';
 
     const I18N = {
@@ -2423,8 +2425,8 @@
       stDisplay.textContent = fmt(stRem);
     }
 
-    async function openCoffee() { const b = window.Capacitor?.Plugins?.Browser; if (b?.open) await b.open({ url: COFFEE_URL }); else window.open(COFFEE_URL, '_blank', 'noopener'); }
-    async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: COFFEE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.' }); else { navigator.clipboard?.writeText(COFFEE_URL); showToast('Tautan disalin'); } }
+    async function openCoffee() { const targetUrl = lang === 'id' ? COFFEE_URL_ID : COFFEE_URL_EN; const b = window.Capacitor?.Plugins?.Browser; if (b?.open) await b.open({ url: targetUrl }); else window.open(targetUrl, '_blank', 'noopener'); }
+    async function shareSetWaktu() { const s = window.Capacitor?.Plugins?.Share; if (s?.share) await s.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: SHARE_URL }); else if (navigator.share) await navigator.share({ title: 'SetWaktu', text: 'SetWaktu — Ritme latihanmu, tanpa distraksi.', url: SHARE_URL }); else { navigator.clipboard?.writeText(SHARE_URL); showToast(lang === 'id' ? 'Tautan disalin' : 'Link copied'); } }
     let wakeLockObj = null;
     async function requestWakeLock() {
       try { if (wakeLockEnabled && 'wakeLock' in navigator && !wakeLockObj) wakeLockObj = await navigator.wakeLock.request('screen'); } catch (_) {}
