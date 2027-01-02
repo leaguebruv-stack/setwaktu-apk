@@ -1,5 +1,4 @@
-
-name: Build SetWaktu Debug and Release APK
+name: Build SetWaktu Debug, Release APK and Play Store AAB
 
 on:
   push:
@@ -60,7 +59,6 @@ jobs:
           txt = p.read_text(encoding="utf-8")
 
           perms = [
-              '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />',
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
               '<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />',
               '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
@@ -178,7 +176,21 @@ jobs:
           print("Release signing berhasil dikonfigurasi.")
           PY
 
-      - name: Build Debug and Release APK
+      - name: Set Play Store release version (1.0.0)
+        run: |
+          python3 <<'PY'
+          import re
+          from pathlib import Path
+
+          p = Path("android/app/build.gradle")
+          s = p.read_text(encoding="utf-8")
+          s = re.sub(r'versionCode\s+\d+', 'versionCode 1', s, count=1)
+          s = re.sub(r'versionName\s+"[^"]*"', 'versionName "1.0.0"', s, count=1)
+          p.write_text(s, encoding="utf-8")
+          print("versionCode=1, versionName=1.0.0 berhasil diterapkan.")
+          PY
+
+      - name: Build Debug, Release APK and Play Store AAB
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -186,7 +198,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease
+          ./gradlew assembleDebug assembleRelease bundleRelease
 
       - name: Verify Release APK signature
         run: |
@@ -210,4 +222,11 @@ jobs:
         with:
           name: setwaktu-release-apk
           path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload Signed Release AAB (Play Store)
+        uses: actions/upload-artifact@v4
+        with:
+          name: setwaktu-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
