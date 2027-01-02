@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kebijakan Privasi — SetWaktu</title>
+  <meta name="description" content="Kebijakan Privasi resmi aplikasi Android SetWaktu (id.setwaktu.app)." />
+  <style>
+    :root {
+      --bg: #0d1016;
+      --surface: #151a24;
+      --border: rgba(255,255,255,0.09);
+      --text: #f3f5f8;
+      --muted: #9aa4b2;
+      --accent: #ff5722;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    a { color: #ff8a65; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(13,16,22,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 62px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .back-link { color: var(--muted); font-size: 0.88rem; }
+    .back-link:hover { color: var(--text); }
+    .lang-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .policy-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      margin: 32px 0;
+    }
+    h1 { font-size: 1.65rem; margin-bottom: 6px; }
+    .updated { font-size: 0.84rem; color: var(--muted); margin-bottom: 22px; }
+    h2 {
+      font-size: 1.08rem;
+      margin: 22px 0 8px;
+      color: #fff;
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+    }
+    p, li {
+      font-size: 0.94rem;
+      color: #cbd3df;
+      margin-bottom: 8px;
+    }
+    ul { padding-left: 20px; margin-bottom: 10px; }
+    code {
+      background: rgba(255,255,255,0.07);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: #ffd5c8;
+    }
+    .hidden { display: none; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0 34px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="./" class="brand">
+        <svg width="24" height="24" viewBox="0 0 512 512" aria-hidden="true">
+          <rect x="24" y="24" width="464" height="464" rx="116" fill="#11151c" stroke="#ff5722" stroke-width="28"/>
+          <path d="M256 106 A150 150 0 1 1 124 328" fill="none" stroke="#ff5722" stroke-width="38" stroke-linecap="round"/>
+        </svg>
+        <span>SetWaktu</span>
+      </a>
+      <div class="nav-right">
+        <a href="./" class="back-link" id="backLink">← Beranda</a>
+        <button class="lang-btn" id="langToggle" onclick="toggleLang()">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="policy-card" id="content-id">
+      <h1>Kebijakan Privasi</h1>
+      <div class="updated">Terakhir diperbarui: 2 Januari 2027 • Paket: <code>id.setwaktu.app</code></div>
+
+      <p>SetWaktu menghormati privasi Anda. Kebijakan Privasi ini menjelaskan bagaimana aplikasi Android <strong>SetWaktu</strong> menangani informasi pengguna.</p>
+
+      <h2>1. Penyimpanan Data 100% Lokal (Offline)</h2>
+      <p>SetWaktu bekerja sepenuhnya secara offline. Semua preset latihan kustom, preferensi tampilan (tema dan bahasa), pengaturan suara, serta riwayat sesi latihan hanya disimpan secara lokal di perangkat Anda. Kami tidak mengoperasikan server eksternal untuk menyimpan data pribadi Anda.</p>
+
+      <h2>2. Data yang Tidak Kami Kumpulkan</h2>
+      <p>SetWaktu tidak mengumpulkan, mengirim, menjual, atau membagikan data pribadi Anda kepada pihak ketiga. Aplikasi ini:</p>
+      <ul>
+        <li>Tidak memerlukan pembuatan akun atau login.</li>
+        <li>Tidak menggunakan iklan pihak ketiga atau SDK pelacak/analitik.</li>
+        <li>Tidak mengumpulkan lokasi, kontak, kamera, atau mikrofon.</li>
+      </ul>
+
+      <h2>3. Izin Perangkat Android</h2>
+      <p>Izin berikut hanya digunakan untuk mendukung fungsi inti timer latihan:</p>
+      <ul>
+        <li><code>FOREGROUND_SERVICE</code> &amp; <code>FOREGROUND_SERVICE_MEDIA_PLAYBACK</code>: Menjaga timer dan panduan audio tetap berjalan akurat saat layar mati atau aplikasi di latar belakang.</li>
+        <li><code>POST_NOTIFICATIONS</code>: Menampilkan kontrol dan status fase latihan pada panel notifikasi.</li>
+        <li><code>VIBRATE</code>: Memberikan getaran singkat saat pergantian fase latihan (jika diaktifkan pengguna).</li>
+        <li><code>WAKE_LOCK</code>: Mencegah layar redup selama sesi latihan berlangsung (opsional, sesuai pengaturan pengguna).</li>
+      </ul>
+
+      <h2>4. Pencadangan Data (Backup &amp; Restore)</h2>
+      <p>Anda memiliki kendali penuh atas data lokal Anda melalui fitur Ekspor/Impor JSON di menu Pengaturan. File backup disimpan di lokasi yang Anda pilih sendiri dan tidak pernah dikirim ke pengembang.</p>
+
+      <h2>5. Tautan Eksternal</h2>
+      <p>Aplikasi menyediakan tautan opsional ke halaman eksternal seperti Google Play Store, Saweria, dan Ko-fi. Jika Anda membuka tautan tersebut, kebijakan privasi masing-masing layanan eksternal akan berlaku.</p>
+
+      <h2>6. Privasi Anak</h2>
+      <p>SetWaktu tidak secara khusus ditujukan untuk anak di bawah usia 13 tahun dan tidak mengumpulkan informasi pribadi dari siapa pun, termasuk anak-anak.</p>
+
+      <h2>7. Perubahan Kebijakan</h2>
+      <p>Kebijakan Privasi ini dapat diperbarui sewaktu-waktu seiring pengembangan fitur baru. Setiap perubahan akan ditampilkan di halaman ini beserta tanggal pembaruan terbaru.</p>
+
+      <h2>8. Kontak Pengembang</h2>
+      <p>Jika Anda memiliki pertanyaan mengenai Kebijakan Privasi ini, silakan hubungi kami melalui email: <a href="mailto:setwaktu.ap@gmail.com">setwaktu.ap@gmail.com</a></p>
+    </article>
+
+    <article class="policy-card hidden" id="content-en">
+      <h1>Privacy Policy</h1>
+      <div class="updated">Last updated: January 2, 2027 • Package: <code>id.setwaktu.app</code></div>
+
+      <p>SetWaktu respects your privacy. This Privacy Policy explains how the <strong>SetWaktu</strong> Android app handles user information.</p>
+
+      <h2>1. 100% Local Storage (Offline-First)</h2>
+      <p>SetWaktu works completely offline. All custom workout presets, display preferences (theme and language), voice settings, and session history are stored strictly locally on your device. We do not operate external servers to collect or store your personal data.</p>
+
+      <h2>2. Data We Do Not Collect</h2>
+      <p>SetWaktu does not collect, transmit, sell, or share any personal data with third parties. The app:</p>
+      <ul>
+        <li>Does not require an account or sign-in.</li>
+        <li>Does not include third-party ads, analytics, or tracking SDKs.</li>
+        <li>Does not access your location, contacts, camera, or microphone.</li>
+      </ul>
+
+      <h2>3. Android Device Permissions</h2>
+      <p>The following permissions are used strictly for core workout timer functionality:</p>
+      <ul>
+        <li><code>FOREGROUND_SERVICE</code> &amp; <code>FOREGROUND_SERVICE_MEDIA_PLAYBACK</code>: Keeps the timer and audio cues running reliably while the screen is off or the app is in the background.</li>
+        <li><code>POST_NOTIFICATIONS</code>: Displays workout controls and phase status in the notification shade.</li>
+        <li><code>VIBRATE</code>: Provides subtle haptic feedback during phase transitions (when enabled by the user).</li>
+        <li><code>WAKE_LOCK</code>: Prevents the screen from dimming during active workouts (optional, controlled by user settings).</li>
+      </ul>
+
+      <h2>4. Data Backup &amp; Restore</h2>
+      <p>You have full control over your local data through the JSON Export/Import feature in Settings. Backup files are saved wherever you choose and are never sent to the developer.</p>
+
+      <h2>5. External Links</h2>
+      <p>The app contains optional links to external websites such as Google Play Store, Saweria, and Ko-fi. When you visit those sites, their respective privacy policies apply.</p>
+
+      <h2>6. Children's Privacy</h2>
+      <p>SetWaktu is not directed at children under 13 and does not collect personal information from anyone, including children.</p>
+
+      <h2>7. Changes to This Policy</h2>
+      <p>We may update this Privacy Policy from time to time as new features are introduced. Any updates will be published on this page with a revised date.</p>
+
+      <h2>8. Contact</h2>
+      <p>If you have any questions about this Privacy Policy, please contact us at: <a href="mailto:setwaktu.ap@gmail.com">setwaktu.ap@gmail.com</a></p>
+    </article>
+  </main>
+
+  <footer class="container">
+    © 2027 SetWaktu • <a href="./">SetWaktu Home</a>
+  </footer>
+
+  <script>
+    let lang = "id";
+    function toggleLang() {
+      lang = lang === "id" ? "en" : "id";
+      document.documentElement.lang = lang;
+      document.getElementById("content-id").classList.toggle("hidden", lang !== "id");
+      document.getElementById("content-en").classList.toggle("hidden", lang !== "en");
+      document.getElementById("langToggle").textContent = lang === "id" ? "EN" : "ID";
+      document.getElementById("backLink").textContent = lang === "id" ? "← Beranda" : "← Home";
+    }
+  </script>
+</body>
+</html>
