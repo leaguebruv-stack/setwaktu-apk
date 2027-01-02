@@ -2587,8 +2587,23 @@
       renderHistory();
       if (typeof updateStatsUI === 'function') updateStatsUI();
     }
+    window.onNativeBackupExport = function(ok, reason) {
+      if (ok) {
+        showToast(t('backupExported'));
+      } else if (reason === 'cancelled') {
+        showToast(lang === 'id' ? 'Ekspor dibatalkan' : 'Export cancelled');
+      } else {
+        showToast(lang === 'id' ? 'Gagal menyimpan file backup' : 'Failed to save backup file');
+      }
+    };
     function exportLocalData() {
       const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
+      if (window.SetWaktuNative && typeof window.SetWaktuNative.exportBackupJson === 'function') {
+        try {
+          window.SetWaktuNative.exportBackupJson(jsonStr, 'setwaktu-backup.json');
+          return;
+        } catch (_) {}
+      }
       try {
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);

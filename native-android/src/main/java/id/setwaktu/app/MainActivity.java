@@ -31,9 +31,12 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
+    private static final int REQ_EXPORT_BACKUP = 4107;
+    private String pendingBackupJson = null;
     private boolean receiverRegistered = false;
     private TextToSpeech textToSpeech;
     private boolean ttsReady = false;
@@ -230,6 +233,44 @@ public class MainActivity extends BridgeActivity {
         if (!receiverRegistered) return;
         try { unregisterReceiver(controlReceiver); } catch (IllegalArgumentException ignored) {}
         receiverRegistered = false;
+    }
+
+    private void notifyBackupExportResult(boolean ok, String reason) {
+        runOnUiThread(() -> {
+            WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+            if (wv != null) {
+                String safeReason = (reason == null ? "" : reason).replace("'", "");
+                wv.evaluateJavascript("window.onNativeBackupExport && window.onNativeBackupExport(" + ok + ", '" + safeReason + "');", null);
+            }
+        });
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_EXPORT_BACKUP) {
+            String payload = pendingBackupJson;
+            pendingBackupJson = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && payload != null) {
+                Uri uri = data.getData();
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out == null) {
+                        notifyBackupExportResult(false, "error");
+                        return;
+                    }
+                    out.write(payload.getBytes(StandardCharsets.UTF_8));
+                    out.flush();
+                    notifyBackupExportResult(true, "saved");
+                } catch (Exception e) {
+                    notifyBackupExportResult(false, "error");
+                }
+            } else if (resultCode == RESULT_CANCELED) {
+                notifyBackupExportResult(false, "cancelled");
+            } else {
+                notifyBackupExportResult(false, "error");
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override
@@ -442,6 +483,32 @@ public class MainActivity extends BridgeActivity {
                 pendingSpeech = null;
                 if (textToSpeech != null) textToSpeech.stop();
             });
+        }
+
+        @JavascriptInterface
+        public boolean exportBackupJson(String jsonContent, String fileName) {
+            if (jsonContent == null || jsonContent.trim().isEmpty()) {
+                notifyBackupExportResult(false, "error");
+                return false;
+            }
+            String safeName = (fileName == null || fileName.trim().isEmpty())
+                    ? "setwaktu-backup.json"
+                    : fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
+            if (!safeName.toLowerCase(Locale.ROOT).endsWith(".json")) safeName += ".json";
+            pendingBackupJson = jsonContent;
+            mainHandler.post(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("application/json");
+                    intent.putExtra(Intent.EXTRA_TITLE, safeName);
+                    startActivityForResult(intent, REQ_EXPORT_BACKUP);
+                } catch (Exception e) {
+                    pendingBackupJson = null;
+                    notifyBackupExportResult(false, "error");
+                }
+            });
+            return true;
         }
     }
 }
