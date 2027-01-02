@@ -495,13 +495,14 @@ public class MainActivity extends BridgeActivity {
                     ? "setwaktu-backup.json"
                     : fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
             if (!safeName.toLowerCase(Locale.ROOT).endsWith(".json")) safeName += ".json";
+            final String finalSafeName = safeName;
             pendingBackupJson = jsonContent;
             mainHandler.post(() -> {
                 try {
                     Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                     intent.addCategory(Intent.CATEGORY_OPENABLE);
                     intent.setType("application/json");
-                    intent.putExtra(Intent.EXTRA_TITLE, safeName);
+                    intent.putExtra(Intent.EXTRA_TITLE, finalSafeName);
                     startActivityForResult(intent, REQ_EXPORT_BACKUP);
                 } catch (Exception e) {
                     pendingBackupJson = null;
